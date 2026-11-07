@@ -8,3 +8,4 @@ videos/
 *.mov
 *.mkv
 system_report.txt
+.playwright-mcp/

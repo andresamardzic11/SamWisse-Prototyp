@@ -82,9 +82,10 @@ label{color:var(--muted);display:inline-flex;gap:5px;align-items:center;cursor:p
 <script>
 const D = __DATA__;
 const L = D.pitch.length, W = D.pitch.width, M = 3;
-const COL = [D.colors.A, D.colors.B, D.colors.A, D.colors.B, "#111111", "#9a9a9a"];
+const COL = [D.colors.A, D.colors.B, D.colors.A, D.colors.B, "#f5d000", "#9a9a9a"];
 const NAMES = ["Team A", "Team B", "Torwart A", "Torwart B", "Schiedsrichter", "unklar"];
 const N = D.t.length;
+const isDark = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) < 80; };
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 const slider = document.getElementById("slider"), timeEl = document.getElementById("time");
 slider.max = N - 1;
@@ -161,7 +162,8 @@ function draw() {
   if (document.getElementById("trails").checked) drawTrails(cur);
   const showIds = document.getElementById("ids").checked, r = Math.max(4, 0.9*scale);
   for (const [id, code, x, y] of stateAt(cur)) {
-    ctx.fillStyle = COL[code]; ctx.strokeStyle = code === 4 ? "#f5d000" : "#111"; ctx.lineWidth = 2;
+    // dunkle Teams bekommen einen hellen Rand, damit sie auf dem Rasen sichtbar bleiben
+    ctx.fillStyle = COL[code]; ctx.strokeStyle = isDark(COL[code]) ? "#e8e8e8" : "#111"; ctx.lineWidth = 2;
     ctx.beginPath();
     if (code === 2 || code === 3) ctx.rect(X(x)-r, Y(y)-r, 2*r, 2*r); else ctx.arc(X(x), Y(y), r, 0, 2*Math.PI);
     ctx.fill(); ctx.stroke();

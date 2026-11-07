@@ -28,6 +28,8 @@ def main() -> None:
     d.add_argument("--device", default="auto", help='"auto", "0" (GPU) oder "cpu"')
     d.add_argument("--half", action="store_true", help="FP16 (auf GTX 16xx erst testen!)")
     d.add_argument("--no-preview", action="store_true", help="kein Kontrollvideo schreiben")
+    d.add_argument("--layout", default="auto", choices=["auto", "stacked", "single"],
+                   help='"stacked" = Veo-Rohformat (2 Linsen übereinander), "single" = ein Bild')
 
     c = sub.add_parser("calibrate", help="Schritt 5: Feldpunkte anklicken")
     c.add_argument("--run", required=True)
@@ -40,6 +42,8 @@ def main() -> None:
     c.add_argument("--fixed-size", action="store_true",
                    help="Feldgröße nicht schätzen, sondern --length/--width verwenden")
     c.add_argument("--image", default=None, help="Standbild statt Videoframe verwenden")
+    c.add_argument("--view", type=int, default=None,
+                   help="Linse bei Veo-Rohformat: 0 = oben (linke Hälfte), 1 = unten (rechte Hälfte)")
     c.add_argument("--edit", action="store_true", help="vorhandene Klicks laden und korrigieren")
     c.add_argument("--points", default=None, help="Klicks aus JSON laden statt Fenster")
 
@@ -58,13 +62,14 @@ def main() -> None:
 
         detect_track.run(args.video, args.run, fps=args.fps, start=args.start, duration=args.duration,
                          model=args.model, imgsz=args.imgsz, conf=args.conf, tiles=args.tiles,
-                         device=args.device, half=args.half, preview=not args.no_preview)
+                         device=args.device, half=args.half, preview=not args.no_preview,
+                         layout=args.layout)
     elif args.cmd == "calibrate":
         from . import calibrate
 
         calibrate.run(args.run, t=args.time, length=args.length, width=args.width,
                       display_width=args.display_width, points_file=args.points, mode=args.mode,
-                      edit=args.edit, fit_size=not args.fixed_size, image=args.image)
+                      edit=args.edit, fit_size=not args.fixed_size, image=args.image, view=args.view)
     elif args.cmd == "analyze":
         from . import analyze
 

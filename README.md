@@ -33,6 +33,18 @@ python -m taktik viewer    --run runs\clip1
 
 Danach `runs\clip1\tactics_board.html` im Browser öffnen (offline, Daten eingebettet).
 
+**Veo-Panorama-Download (Rohformat):** Die Datei ist 2048 × 2048 groß und enthält **zwei
+Linsenbilder übereinander** (oben linke, unten rechte Feldhälfte). `detect` erkennt das
+automatisch (`--layout stacked`) und trackt je Linse. Kalibriert wird jede Linse einzeln:
+
+```powershell
+python -m taktik calibrate --run runs\spiel --time 60 --view 0   # oben = linke Hälfte
+python -m taktik calibrate --run runs\spiel --time 60 --view 1   # unten = rechte Hälfte
+```
+
+Tipp: einen Zeitpunkt vor Anpfiff wählen (`--time`), wenn das Feld leer ist. `analyze`
+rechnet jede Linse mit ihrer eigenen Kalibrierung um und entfernt Doppelte im Überlappungsbereich.
+
 | Schritt | Kontrolle (im Run-Ordner) |
 |---|---|
 | detect | `detect_preview.mp4` (Boxen + Track-IDs), `detections.csv`, `crops/` |

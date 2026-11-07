@@ -26,13 +26,51 @@ from .video import iter_frames
 L_WEIGHT = 0.5      # Helligkeit schwächer gewichten (Schatten/Sonne im Panorama)
 MIN_TRACK_ROWS = 5  # erst ab so vielen Erkennungen gilt ein Track als verlässlich
 
-ROLE_COLORS = {"referee": (20, 20, 20), "unknown": (150, 150, 150)}
+ROLE_COLORS = {"referee": (0, 208, 245), "unknown": (150, 150, 150)}  # BGR: Schiri gelb
 FALLBACK_TEAM_COLORS = {"A": (40, 40, 220), "B": (220, 120, 30)}
 
 
-def project(df: pd.DataFrame, mapper, pitch: Pitch, margin: float = 2.0) -> pd.DataFrame:
+def load_view_mappers(calib: dict) -> dict[int, tuple]:
+    """{Linse: (Mapper, Bildausschnitt x0, y0)} – unterstützt altes Einzelformat und Mehrlinsen-Format."""
+    if "views" not in calib:
+        return {0: (load_mapper(calib), 0, 0)}
+    out = {}
+    for k, c in calib["views"].items():
+        rect = c.get("rect", [0, 0, 0, 0])
+        out[int(k)] = (load_mapper(c), rect[0], rect[1])
+    return out
+
+
+def dedupe_views(df: pd.DataFrame, dist_m: float = 1.5) -> pd.DataFrame:
+    """Im Überlappungsbereich beider Linsen dieselbe Person nur einmal behalten.
+
+    Von zwei Erkennungen aus verschiedenen Linsen, die näher als dist_m beieinander liegen,
+    bleibt die mit der größeren Box (= näher an der Linsenmitte, schärfer).
+    """
+    if "view" not in df or df.view.nunique() < 2:
+        return df
+    drop: list[int] = []
+    h = df.y2 - df.y1
+    for _, g in df.groupby("frame"):
+        a, b = g[g.view == 0], g[g.view == 1]
+        if not len(a) or not len(b):
+            continue
+        d = np.linalg.norm(a[["x", "y"]].values[:, None] - b[["x", "y"]].values[None], axis=2)
+        for i, j in zip(*np.where(d < dist_m)):
+            ia, ib = a.index[i], b.index[j]
+            drop.append(ib if h.loc[ia] >= h.loc[ib] else ia)
+    print(f"Überlappung: {len(set(drop))} doppelte Erkennungen entfernt")
+    return df.drop(index=list(set(drop)))
+
+
+def project(df: pd.DataFrame, mappers: dict, pitch: Pitch, margin: float = 2.0) -> pd.DataFrame:
     feet = np.c_[(df.x1 + df.x2) / 2, df.y2]
-    xy = mapper.to_pitch(feet)
+    views = df["view"].values if "view" in df else np.zeros(len(df), int)
+    xy = np.full((len(df), 2), np.nan)
+    for v, (mapper, ox, oy) in mappers.items():
+        sel = views == v
+        if sel.any():
+            xy[sel] = mapper.to_pitch(feet[sel] - [ox, oy])
     df = df.assign(x=xy[:, 0], y=xy[:, 1])
     inside = df.x.between(-margin, pitch.length + margin) & df.y.between(-margin, pitch.width + margin)
     # Tracks, die überwiegend außerhalb sind (Zuschauer, Bank, Betreuer), ganz entfernen
@@ -48,7 +86,39 @@ def _features(df: pd.DataFrame) -> np.ndarray:
     return np.c_[df.L * L_WEIGHT, df.a, df.b]
 
 
-def assign_teams(df: pd.DataFrame, pitch: Pitch) -> tuple[pd.DataFrame, dict]:
+def _outlier_roles(df: pd.DataFrame, per_track: pd.DataFrame, pitch: Pitch) -> dict[int, tuple[str, str]]:
+    """Rolle der Farb-Ausreißer bestimmen: gleichfarbige Tracks gruppieren, dann je Gruppe entscheiden.
+
+    Torwart = Gruppe, deren Erkennungen zusammen vor EINEM Tor bleiben.
+    Schiedsrichter = Gruppe, die übers Feld läuft. Einzelne kurze Tracks -> "unknown".
+    """
+    out = per_track[per_track.outlier & (per_track.n >= MIN_TRACK_ROWS)].sort_values("n", ascending=False)
+    has_vec = {"vx", "vy"} <= set(out.columns)
+    groups: list[dict] = []
+    for tid, r in out.iterrows():
+        vec = np.array([r.vx, r.vy]) if has_vec else np.array([r.d, 0.0])
+        for g in groups:
+            if np.linalg.norm(g["vec"] - vec) < 0.25:
+                g["ids"].append(int(tid))
+                break
+        else:
+            groups.append(dict(vec=vec, ids=[int(tid)]))
+    roles: dict[int, tuple[str, str]] = {}
+    for g in groups:
+        rows = df[df.track_id.isin(g["ids"])]
+        mx, sx = rows.x.mean(), rows.x.std() if len(rows) > 1 else 0.0
+        if mx < 25 and sx < 12:
+            role = ("A", "goalkeeper")
+        elif mx > pitch.length - 25 and sx < 12:
+            role = ("B", "goalkeeper")
+        else:
+            role = ("", "referee")
+        for tid in g["ids"]:
+            roles[tid] = role
+    return roles
+
+
+def assign_teams(df: pd.DataFrame, pitch: Pitch, fps: float = 5.0) -> tuple[pd.DataFrame, dict]:
     valid = df[(df.color_frac >= 0.3) & df.L.notna()]
     med = valid.groupby("track_id")[["L", "a", "b"]].median()
     cnt = valid.groupby("track_id").size()
@@ -68,6 +138,28 @@ def assign_teams(df: pd.DataFrame, pitch: Pitch) -> tuple[pd.DataFrame, dict]:
     thr = max(2.5 * typical, 12.0)
     per_track["outlier"] = per_track.d > thr
 
+    # Zusätzlich: "kräftige Farbe" je Track (Anteil gesättigter Pixel als Vektor in Farbtonrichtung).
+    # Ein türkiser Schiri unter lauter Weißen/Schwarzen fällt hier klar auf, auch wenn sein Median weißlich ist.
+    if "sat" in valid:
+        h = np.radians(valid.hue.fillna(0))
+        vv = valid.assign(vx=valid.sat * np.cos(h), vy=valid.sat * np.sin(h))
+        vt = vv.groupby("track_id")[["vx", "vy"]].mean()
+        per_track = per_track.join(vt)
+        rel = per_track[per_track.n >= MIN_TRACK_ROWS]
+        vivid_out = pd.Series(False, index=per_track.index)
+        for k in (0, 1):
+            members = rel[rel.lbl == k]
+            if len(members) < 3:
+                continue
+            c = members[["vx", "vy"]].median()
+            dist_v = np.hypot(per_track.vx - c.vx, per_track.vy - c.vy)
+            spread = 1.4826 * np.median(np.hypot(members.vx - c.vx, members.vy - c.vy))
+            vivid_out |= (per_track.lbl == k) & (dist_v > max(0.25, 3 * spread))
+        per_track["vivid_outlier"] = vivid_out
+        per_track["outlier"] |= vivid_out
+        print(f"Farb-Ausreißer (Schiri/Torwart-Kandidaten): {int(per_track.outlier.sum())} Tracks, "
+              f"davon {int(vivid_out.sum())} über kräftige Farbe")
+
     # Spielrichtung: auf welcher Seite steht Team 0 im Mittel?
     pos = df.groupby("track_id")[["x", "y"]].agg(["mean", "std"])
     lbl_rows = df.track_id.map(per_track.lbl)
@@ -77,6 +169,7 @@ def assign_teams(df: pd.DataFrame, pitch: Pitch) -> tuple[pd.DataFrame, dict]:
 
     # Teams so benennen, dass A die linke Hälfte verteidigt (beim Anpfiff)
     names = {left_team: "A", 1 - left_team: "B"}
+    group_role = _outlier_roles(df, per_track, pitch)
     labels: dict[int, dict] = {}
     for tid in df.track_id.unique():
         tid = int(tid)
@@ -86,23 +179,26 @@ def assign_teams(df: pd.DataFrame, pitch: Pitch) -> tuple[pd.DataFrame, dict]:
         row = per_track.loc[tid]
         team, role = names[int(row.lbl)], "player"
         if row.outlier:
-            mx, sx = pos.loc[tid, ("x", "mean")], pos.loc[tid, ("x", "std")]
-            my = pos.loc[tid, ("y", "mean")]
-            sx = 0.0 if np.isnan(sx) else sx
-            if row.n < MIN_TRACK_ROWS:
-                team, role = "", "unknown"
-            elif mx < 25 and sx < 10:
-                team, role = "A", "goalkeeper"
-            elif mx > pitch.length - 25 and sx < 10:
-                team, role = "B", "goalkeeper"
-            elif my < 3 or my > pitch.width - 3:
-                team, role = "", "referee"   # Linienrichter an der Seitenlinie
-            else:
-                team, role = "", "referee"
+            team, role = group_role.get(tid, ("", "unknown"))
         labels[tid] = dict(team=team, role=role)
 
     df = df.assign(team=df.track_id.map(lambda t: labels[int(t)]["team"]),
                    role=df.track_id.map(lambda t: labels[int(t)]["role"]))
+
+    # Feldspieler: Team gleitend über ~2 s je Track entscheiden (fängt ID-Tausch im Zweikampf ab)
+    row_lbl = pd.Series(np.nan, index=df.index)
+    row_lbl.loc[valid.index.intersection(df.index)] = valid.lbl
+    track_lbl = df.track_id.map(per_track.lbl)
+    row_lbl = row_lbl.fillna(track_lbl).astype(float)
+    order = df.sort_values(["track_id", "frame"]).index
+    win = max(3, int(round(2 * fps)) | 1)
+    smooth_lbl = row_lbl.loc[order].groupby(df.track_id.loc[order]).transform(
+        lambda s: s.rolling(win, center=True, min_periods=1).mean())
+    players = (df.role == "player") & smooth_lbl.reindex(df.index).notna()
+    flip = smooth_lbl.reindex(df.index)[players].round().astype(int)
+    df.loc[players, "team"] = flip.map(names)
+    changed = int((df.loc[players, "team"] != df.loc[players].track_id.map(lambda t: labels[int(t)]["team"])).sum())
+    print(f"Team gleitend korrigiert: {changed} von {int(players.sum())} Erkennungen")
 
     colors = {names[k]: vivid(lab_to_bgr([centers[k][0] / L_WEIGHT, centers[k][1], centers[k][2]])) for k in (0, 1)}
     # Wenn die Trikotfarben zu ähnlich wirken, Ersatzfarben für die Darstellung nehmen
@@ -198,11 +294,12 @@ def run(run_dir: str, preview: bool = True, snapshot_time: float | None = None) 
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
     calib = json.loads((out / "calibration.json").read_text(encoding="utf-8"))
     pitch = Pitch(calib["pitch"]["length"], calib["pitch"]["width"])
-    mapper = load_mapper(calib)
+    mappers = load_view_mappers(calib)
     raw = pd.read_csv(out / "detections.csv")
 
-    df = project(raw, mapper, pitch)
-    df, info = assign_teams(df, pitch)
+    df = project(raw, mappers, pitch)
+    df = dedupe_views(df)
+    df, info = assign_teams(df, pitch, meta["fps"])
     df = smooth(df)
     df["time_s"] = df.time_s.round(2)
     cols = ["frame", "time_s", "track_id", "team", "role", "x", "y"]

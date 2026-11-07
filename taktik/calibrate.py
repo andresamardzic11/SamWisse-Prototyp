@@ -116,7 +116,22 @@ def check_image(frame: np.ndarray, mapper, pitch: Pitch, points: list[dict], err
         dense = np.concatenate([np.linspace(seg[i], seg[i + 1], 20, endpoint=False)
                                 for i in range(len(seg) - 1)] + [seg[-1:]])
         pts = mapper.to_image(dense)
-        cv2.polylines(img, [np.round(pts).astype(np.int32)], False, (0, 255, 255), lw, cv2.LINE_AA)
+        # nur Abschnitte zeichnen, die im Bild liegen (Fischauge: Rest kann wild umklappen)
+        h, w = frame.shape[:2]
+        ok = np.isfinite(pts).all(1) & (pts[:, 0] > -w * 0.2) & (pts[:, 0] < w * 1.2) & \
+            (pts[:, 1] > -h * 0.2) & (pts[:, 1] < h * 1.2)
+        if mapper.__class__.__name__ != "Homography":
+            back = mapper.to_pitch(pts)  # Rücktest: Punkt muss wieder auf sich selbst fallen
+            ok &= np.linalg.norm(np.nan_to_num(back, nan=1e9) - dense, axis=1) < 2.0
+        run_pts: list = []
+        for q, good in zip(pts, ok):
+            if good:
+                run_pts.append(q)
+            elif run_pts:
+                cv2.polylines(img, [np.round(run_pts).astype(np.int32)], False, (0, 255, 255), lw, cv2.LINE_AA)
+                run_pts = []
+        if len(run_pts) > 1:
+            cv2.polylines(img, [np.round(run_pts).astype(np.int32)], False, (0, 255, 255), lw, cv2.LINE_AA)
     for p, err in zip(points, errors):
         u, v = (int(round(c)) for c in p["image"])
         cv2.drawMarker(img, (u, v), (0, 0, 255), cv2.MARKER_CROSS, 6 * lw, lw)
@@ -127,21 +142,34 @@ def check_image(frame: np.ndarray, mapper, pitch: Pitch, points: list[dict], err
 
 def run(run_dir: str, t: float | None = None, length: float = 105.0, width: float = 68.0,
         display_width: int = 1800, points_file: str | None = None, mode: str = "auto",
-        edit: bool = False, fit_size: bool = True, image: str | None = None) -> Path:
+        edit: bool = False, fit_size: bool = True, image: str | None = None,
+        view: int | None = None) -> Path:
     out = Path(run_dir)
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
     t = meta["start"] + 2.0 if t is None else t
-    frame = cv2.imread(image) if image else read_frame_at(meta["video"], t)
+    full = cv2.imread(image) if image else read_frame_at(meta["video"], t)
+    views = meta.get("views") or [[0, 0, full.shape[1], full.shape[0]]]
+    if len(views) > 1 and view is None:
+        raise SystemExit(f"Video hat {len(views)} Linsenbilder: bitte --view 0 (oben/links) "
+                         f"und danach --view 1 (unten/rechts) kalibrieren.")
+    v = view or 0
+    x0, y0, x1, y1 = views[v]
+    frame = full[y0:y1, x0:x1]
     pitch = Pitch(length, width)
     kp = {n: (x, y) for n, x, y in pitch.keypoints()}
     calib_path = out / "calibration.json"
+    store = json.loads(calib_path.read_text(encoding="utf-8")) if calib_path.exists() else {}
+    if "views" not in store:  # altes Einzelformat oder neu
+        store = {"video": meta["video"], "views": {}}
 
     if points_file:  # vorbereitete Klicks laden (ohne Fenster)
-        clicks = {p["name"]: tuple(p["image"]) for p in json.loads(Path(points_file).read_text())["points"]}
+        data = json.loads(Path(points_file).read_text(encoding="utf-8"))
+        pts = data["views"][str(v)]["points"] if "views" in data else data["points"]
+        clicks = {p["name"]: tuple(p["image"]) for p in pts}
     else:
         initial = None
-        if edit and calib_path.exists():
-            initial = {p["name"]: tuple(p["image"]) for p in json.loads(calib_path.read_text())["points"]}
+        if edit and str(v) in store["views"]:
+            initial = {p["name"]: tuple(p["image"]) for p in store["views"][str(v)]["points"]}
         clicks = _click_points(frame, pitch, display_width, initial)
 
     names = [n for n in clicks if n in kp]
@@ -152,12 +180,20 @@ def run(run_dir: str, t: float | None = None, length: float = 105.0, width: floa
     fitted = mapper.pitch
     points = [dict(name=n, image=[round(u, 1), round(v, 1)], pitch=[round(c, 2) for c in
               {k: (x, y) for k, x, y in fitted.keypoints()}[n]]) for n, (u, v) in zip(names, img_pts)]
-    calib = dict(video=meta["video"], frame_time=t, image_size=[frame.shape[1], frame.shape[0]],
+    calib = dict(frame_time=t, rect=list(views[v]), image_size=[frame.shape[1], frame.shape[0]],
                  pitch=dict(length=round(fitted.length, 2), width=round(fitted.width, 2)),
                  points=points, report=report)
-    calib_path.write_text(json.dumps(calib, indent=2, ensure_ascii=False), encoding="utf-8")
+    store["views"][str(v)] = calib
+    store["pitch"] = calib["pitch"]
+    others = [c["pitch"] for k, c in store["views"].items() if k != str(v)]
+    if any(abs(o["length"] - calib["pitch"]["length"]) > 1 or abs(o["width"] - calib["pitch"]["width"]) > 1
+           for o in others):
+        print("WARNUNG: Die Linsen haben unterschiedliche Feldgrößen – mit --length/--width --fixed-size "
+              "beide Linsen gleich kalibrieren.")
+    calib_path.write_text(json.dumps(store, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    cv2.imwrite(str(out / "calibration_check.jpg"), check_image(frame, mapper, fitted, points, errors))
+    check_name = "calibration_check.jpg" if len(views) == 1 else f"calibration_check_view{v}.jpg"
+    cv2.imwrite(str(out / check_name), check_image(frame, mapper, fitted, points, errors))
     print("Modellvergleich (Fehler in m, kleiner = besser):", report["loo_rmse_m"])
     print(f"Gewählt: {report['method']}  ->  mittlerer Fehler {report['point_error_rmse_m']} m")
     if "camera" in report:
@@ -170,5 +206,5 @@ def run(run_dir: str, t: float | None = None, length: float = 105.0, width: floa
     print("  (Fehler je Punkt = Abweichung, wenn dieser Punkt beim Anpassen weggelassen wird)")
     if report["point_error_rmse_m"] > 2.0 or len(points) < 8:
         print("Tipp: 8+ Punkte, verteilt über das ganze Feld (auch Ränder), machen die Abbildung genauer.")
-    print(f"Gespeichert: {calib_path} und calibration_check.jpg (gelbe Linien müssen auf den Feldlinien liegen)")
+    print(f"Gespeichert: {calib_path} und {check_name} (gelbe Linien müssen auf den Feldlinien liegen)")
     return calib_path

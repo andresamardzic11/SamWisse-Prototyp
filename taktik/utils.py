@@ -56,6 +56,8 @@ def lab_to_bgr(lab) -> tuple[int, int, int]:
 def vivid(bgr) -> tuple[int, int, int]:
     """Trikotfarbe für die Anzeige aufhellen/sättigen (Weiß/Grau/Schwarz bleiben neutral)."""
     hsv = cv2.cvtColor(np.uint8([[bgr]]), cv2.COLOR_BGR2HSV)[0, 0].astype(int)
+    if hsv[2] < 110:  # dunkel -> schwarz/dunkelgrau (nicht zu Lila aufsättigen)
+        return 45, 45, 45
     if hsv[1] > 60:  # bunte Farbe
         hsv[1] = max(hsv[1], 190)
         hsv[2] = max(hsv[2], 210)
