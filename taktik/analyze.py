@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 
-from .mapper import PitchMapper
+from .mapper import load_mapper
 from .pitch import Pitch
 from .render import Board
 from .utils import VideoSink, bgr_to_hex, lab_to_bgr, put_label, vivid
@@ -30,7 +30,7 @@ ROLE_COLORS = {"referee": (20, 20, 20), "unknown": (150, 150, 150)}
 FALLBACK_TEAM_COLORS = {"A": (40, 40, 220), "B": (220, 120, 30)}
 
 
-def project(df: pd.DataFrame, mapper: PitchMapper, pitch: Pitch, margin: float = 2.0) -> pd.DataFrame:
+def project(df: pd.DataFrame, mapper, pitch: Pitch, margin: float = 2.0) -> pd.DataFrame:
     feet = np.c_[(df.x1 + df.x2) / 2, df.y2]
     xy = mapper.to_pitch(feet)
     df = df.assign(x=xy[:, 0], y=xy[:, 1])
@@ -198,7 +198,7 @@ def run(run_dir: str, preview: bool = True, snapshot_time: float | None = None) 
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
     calib = json.loads((out / "calibration.json").read_text(encoding="utf-8"))
     pitch = Pitch(calib["pitch"]["length"], calib["pitch"]["width"])
-    mapper = PitchMapper.from_calibration(calib)
+    mapper = load_mapper(calib)
     raw = pd.read_csv(out / "detections.csv")
 
     df = project(raw, mapper, pitch)

@@ -35,7 +35,11 @@ def main() -> None:
     c.add_argument("--length", type=float, default=105.0, help="Feldlänge in m")
     c.add_argument("--width", type=float, default=68.0, help="Feldbreite in m")
     c.add_argument("--display-width", type=int, default=1800, help="Fensterbreite in Pixeln")
-    c.add_argument("--mode", default="auto", choices=["auto", "homography", "tps"])
+    c.add_argument("--mode", default="auto",
+                   help='"auto" (empfohlen), "homography", "camera-cyl", "camera-equi"')
+    c.add_argument("--fixed-size", action="store_true",
+                   help="Feldgröße nicht schätzen, sondern --length/--width verwenden")
+    c.add_argument("--image", default=None, help="Standbild statt Videoframe verwenden")
     c.add_argument("--edit", action="store_true", help="vorhandene Klicks laden und korrigieren")
     c.add_argument("--points", default=None, help="Klicks aus JSON laden statt Fenster")
 
@@ -60,7 +64,7 @@ def main() -> None:
 
         calibrate.run(args.run, t=args.time, length=args.length, width=args.width,
                       display_width=args.display_width, points_file=args.points, mode=args.mode,
-                      edit=args.edit)
+                      edit=args.edit, fit_size=not args.fixed_size, image=args.image)
     elif args.cmd == "analyze":
         from . import analyze
 

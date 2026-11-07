@@ -17,7 +17,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .mapper import PitchMapper
+from .mapper import fit_mapper
 from .pitch import Pitch
 from .render import Board
 from .video import read_frame_at
@@ -107,7 +107,7 @@ def _click_points(frame: np.ndarray, pitch: Pitch, display_width: int,
     return clicks
 
 
-def check_image(frame: np.ndarray, mapper: PitchMapper, pitch: Pitch, points: list[dict]) -> np.ndarray:
+def check_image(frame: np.ndarray, mapper, pitch: Pitch, points: list[dict], errors) -> np.ndarray:
     """Videobild mit zurückprojizierten Feldlinien – zeigt, ob die Kalibrierung passt."""
     img = frame.copy()
     lw = max(2, frame.shape[1] // 1200)
@@ -117,7 +117,7 @@ def check_image(frame: np.ndarray, mapper: PitchMapper, pitch: Pitch, points: li
                                 for i in range(len(seg) - 1)] + [seg[-1:]])
         pts = mapper.to_image(dense)
         cv2.polylines(img, [np.round(pts).astype(np.int32)], False, (0, 255, 255), lw, cv2.LINE_AA)
-    for p, err in zip(points, mapper.point_errors_m):
+    for p, err in zip(points, errors):
         u, v = (int(round(c)) for c in p["image"])
         cv2.drawMarker(img, (u, v), (0, 0, 255), cv2.MARKER_CROSS, 6 * lw, lw)
         cv2.putText(img, f"{err:.1f}m", (u + 6, v - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.5 * lw,
@@ -127,11 +127,11 @@ def check_image(frame: np.ndarray, mapper: PitchMapper, pitch: Pitch, points: li
 
 def run(run_dir: str, t: float | None = None, length: float = 105.0, width: float = 68.0,
         display_width: int = 1800, points_file: str | None = None, mode: str = "auto",
-        edit: bool = False) -> Path:
+        edit: bool = False, fit_size: bool = True, image: str | None = None) -> Path:
     out = Path(run_dir)
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
     t = meta["start"] + 2.0 if t is None else t
-    frame = read_frame_at(meta["video"], t)
+    frame = cv2.imread(image) if image else read_frame_at(meta["video"], t)
     pitch = Pitch(length, width)
     kp = {n: (x, y) for n, x, y in pitch.keypoints()}
     calib_path = out / "calibration.json"
@@ -144,21 +144,31 @@ def run(run_dir: str, t: float | None = None, length: float = 105.0, width: floa
             initial = {p["name"]: tuple(p["image"]) for p in json.loads(calib_path.read_text())["points"]}
         clicks = _click_points(frame, pitch, display_width, initial)
 
-    points = [dict(name=n, image=[round(u, 1), round(v, 1)], pitch=list(kp[n]))
-              for n, (u, v) in clicks.items() if n in kp]
+    names = [n for n in clicks if n in kp]
+    img_pts = [clicks[n] for n in names]
+    print(f"Passe Modelle an ({len(names)} Punkte, Kreuzvalidierung – dauert ein paar Sekunden) ...")
+    mapper, report, errors = fit_mapper(names, img_pts, pitch, (frame.shape[1], frame.shape[0]),
+                                        mode=mode, fit_size=fit_size)
+    fitted = mapper.pitch
+    points = [dict(name=n, image=[round(u, 1), round(v, 1)], pitch=[round(c, 2) for c in
+              {k: (x, y) for k, x, y in fitted.keypoints()}[n]]) for n, (u, v) in zip(names, img_pts)]
     calib = dict(video=meta["video"], frame_time=t, image_size=[frame.shape[1], frame.shape[0]],
-                 pitch=dict(length=length, width=width), mode=mode, points=points)
-    mapper = PitchMapper.from_calibration(calib)
-    calib["homography"] = mapper.H.tolist()
-    calib["report"] = mapper.report
+                 pitch=dict(length=round(fitted.length, 2), width=round(fitted.width, 2)),
+                 points=points, report=report)
     calib_path.write_text(json.dumps(calib, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    cv2.imwrite(str(out / "calibration_check.jpg"), check_image(frame, mapper, pitch, points))
-    print("Kalibrierung:", json.dumps(mapper.report, ensure_ascii=False))
-    for p, e in sorted(zip(points, mapper.point_errors_m), key=lambda z: -z[1]):
+    cv2.imwrite(str(out / "calibration_check.jpg"), check_image(frame, mapper, fitted, points, errors))
+    print("Modellvergleich (Fehler in m, kleiner = besser):", report["loo_rmse_m"])
+    print(f"Gewählt: {report['method']}  ->  mittlerer Fehler {report['point_error_rmse_m']} m")
+    if "camera" in report:
+        print("Kamera:", report["camera"])
+    if fit_size and fitted.length != length:
+        print(f"Geschätzte Feldgröße: {fitted.length:.1f} x {fitted.width:.1f} m "
+              f"(feste Größe erzwingen: --length L --width B --fixed-size)")
+    for p, e in sorted(zip(points, errors), key=lambda z: -z[1]):
         print(f"  {e:5.2f} m  {p['name']}")
     print("  (Fehler je Punkt = Abweichung, wenn dieser Punkt beim Anpassen weggelassen wird)")
-    if mapper.report["point_error_rmse_m"] > 2.0 or len(points) < 8:
+    if report["point_error_rmse_m"] > 2.0 or len(points) < 8:
         print("Tipp: 8+ Punkte, verteilt über das ganze Feld (auch Ränder), machen die Abbildung genauer.")
     print(f"Gespeichert: {calib_path} und calibration_check.jpg (gelbe Linien müssen auf den Feldlinien liegen)")
     return calib_path

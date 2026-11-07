@@ -50,11 +50,17 @@ der gesuchte Punkt **rot markiert**, der Name steht auch unten im Videobild.
 - **Enter**: fertig · **Esc**: abbrechen
 - Die **Lupe** zeigt die Umgebung des Mauszeigers vergrößert: auf die Linien-*Schnittpunkte* klicken.
 
-Mindestens 4 Punkte, **besser 8–12, über das ganze Feld verteilt** (Ecken, Mittellinie
-an beiden Seitenlinien, Mittelkreis, Strafraumecken links und rechts). Ab 7 Punkten
-gleicht das Tool die Krümmung des Panoramas zusätzlich aus und gibt den erwarteten
-Fehler pro Punkt in Metern aus. Werte unter ~1 m sind gut. Korrigieren: `--edit`.
-Andere Feldgröße: `--length 100 --width 64`.
+Mindestens 4 Punkte, **für das Veo-Panorama 12+ Punkte, über das ganze Feld verteilt**
+(Ecken, Mittellinie, Mittelkreis, Strafraum- und Torraumecken links und rechts).
+Das Tool gibt den erwarteten Fehler pro Punkt in Metern aus. Werte unter ~1 m sind gut.
+Korrigieren: `--edit`.
+
+**Warum kein reine Homographie?** Das Veo-Panorama ist zylindrisch projiziert (horizontale
+Bildposition ∝ Blickwinkel, ~210° Bildwinkel), die nahe Seitenlinie erscheint als „V“.
+Getestet an einem Veo-Screenshot mit 30 Punkten: Homographie 8,6 m Fehler, Panorama-Kameramodell
+0,9 m. Ab 8 Punkten passt das Tool daher zusätzlich ein Kameramodell an (Position, Höhe,
+Neigung, Brennweite) und wählt per Kreuzvalidierung das beste Modell. Ab 10 Punkten wird auch
+die Feldgröße geschätzt. Kennst du die echten Maße, nimm lieber `--length 100 --width 64 --fixed-size`.
 
 ## 3. Ausgabeformat
 
