@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+runs/
+videos/
+*.pt
+*.mp4
+*.mov
+*.mkv
+system_report.txt

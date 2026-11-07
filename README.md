@@ -1,1 +1,119 @@
-# SamWisse-Prototyp
+# SamWisse-Prototyp – Taktiktafel aus Veo-Panoramavideos
+
+Lokales Tool, das aus einem Veo-Panoramavideo (feste Kamera) eine abspielbare
+2D-Taktiktafel erzeugt: Draufsicht 105 × 68 m, Spieler nach Team getrennt,
+Torwart und Schiedsrichter markiert. Ball, Heatmaps und ganzes Spiel folgen.
+
+```
+Video ─► detect (YOLO + ByteTrack, Kacheln, 5 fps) ─► calibrate (Feldpunkte klicken)
+      ─► analyze (Homographie → Meter, Teams per Trikotfarbe) ─► viewer (HTML-Taktiktafel)
+```
+
+## 1. Einrichten (Windows, einmalig)
+
+Voraussetzungen: NVIDIA-Treiber (aktuell), Python 3.11 oder 3.12 von python.org.
+
+```powershell
+python check_system.py                                  # System prüfen -> system_report.txt
+powershell -ExecutionPolicy Bypass -File setup_env.ps1  # .venv + PyTorch (CUDA) + Pakete
+.\.venv\Scripts\Activate.ps1
+```
+
+Unter Linux: `bash setup_env.sh` und `source .venv/bin/activate`.
+Am Ende muss `CUDA verfügbar: True` und dein GPU-Name erscheinen.
+
+## 2. Ablauf für einen Clip
+
+```powershell
+python -m taktik detect videos\clip.mp4 --run runs\clip1 --duration 120   # 2 min ab Anfang
+python -m taktik calibrate --run runs\clip1
+python -m taktik analyze   --run runs\clip1
+python -m taktik viewer    --run runs\clip1
+```
+
+Danach `runs\clip1\tactics_board.html` im Browser öffnen (offline, Daten eingebettet).
+
+| Schritt | Kontrolle (im Run-Ordner) |
+|---|---|
+| detect | `detect_preview.mp4` (Boxen + Track-IDs), `detections.csv`, `crops/` |
+| calibrate | `calibration_check.jpg`: gelbe Linien müssen auf den Feldlinien liegen |
+| analyze | `teams_preview.mp4`, `teams_crops.jpg` (Spieler je Team), `board.png`, `tracks.csv` |
+| viewer | `tactics_board.html`: Play/Pause, Zeitleiste, Tempo, Laufwege, IDs |
+
+### Kalibrierung – was du tun musst
+
+Es öffnen sich zwei Fenster: das Videobild und eine Feldskizze. In der Skizze ist
+der gesuchte Punkt **rot markiert**, der Name steht auch unten im Videobild.
+
+- **Linksklick** auf genau diesen Punkt im Video → weiter zum nächsten Punkt
+- **Leertaste**: Punkt ist nicht sichtbar → überspringen · **p** zurück · **x** Klick löschen
+- **Enter**: fertig · **Esc**: abbrechen
+- Die **Lupe** zeigt die Umgebung des Mauszeigers vergrößert: auf die Linien-*Schnittpunkte* klicken.
+
+Mindestens 4 Punkte, **besser 8–12, über das ganze Feld verteilt** (Ecken, Mittellinie
+an beiden Seitenlinien, Mittelkreis, Strafraumecken links und rechts). Ab 7 Punkten
+gleicht das Tool die Krümmung des Panoramas zusätzlich aus und gibt den erwarteten
+Fehler pro Punkt in Metern aus. Werte unter ~1 m sind gut. Korrigieren: `--edit`.
+Andere Feldgröße: `--length 100 --width 64`.
+
+## 3. Ausgabeformat
+
+`tracks.csv`: `frame, time_s, track_id, team (A/B/leer), role (player/goalkeeper/referee/unknown), x, y`
+in Metern. Ursprung ist die Ecke oben links (Torlinie links, Seitenlinie weit weg von der Kamera),
+x läuft entlang der Länge, y entlang der Breite. Team **A** ist das Team, das zu Spielbeginn
+links verteidigt. `teams.json` enthält Trikotfarben und die Zuordnung pro Track.
+
+## 4. Wichtige Optionen (`detect`)
+
+| Option | Standard | Hinweis |
+|---|---|---|
+| `--fps` | 5 | Abtastrate. Bei vielen ID-Wechseln 8–10 probieren. |
+| `--model` | `yolo11s.pt` | `yolo11n.pt` ist ca. 2× schneller, findet aber weniger weit entfernte Spieler |
+| `--tiles` | `auto` | Kacheln in ~Originalauflösung. Im Test: 84 statt 48 Personen gefunden vs. `1x1` |
+| `--imgsz` | 1280 | Kachelgröße. Passt in 4 GB VRAM |
+| `--half` | aus | FP16. Auf GTX-16xx-Karten gab es früher NaN-Probleme, erst testen |
+| `--start/--duration` | ganzes Video | in Sekunden |
+
+## Hardware-Einschätzung (GTX 1650 Super, 4 GB)
+
+- YOLO11s bei 1280 px mit 2–3 Kacheln pro Bild ist realistisch. Geschätzt (noch nicht auf
+  deiner Karte gemessen): ca. 4–8 Bilder/s, also 2 min Clip ≈ 2–3 min, 90 min Spiel
+  (27 000 Bilder bei 5 fps) ≈ 1–2 h. Gut machbar über Nacht.
+- Größere Modelle (m/l/x) oder Training lokal sind mit 4 GB knapp. Training des
+  Ballmodells daher in Google Colab.
+
+## Bekannte Grenzen des Prototyps
+
+- Standardmodell ist COCO „person“: Es erkennt auch Betreuer und Ersatzspieler am Spielfeldrand.
+  Personen außerhalb des Feldes werden über die Kalibrierung herausgefiltert, direkt an
+  der Seitenlinie Stehende können aber als „Schiedsrichter“ erscheinen.
+- Teams werden per Trikotfarbe (Median-Lab-Farbe des Oberkörpers, Rasen ausgeblendet) und
+  KMeans getrennt. Torwart und Schiedsrichter sind Farb-Ausreißer und werden über die
+  Position eingeordnet. Bei ID-Wechseln zwischen nahen Spielern kann ein Track falsch liegen.
+- Seitenwechsel zur Halbzeit ist noch nicht berücksichtigt (wichtig fürs ganze Spiel).
+- Ein Spezialmodell (Spieler/Torwart/Schiedsrichter/Ball, z. B. in Colab feinjustiert)
+  würde Erkennung und Rollen deutlich verbessern.
+
+## Projektstruktur
+
+```
+check_system.py      System-Check (nur Standardbibliothek)
+setup_env.ps1/.sh    virtuelle Umgebung einrichten
+taktik/
+  __main__.py        Kommandozeile (detect | calibrate | analyze | viewer)
+  video.py           Video lesen, Frame-Sampling
+  detect_track.py    YOLO mit Kacheln + ByteTrack (Paket `trackers`)
+  colors.py          Trikotfarbe je Box
+  pitch.py           Spielfeldmaße, Kalibrierpunkte, Linien
+  mapper.py          Homographie (+ Krümmungskorrektur) Bild <-> Meter
+  calibrate.py       Klick-Werkzeug + Kontrollbild
+  analyze.py         Projektion, Teamtrennung, Glättung, Kontrollbilder
+  render.py          2D-Tafel mit OpenCV (PNG)
+  viewer.py          HTML-Taktiktafel
+```
+
+## Nächste Schritte
+
+1. Ball: Kachel-Inferenz mit kleinem Ballmodell, Interpolation von Lücken, Ballspur im Viewer
+2. Ganzes Spiel: Halbzeit-Seitenwechsel, Speicher/Laufzeit prüfen
+3. Viewer: Heatmaps und Durchschnittspositionen pro Team/Spieler
