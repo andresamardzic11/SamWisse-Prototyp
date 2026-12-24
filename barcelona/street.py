@@ -87,13 +87,20 @@ def road_polys():
     return shapely.unary_union(car), shapely.unary_union(bike), lines
 
 
+def gate_polys():
+    """Placa de Tetuan: the paved landing around the metro stairs (the road is narrower there) and the last metres of the bike lane, straight ahead"""
+    P = lambda q: shapely.Polygon([fp.uv(*x) for x in q]); land = P([(549.8, -5.4), (549.8, 5.0), (552.4, 7.2), (558.4, 10.5), (563, 10.5), (563, -11.5), (558.6, -11.5), (552.4, -7.6)]).buffer(-.9).buffer(.9).buffer(.6).buffer(-.6); mid = lambda u: -.5 - 1.6 * (u - 41) / 518
+    return land, P([(514, mid(514) - 1.8), (514, mid(514) + 1.8), (552, mid(552) + 1.8), (552, mid(552) - 1.8)]), P([(514, -30), (514, 30), (563, 30), (563, -30)])
+
+
 def paving(C):
     G = ground_mats(); Z = shapely.unary_union(hero.ZONES); car, bike, lines = road_polys(); a = rasters.load('areas'); ar = {k: [] for k in range(1, 9)}
     for i, rr in rasters.polys(a):
         if (rr[0].min(0) < (900, 1200)).all() and (rr[0].max(0) > (-600, -1000)).all():
             g = shapely.Polygon(rr[0].astype(float)).buffer(0)
             if g.intersects(Z): ar[int(a['kind'][i])].append(g)
-    U_ = {k: shapely.unary_union(v) if v else shapely.Polygon() for k, v in ar.items()}; water = U_[7]; car = car.intersection(Z.buffer(8)); bike = bike.intersection(Z).difference(car.buffer(.25)); mb = MB(); holes = shapely.unary_union(__import__('camera').openings()); car, bike = car.difference(holes), bike.difference(holes); raised = Z.difference(car).difference(bike).difference(water).difference(holes).simplify(.02)
+    U_ = {k: shapely.unary_union(v) if v else shapely.Polygon() for k, v in ar.items()}; water = U_[7]; car = car.intersection(Z.buffer(8)); bike = bike.intersection(Z).difference(car.buffer(.25)); mb = MB(); holes = shapely.unary_union(__import__('camera').openings()); car, bike = car.difference(holes), bike.difference(holes); raised = Z.difference(car).difference(bike).difference(water).difference(holes).simplify(.02); keep_ = car, bike, raised
+    land, lane, sq = gate_polys(); isle = raised.union(bike).buffer(.01).intersection(sq).difference(car); car = car.difference(land); lane = lane.intersection(isle); bike = bike.difference(sq).union(lane); raised = raised.union(isle).union(land).difference(lane).difference(holes).buffer(0)
     prom = shapely.Polygon([fp.uv(-318, -25.5), fp.uv(-318, 27), fp.uv(34, 27), fp.uv(34, -25.5)]); sau = prom.difference(shapely.Polygon([fp.uv(-330, -9), fp.uv(-330, 9), fp.uv(40, 9), fp.uv(40, -9)])).intersection(raised); core = prom.intersection(raised).difference(sau)
     park = shapely.unary_union([U_[1], U_[2]]).difference(prom).intersection(raised); play = U_[4].intersection(raised).difference(prom); park = park.difference(play); plz = U_[3].difference(prom).intersection(raised).difference(park).difference(play)
     beds = []   # planted strips under the trees of Passeig de Sant Joan
@@ -110,6 +117,8 @@ def paving(C):
         j = L.query_nearest(shapely.Point(c))[0]; g, w, cl, ow, nm = lines[j]
         if g.distance(shapely.Point(c)) > 3 or any(np.hypot(*(c - q)) < 5 for q in done): continue
         done.append(c); s = g.project(shapely.Point(c)); q0 = np.array(g.interpolate(max(s - 1, 0)).coords[0]); q1 = np.array(g.interpolate(min(s + 1, g.length)).coords[0]); d = (q1 - q0) / max(np.hypot(*(q1 - q0)), 1e-6); n = np.array([-d[1], d[0]])
+        if np.hypot(*(c - fp.uv(550, 0))) < 5:   # in front of the metro stairs: one wide zebra, the stop line well before it
+            P += [st(fp.uv(u, .1), fp.V, 9.0, .5) for u in np.arange(544.4, 549.7, 1.0)] + [st(fp.uv(547.2, -7.0), fp.U, 6.6, .4)]; continue
         for o in np.arange(-w / 2 + .5, w / 2 - .2, 1.0): P.append(st(c + n * o, d, 4.0, .5))
         for s_ in ((-1,) if ow else (-1, 1)): P.append(st(c + d * s_ * 3.7 + (n * 0 if ow else -n * s_ * w / 4), n, w * (.94 if ow else .46), .4))
     zeb = [np.array(c) for c in done]
@@ -120,7 +129,7 @@ def paving(C):
             for s in np.arange(2, g.length - 2, 5.5):
                 q0 = np.array(g.interpolate(s).coords[0]); q1 = np.array(g.interpolate(s + 1.8).coords[0]); d = (q1 - q0) / 1.8; c = (q0 + q1) / 2 + np.array([-d[1], d[0]]) * o
                 if all(np.hypot(*(c - z)) > 6.5 for z in zeb): P.append(st(c, d, 1.9, .12))
-    for u in np.arange(46, 548, 3.0): P.append(st(fp.uv(u, -.5 - 1.6 * (u - 41) / 518), fp.U, 1.3, .10))
+    for u in np.arange(46, 543, 3.0): P.append(st(fp.uv(u, -.5 - 1.6 * (u - 41) / 518), fp.U, 1.3, .10))
     mk = shapely.unary_union([q for q in P if Z.contains(q.centroid)]); tri_poly(pm, mk.intersection(shapely.unary_union([car.buffer(-.15), bike])), .036, PAINT)
     # speed limit 30 and bicycle symbols on the lanes
     v_, f_ = text_mesh('30', 2.6, 0); [pm.add((v_[:, [0, 2, 1]] * (1, 1, 0) + (0, 0, .037), [q]), PAINT, T(*fp.uv(u, v), 0) @ R('z', a)) for u, v, a in ((100, 2.3, YAW_U - pi / 2), (232, 2.3, YAW_U - pi / 2), (232, 5.4, YAW_U - pi / 2), (300, -8.4, YAW_U + pi / 2), (420, -5.4, YAW_U + pi / 2)) for q in f_]
@@ -129,16 +138,16 @@ def paving(C):
     for s in (-3.25, .75):   # granite separators of the bike lane
         for u in np.arange(50, 540, 2.4):
             if all(abs(u - c) > 11 for c in CROSS_U): pm.add(box(1.5, .24, .13, (0, 0, .09)), KERBM, T(*fp.uv(u, s - .75 * (u - 41) / 518), 0) @ R('z', YAW_U))
-    mb.obj('Hero Paving', G, C); pm.obj('Road Markings', G, C); print('paving faces', mb.faces, pm.faces, 'crossings', len(done)); np.save(f'{CACHE}/crossings.npy', np.array(done)); return car, bike, raised, lines, done, water
+    mb.obj('Hero Paving', G, C); pm.obj('Road Markings', G, C); print('paving faces', mb.faces, pm.faces, 'crossings', len(done)); np.save(f'{CACHE}/crossings.npy', np.array(done)); car, bike, raised = keep_; return car, bike, raised, lines, done, water
 
 
 # ---------------------------------------------------------------------------------------------------- trees
-def plane_tree(seed, H=12.0, leaves=11000, leaf=1.0):
+def plane_tree(seed, H=12.0, leaves=11000, leaf=1.0, limbs=None):
     r = np.random.default_rng(seed); mb = MB(); tips = []
     def grow(p, d, L, rad, lev):
         n = 5; pts = [p]; dd = d.copy()
         for i in range(n): dd = dd + r.normal(0, .13 + .05 * lev, 3) + (0, 0, .05 * lev); dd /= np.linalg.norm(dd); pts.append(pts[-1] + dd * L / n)
-        rr = np.linspace(rad, rad * .62, n + 1); mb.add(tube(pts, rr, 8 if lev < 2 else 5 if lev < 3 else 4, caps=False), 0, smooth=True)
+        rr = np.linspace(rad, rad * .62, n + 1); limbs.append((lev, np.array(pts), rr)) if limbs is not None else None; mb.add(tube(pts, rr, 8 if lev < 2 else 5 if lev < 3 else 4, caps=False), 0, smooth=True)
         if lev >= 2: tips.extend(pts[2:])
         if lev == 4: return
         for k in range((4, 3, 3, 2)[lev] + (r.random() < .4)):
@@ -219,7 +228,7 @@ def street_lights(C, car):
 
 
 # ---------------------------------------------------------------------------------------------------- furniture
-FM, FW, FG, FL, FR, FY, FB, FGR, FBR, FCL, FSC, FAD, RED, AMB, GRN, FST, FPL, FBU = range(18)
+FM, FW, FG, FL, FR, FY, FB, FGR, FBR, FCL, FSC, FAD, RED, AMB, GRN, FST, FPL, FBU, FLV, FBL = range(20)
 
 
 def furn_mats():
@@ -229,7 +238,7 @@ def furn_mats():
             v = nt.node('ShaderNodeValue'); d = v.outputs[0].driver_add('default_value').driver; d.type = 'SCRIPTED'; d.expression = 'frame'; t = nt.div(nt.sub(v.outputs[0], 1.0), 24.0); go = nt.mul(nt.gt(t, nt.attr('tg', 'Fac', 'INSTANCER')), nt.lt(t, nt.attr('tr', 'Fac', 'INSTANCER'))); inv = nt.attr('inv', 'Fac', 'INSTANCER'); g_ = nt.math('ABSOLUTE', nt.sub(go, inv)); on = dict(red=nt.inv(g_), green=g_, amber=0.0)[ph];             return nt.emission(nt.mix(on, (.012, .012, .012), col), nt.add(nt.mul(on, 34.0), .4))
         return mat(f'Signal {ph}', f)
     can = lambda nt: nt.bsdf(nt.ramp(nt.attr('rnd', 'Fac', 'INSTANCER'), [(0, (.62, .56, .44)), (.4, (.50, .09, .05)), (.6, (.10, .20, .14)), (.8, (.70, .66, .58))], 'CONSTANT'), .85)
-    return [mat('Furn Metal', color=(.06, .065, .07), rough=.42, metal=.6), mat('Furn Wood', lambda nt: nt.bsdf(nt.mix(nt.noise(nt.vmath('MULTIPLY', nt.node('ShaderNodeTexCoord').outputs['Object'], (3, 40, 40)), 1, 3), (.13, .065, .03), (.30, .17, .08)), .5)), glass_mat(), emat('Candle', (1.0, .56, .18), 14, False), mat('Paint Red', color=(.42, .025, .02), rough=.35, coat=.4), mat('Paint Yellow', color=(.62, .42, .02), rough=.45), mat('Paint Blue', color=(.03, .10, .36), rough=.45), mat('Paint Green', color=(.03, .20, .07), rough=.45), mat('Paint Brown', color=(.20, .11, .05), rough=.5), mat('Cloth White', color=(.70, .68, .62), rough=.9), mat('Terrace Canopy', can), mat('Ad Panel', ad), sig('red', (1.0, .02, .01)), sig('amber', (1.0, .35, .01)), sig('green', (.03, 1.0, .32)), mat('Furn Steel', color=(.55, .55, .55), rough=.35, metal=.8), mat('Furn Plastic', color=(.10, .10, .11), rough=.5), emat('String Bulb', (1.0, .62, .26), 30, False)]
+    return [mat('Furn Metal', color=(.06, .065, .07), rough=.42, metal=.6), mat('Furn Wood', lambda nt: nt.bsdf(nt.mix(nt.noise(nt.vmath('MULTIPLY', nt.node('ShaderNodeTexCoord').outputs['Object'], (3, 40, 40)), 1, 3), (.13, .065, .03), (.30, .17, .08)), .5)), glass_mat(), emat('Candle', (1.0, .56, .18), 14, False), mat('Paint Red', color=(.42, .025, .02), rough=.35, coat=.4), mat('Paint Yellow', color=(.62, .42, .02), rough=.45), mat('Paint Blue', color=(.03, .10, .36), rough=.45), mat('Paint Green', color=(.03, .20, .07), rough=.45), mat('Paint Brown', color=(.20, .11, .05), rough=.5), mat('Cloth White', color=(.70, .68, .62), rough=.9), mat('Terrace Canopy', can), mat('Ad Panel', ad), sig('red', (1.0, .02, .01)), sig('amber', (1.0, .35, .01)), sig('green', (.03, 1.0, .32)), mat('Furn Steel', color=(.55, .55, .55), rough=.35, metal=.8), mat('Furn Plastic', color=(.10, .10, .11), rough=.5), emat('String Bulb', (1.0, .62, .26), 30, False), mat('Planter Leaves', lambda nt: nt.bsdf(nt.mix(nt.node('ShaderNodeNewGeometry').outputs['Random Per Island'], (.020, .050, .014), (.075, .115, .030)), .55, spec=.3)), mat('Blossoms', lambda nt: nt.bsdf(nt.ramp(nt.fract(nt.add(nt.attr('rnd', 'Fac', 'INSTANCER'), nt.mul(nt.node('ShaderNodeNewGeometry').outputs['Random Per Island'], .22))), [(0, (.62, .02, .03)), (.35, (.70, .10, .28)), (.65, (.72, .66, .58)), (.85, (.66, .28, .03))], 'CONSTANT'), .6))]
 
 
 def furniture_lib():
@@ -254,7 +263,8 @@ def furniture_lib():
     m = MB(); m.add(cyl((0, 0, .72), (0, 0, .745), .36, n=20), FST); m.add(cyl((0, 0, 0), (0, 0, .72), .03, n=8), FM); m.add(lathe([(.24, 0), (.20, .03)], 14), FM); m.add(cyl((.05, .06, .745), (.05, .06, .83), .035, n=8), FL); [m.add(lathe([(.03, 0), (.035, .10), (.028, .12)], 8), FG, T(x, y, .745)) for x, y in ((-.16, .1), (.14, -.14), (-.05, -.18))]; m.add(cyl((-.12, -.02, .745), (-.12, -.02, .76), .10, n=12), FCL)
     for k in range(4): M_ = R('z', k * pi / 2 + pi / 4) @ T(.72, 0, 0); m.add(box(.40, .40, .03, (0, 0, .45)), FPL if k % 2 else FM, M_); m.add(box(.03, .40, .40, (.20, 0, .68)), FPL if k % 2 else FM, M_); [m.add(cyl((x, y, 0), (x * .9, y * .9, .45), .012, n=5), FM, M_) for x in (-.18, .18) for y in (-.18, .18)]
     reg('table', m); m = MB(); m.add(cyl((0, 0, 0), (0, 0, 2.75), .03, n=8), FM); a = np.arange(9) * pi / 4; m.add((np.r_[[[0, 0, 2.95]], np.c_[np.cos(a[:8]) * 1.7, np.sin(a[:8]) * 1.7, np.full(8, 2.35)], np.c_[np.cos(a[:8]) * 1.7, np.sin(a[:8]) * 1.7, np.full(8, 2.15)]], [np.array([[0, i + 1, (i + 1) % 8 + 1] for i in range(8)]), np.array([[i + 1, i + 9, (i + 1) % 8 + 9, (i + 1) % 8 + 1] for i in range(8)])]), FSC); m.add(box(.55, .55, .10, (0, 0, .05)), FST); [m.add(sphere(.03, 6, 4, (math.cos(q) * r_, math.sin(q) * r_, 2.88 - r_ * .33)), FBU) for q in np.arange(8) * pi / 4 for r_ in (.5, .95, 1.4)]; reg('umbrella', m)
-    m = MB(); m.add(box(1.5, .5, .55, (0, 0, .27)), FPL); r = np.random.default_rng(5); [m.add((np.array([[0, 0, 0], [.07, .02, .14], [0, 0, .34], [-.07, -.02, .14]]) @ R('x', r.uniform(-1, 1))[:3, :3].T @ R('z', r.uniform(0, 6.3))[:3, :3].T * r.uniform(.8, 1.7) + (r.uniform(-.7, .7), r.uniform(-.2, .2), .52), np.array([[0, 1, 2, 3]])), FGR) for _ in range(240)]; reg('planter', m)
+    m = MB(); m.add(box(1.5, .5, .55, (0, 0, .27)), FPL); r = np.random.default_rng(5); leaf = np.array([[0, 0, 0], [.055, .02, .12], [0, 0, .27], [-.055, -.02, .12]]); put_ = lambda q, k, i: m.add((q @ R('x', r.uniform(-1.1, 1.1))[:3, :3].T @ R('z', r.uniform(0, 6.3))[:3, :3].T * k + (r.uniform(-.70, .70), r.uniform(-.21, .21), r.uniform(.50, .66)), np.array([[0, 1, 2, 3]])), i); [put_(leaf, r.uniform(.7, 1.5), FLV) for _ in range(520)]
+    [m.add(sphere(.026, 5, 3, (r.uniform(-.7, .7), r.uniform(-.24, .24), r.uniform(.72, .96))), FBL) for _ in range(46)]; reg('planter', m)
     m = MB(); m.add(cyl((0, 0, 0), (0, 0, .85), .06, .05, 10), FM); m.add(sphere(.07, 10, 6, (0, 0, .88)), FM); reg('bollard', m)
     # newsstand
     m = MB(); m.add(box(3.4, 2.2, 2.6, (0, 0, 1.3)), FGR); m.add(box(3.9, 2.8, .18, (0, 0, 2.7)), FM); m.add(box(3.0, .02, 1.5, (0, 1.12, 1.5)), FAD); [m.add(box(.28, .03, .36, (-1.3 + .36 * i, 1.18, .55 + .42 * j)), (FR, FY, FB, FCL, FGR)[(i * 3 + j) % 5]) for i in range(8) for j in range(4)]; m.add(box(3.2, .3, .04, (0, 1.2, 2.5)), FBU); reg('kiosk', m)

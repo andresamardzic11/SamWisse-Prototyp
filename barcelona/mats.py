@@ -104,7 +104,13 @@ def city_roof(nt):
     bid = nt.attr('bid'); q = nt.white(None, 'Color', '1D', w=nt.mul(bid, 777.7)); s = nt.sep(q); pos = nt.node('ShaderNodeNewGeometry').outputs['Position']
     c = nt.ramp(s[0], [(0, (.26, .115, .07)), (.30, (.33, .17, .11)), (.52, (.30, .27, .24)), (.72, (.17, .16, .155)), (.86, (.40, .37, .33))], 'CONSTANT')
     c = nt.mix(.6, c, nt.mix(nt.noise(pos, .5, 4, .6), (.35, .35, .35), (1.15, 1.1, 1.0)), 'MULTIPLY')
-    return nt.bsdf(c, .9, spec=.2)
+    # life on the roof terraces: lit skylights, a lamp beside the stair hut here and there, and the glow of the city on everything
+    p = nt.sep(pos); a = math.radians(44.7); x = nt.add(nt.mul(p[0], math.cos(a)), nt.mul(p[1], math.sin(a))); y = nt.sub(nt.mul(p[1], math.cos(a)), nt.mul(p[0], math.sin(a))); v = nt.xyz(x, y, 0)
+    vo = nt.node('ShaderNodeTexVoronoi', voronoi_dimensions='2D'); nt.put(vo.inputs['Vector'], v); vo.inputs['Scale'].default_value = 1 / 8.5; r = nt.sep(vo.outputs['Color']); d = nt.vmath('SUBTRACT', v, vo.outputs['Position']); o = nt.sep(d); ab = lambda k: nt.math('ABSOLUTE', o[k])
+    sky = nt.mul(nt.mul(nt.lt(ab(0), nt.add(nt.mul(r[2], .8), .35)), nt.lt(ab(1), nt.add(nt.mul(r[1], .9), .35))), nt.lt(r[0], .17)); dd = nt.vmath('DOT_PRODUCT', d, d); lamp = nt.mul(nt.math('EXPONENT', nt.mul(dd, -.16)), nt.gt(r[0], .90))
+    near = nt.maprange(nt.node('ShaderNodeCameraData').outputs['View Distance'], 700, 1600, 1, 0); sc = nt.mix(nt.gt(r[1], .78), nt.mix(r[2], (1.0, .50, .18), (1.0, .74, .44)), (.80, .92, 1.0))
+    e = nt.vmath('SCALE', nt.mix(1.0, c, (1.0, .66, .40), 'MULTIPLY'), scale=nt.add(nt.mul(nt.mul(lamp, near), nt.add(nt.mul(r[2], 1.5), .5)), .016)); e = nt.mix(1.0, e, nt.vmath('SCALE', sc, scale=nt.mul(nt.mul(sky, near), nt.add(nt.mul(r[1], 1.3), .35))), 'ADD', False)
+    return nt.bsdf(c, .9, spec=.2, emit=e, estr=1.0)
 
 
 def ground(nt):

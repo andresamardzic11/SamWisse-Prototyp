@@ -5,7 +5,7 @@ from mathutils import Vector
 a, b, st = (list(map(int, sys.argv[1:4])) + [330, 2100, 5][len(sys.argv) - 1:])[:3]
 bpy.ops.wm.open_mainfile(filepath='../cache/master.blend'); s = bpy.context.scene; vl = bpy.context.view_layer
 for c in vl.layer_collection.children:
-    if c.name in ('CITY', 'KEEP', 'EXTRAS', 'LANDMARKS', 'FACADES'): c.exclude = True
+    if c.name in ('CITY', 'KEEP', 'LANDMARKS', 'FACADES'): c.exclude = True
 hit = {}
 for f in range(a, b + 1, st):
     s.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); cam = s.camera.evaluated_get(dg).matrix_world.translation.copy()

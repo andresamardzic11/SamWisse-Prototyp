@@ -44,7 +44,16 @@ def lanes():
             if part.length < 40: continue
             n = dict(primary=3, secondary=2, tertiary=2, residential=2, living_street=1, unclassified=1)[c]
             for i in range(n):
-                back = (not ow) and i < n // 2; p = sm(part, (i - (n - 1) / 2) * 3.0); p = p.reverse() if back else p; st = stops(p, True); out.append(dict(path=p, v0=dict(living_street=4.5).get(c, 9.0), gap=dict(primary=24, secondary=34, living_street=140).get(c, 52), stops=st, kind='cross' if st else 'side', right=i == n - 1))
+                back = (not ow) and i < n // 2; p = sm(part, (i - (n - 1) / 2) * 3.0); p = p.reverse() if back else p; st = stops(p, True); out.append(dict(path=p, v0=dict(living_street=4.5).get(c, 9.0), gap=dict(primary=24, secondary=34, living_street=140).get(c, 52), stops=st, kind='cross' if st else 'side', right=i == n - 1, ring=(i if nm == 'Plaça de Tetuan' and p.distance(shapely.Point(fp.uv(550, -2))) < 4 and part.length > 150 else None)))
+    return out
+
+
+def ring_lanes(LN):
+    """Placa de Tetuan in front of the metro stairs: two lanes instead of three, red light while people (and the camera) cross"""
+    out = []
+    for L in LN:
+        if not L.get('ring'): continue
+        s = L['path'].project(shapely.Point(fp.uv(547.5, -7.0))); out.append(dict(L, stops=[(s - .3, 33.0, 61.0, True)], kind='ring', gap=17))
     return out
 
 
@@ -72,7 +81,7 @@ def simulate(LN, rng):
             while act and act[0]['s'] > ln - 1: done.append(act.pop(0))
         for q in act + done:
             if not q['hist']: continue
-            j = np.array([x[0] for x in q['hist']]); s = np.array([x[1] for x in q['hist']]); full = np.interp(np.arange(len(tout)), j, s); vis = np.zeros(len(tout)); vis[j[j < len(tout)]] = 1; w = q['L'] * .29; f, r = at(np.minimum(full + w, ln)), at(np.maximum(full - w, 0)); d = f - r; yaw = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); c = (f + r) / 2 + np.c_[np.sin(yaw), -np.cos(yaw)] * q['lat']; veh.append((q['n'], L['kind'], np.c_[c, np.full(len(c), .02), yaw, full, vis]))
+            j = np.array([x[0] for x in q['hist']]); s = np.array([x[1] for x in q['hist']]); full = np.interp(np.arange(len(tout)), j, s); vis = np.zeros(len(tout)); vis[j[j < len(tout)]] = 1; w = q['L'] * .29; f, r = at(np.minimum(full + w, ln)), at(np.maximum(full - w, 0)); d = f - r; yaw = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); c = (f + r) / 2 + np.c_[np.sin(yaw), -np.cos(yaw)] * q['lat']; veh.append((q['n'], L['kind'], np.c_[c, np.full(len(c), .02), yaw, full, vis], L.get('ring')))
     return veh
 
 
@@ -117,6 +126,20 @@ def save_fly_bys(trj, nm):
 def fly_bys(): return [(t, s, ('car', 'moto', 'bus')[int(k)]) for t, s, k in np.load(f'{CACHE}/flybys.npy')]
 
 
+def wheels(nm, ax):
+    wv, wo, wi, wr = [], [], [], []
+    for i, x in enumerate(nm):
+        if x in ax:
+            a, r = ax[x]; k = 2 if r > .4 else 1 if r > .33 else 0; y = 1.12 if r > .4 else .78
+            for xx in a: [(wv.append(i), wo.append((xx, s * y, r)), wi.append(k), wr.append(1 / r)) for s in (1, -1)]
+    return wv, np.array(wo), wi, wr
+
+
+def ring(C, LN, LB, LW, LH, ax):
+    r = np.random.default_rng(5505); veh = simulate(ring_lanes(LN), r); nm = [v[0] for v in veh]; n = len(nm); tab = movers.table('Ring Table', np.array([v[2] for v in veh]), C); movers.mover('Ring Traffic', LB, tab, DT, np.arange(n), C, idx=[NAMES.index(x) for x in nm], rnd=r.random(n)); wv, wo, wi, wr = wheels(nm, ax); movers.mover('Ring Wheels', LW, tab, DT, wv, C, idx=wi, offs=wo, roll=wr)
+    movers.mover('Ring Headlights', LH, tab, DT, np.arange(n), C, offs=[(LEN[x] / 2 + .12, 0, .68 if not x.startswith('moto') else .82) for x in nm], rot0=(0, -math.radians(84), 0)); print('ring traffic', n)
+
+
 def build(C, chars=None):
     rng = np.random.default_rng(77); VM = V.mats(); PM = P.mats(); LB = lib_coll('LIB vehicles'); LW = lib_coll('LIB wheels'); LH = lib_coll('LIB headlights'); ax = {}; bodies = dict(V.cars()); bodies['bus12'] = V.bus(12.0, 'H12', 'Gornal'); bodies['bus18'] = V.bus(18, 'V19', 'Pl. Alfons Comín', True); ch = [P.Char({**P.WALKERS[i], 'hair': 'short' if P.WALKERS[i]['hair'] != 'long' else 'long', 'acc': ('helmet',)}) for i in range(len(P.WALKERS))]; rd = V.riders(ch)
     for i, n in enumerate(NAMES):
@@ -125,12 +148,8 @@ def build(C, chars=None):
         lib_obj(LB, f'v{i:02d}_{n}', b, VM + PM)
     park = [V.moped(c) for c in (V.PAINT, V.WHITE, V.BLACK, V.RED)]; [lib_obj(LB, f'v{12 + i:02d}_parked', m, VM) for i, m in enumerate(park)]; [lib_obj(LW, f'w{i}', V.wheel(r, w, s), VM) for i, (r, w, s) in enumerate(((.32, .21, 5), (.345, .23, 6), (.48, .28, 8)))]
     hl = bpy.data.lights.new('Headlight Beam', 'SPOT'); hl.energy = 260; hl.color = kelvin(5000); hl.spot_size = 1.05; hl.spot_blend = .8; hl.shadow_soft_size = .08; ho = bpy.data.objects.new('Headlight Beam', hl); LH.objects.link(ho)
-    LN = lanes(); veh = simulate(LN, rng); trj = np.array([v[2] for v in veh]); nm = [v[0] for v in veh]; beam = np.where([v[1] != 'side' for v in veh])[0]; tab = movers.table('Traffic Table', trj, C); n = len(nm); movers.mover('Hero Traffic', LB, tab, DT, np.arange(n), C, idx=[NAMES.index(x) for x in nm], rnd=rng.random(n)); wv, wo, wi, wr = [], [], [], []
-    for i, x in enumerate(nm):
-        if x in ax:
-            a, r = ax[x]; k = 2 if r > .4 else 1 if r > .33 else 0; y = 1.12 if r > .4 else .78
-            for xx in a: [(wv.append(i), wo.append((xx, s * y, r)), wi.append(k), wr.append(1 / r)) for s in (1, -1)]
-    movers.mover('Hero Wheels', LW, tab, DT, wv, C, idx=wi, offs=np.array(wo), roll=wr); movers.mover('Hero Headlights', LH, tab, DT, beam, C, offs=[(LEN[nm[i]] / 2 + .12, 0, .68 if not nm[i].startswith('moto') else .82) for i in beam], rot0=(0, -math.radians(84), 0))
+    LN = lanes(); veh = simulate(LN, rng); trj = np.array([v[2] for v in veh]); trj[[v[3] is not None for v in veh], :, 5] = 0; nm = [v[0] for v in veh]; ring(C, LN, LB, LW, LH, ax); beam = np.where([v[1] != 'side' for v in veh])[0]; tab = movers.table('Traffic Table', trj, C); n = len(nm); movers.mover('Hero Traffic', LB, tab, DT, np.arange(n), C, idx=[NAMES.index(x) for x in nm], rnd=rng.random(n)); wv, wo, wi, wr = wheels(nm, ax)
+    movers.mover('Hero Wheels', LW, tab, DT, wv, C, idx=wi, offs=wo, roll=wr); movers.mover('Hero Headlights', LH, tab, DT, beam, C, offs=[(LEN[nm[i]] / 2 + .12, 0, .68 if not nm[i].startswith('moto') else .82) for i in beam], rot0=(0, -math.radians(84), 0))
     pk = parked(rng); m = len(pk); scatter('Parked', LB, [(*p, .02) for _, p, _ in pk], [NAMES.index(x) if not x.startswith('moto') else 12 + int(x[-1]) for x, *_ in pk], [y for *_, y in pk], 1.0, C, rnd=rng.random(m)); pw = [(p, y, x) for x, p, y in pk if x in ax]; R2 = lambda y: np.array([[math.cos(y), -math.sin(y)], [math.sin(y), math.cos(y)]]); q = [(*(p + R2(y) @ (xx, s * .78)), .02 + ax[x][1]) for p, y, x in pw for xx in ax[x][0] for s in (1, -1)]; scatter('Parked Wheels', LW, q, [1 if ax[x][1] > .33 else 0 for p, y, x in pw for _ in range(4)], [y for p, y, x in pw for _ in range(4)], 1.0, C)
     LC = lib_coll('LIB cyclists'); ks = [k for k in rd if k.startswith('bike')]; [lib_obj(LC, 'a_' + k, rd[k], VM + PM) for k in ks]; LK = lib_coll('LIB kick'); [lib_obj(LK, k, rd[k], VM + PM) for k in rd if k.startswith('kick')]; bt = bikes(rng); tb = movers.table('Bike Table', bt, C); nb = len(bt); kick = rng.random(nb) < .28; ib = np.where(~kick)[0]; ik = np.where(kick)[0]; movers.mover('Cyclists', LC, tb, DT, ib, C, idx=rng.integers(0, 3, len(ib)), stride=5.2, ph0=rng.random(len(ib)), phases=12, rnd=rng.random(len(ib))); movers.mover('Kick Scooters', LK, tb, DT, ik, C, idx=rng.integers(0, 2, len(ik)), rnd=rng.random(len(ik)))
     from collections import Counter; print('hero traffic', n, dict(Counter(nm)), 'lanes', len(LN), 'parked', m, 'cyclists', nb); print('fly-bys', len(save_fly_bys(trj, nm))); return trj, nm

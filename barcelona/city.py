@@ -51,7 +51,7 @@ def roof_clutter(C, b, gz, rs):
         if A < 45: continue
         inn = pg.buffer(-1.6)
         if inn.is_empty: continue
-        x0, y0, x1, y1 = inn.bounds; z = b['top'][i] + gz[i] - .95; e = p[1] - p[0]; yaw = np.arctan2(e[1], e[0]); k = int(min(A / 70, 6)) + 1; q = rng.uniform((x0, y0), (x1, y1), (k * 5, 2)); q = q[shapely.contains_xy(inn, q[:, 0], q[:, 1])][:k + 2]
+        x0, y0, x1, y1 = inn.bounds; z = b['top'][i] + gz[i] - .95; e = p[1] - p[0]; yaw = np.arctan2(e[1], e[0]); k = int(min(A / 70, 6) + min(max(A - 900, 0) / 110, 34)) + 1; q = rng.uniform((x0, y0), (x1, y1), (k * 5, 2)); q = q[shapely.contains_xy(inn, q[:, 0], q[:, 1])][:k + 2]
         for j, (x, y) in enumerate(q):
             m = T(x, y, z) @ R('z', yaw)
             if j == 0 and A > 90: hut.append(m @ T(0, 0, 1.35) @ S(rng.uniform(2.4, 3.6), rng.uniform(3, 5), 2.7))
