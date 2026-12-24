@@ -29,6 +29,14 @@ to_B = lambda p: (np.asarray(p, float) - B_ORG) @ rot(B_ANG)
 from_A = lambda q: np.asarray(q, float) @ rot(A_ANG).T + A_ORG
 from_B = lambda q: np.asarray(q, float) @ rot(B_ANG).T + B_ORG
 
+STAIR_A, STAIR_B = (0.0, 12.0, -1.7, 1.7), (95.5, 102.3, -1.25, 2.05)     # openings in the street: x0, x1, y0, y1
+
+
+def openings():
+    import shapely
+    return [shapely.Polygon([f([x, y, 0])[:2] for x, y in ((a, c), (b, c), (b, d), (a, d))]) for f, (a, b, c, d) in ((from_A, STAIR_A), (from_B, STAIR_B))]
+
+
 uv = lambda u, v, z: to_A([*fp.uv(u, v), z])                          # boulevard coordinates
 M = lambda x, y, z: np.array([x, y, z], float)                        # metro coordinates
 W = lambda x, y, z: to_B([x, y, z])                                   # world coordinates near the basilica
@@ -64,15 +72,15 @@ WAY = [   # t, position, look at, lens, exposure
     (54.4, uv(508, -2.0, 3.4),    uv(556, -2.0, .4),    21, 1.00),
     (56.3, uv(543, -2.0, 2.5),    uv(560.5, -2.0, -3.6), 20, 0.80),
     # D - metro: stairs, hall, platform, train, platform, escalator
-    (57.6, M(5.6, 0, -.95),       M(18, 0, -3.6),       19, 0.55),
-    (59.0, M(16.0, 0, -3.0),      M(27, .1, -4.6),      19, 0.45),
-    (60.4, M(27.0, .3, -4.7),     M(38, -.5, -8.2),     19, 0.45),
+    (57.6, M(5.6, 0, -1.25),      M(18, 0, -3.8),       19, 0.55),
+    (59.0, M(16.0, 0, -2.90),     M(27, .1, -4.5),      19, 0.45),
+    (60.4, M(27.0, .3, -4.05),    M(38, -.5, -8.2),     19, 0.45),
     (61.6, M(36.6, .1, -7.75),    M(44.5, -4.0, -7.9),  19, 0.45),
     (62.7, M(43.2, -2.6, -7.70),  M(49, -4.9, -7.8),    18, 0.45),
     (63.8, M(46.6, -4.55, -7.62), M(62, -4.6, -7.85),   18, 0.45),
     (66.4, M(56.5, -4.6, -7.60),  M(74, -4.6, -7.85),   18, 0.45),
     (68.9, M(67.2, -4.55, -7.62), M(77, -4.0, -7.8),    18, 0.45),
-    (70.4, M(73.6, -3.35, -7.70), M(81, .1, -7.3),      18, 0.45),
+    (70.4, M(74.2, -3.30, -7.70), M(81, .1, -7.3),      18, 0.45),
     (71.8, M(80.8, .1, -7.35),    M(93, .4, -3.4),      19, 0.45),
     (73.6, M(92.6, .4, -3.9),     M(105, .4, 4.2),      19, 0.60),
     # E - Sagrada Familia

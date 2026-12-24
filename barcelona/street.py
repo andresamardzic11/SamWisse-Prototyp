@@ -93,7 +93,7 @@ def paving(C):
         if (rr[0].min(0) < (900, 1200)).all() and (rr[0].max(0) > (-600, -1000)).all():
             g = shapely.Polygon(rr[0].astype(float)).buffer(0)
             if g.intersects(Z): ar[int(a['kind'][i])].append(g)
-    U_ = {k: shapely.unary_union(v) if v else shapely.Polygon() for k, v in ar.items()}; water = U_[7]; car = car.intersection(Z.buffer(8)); bike = bike.intersection(Z).difference(car.buffer(.25)); mb = MB(); raised = Z.difference(car).difference(bike).difference(water).simplify(.02)
+    U_ = {k: shapely.unary_union(v) if v else shapely.Polygon() for k, v in ar.items()}; water = U_[7]; car = car.intersection(Z.buffer(8)); bike = bike.intersection(Z).difference(car.buffer(.25)); mb = MB(); holes = shapely.unary_union(__import__('camera').openings()); car, bike = car.difference(holes), bike.difference(holes); raised = Z.difference(car).difference(bike).difference(water).difference(holes).simplify(.02)
     prom = shapely.Polygon([fp.uv(-318, -25.5), fp.uv(-318, 27), fp.uv(34, 27), fp.uv(34, -25.5)]); sau = prom.difference(shapely.Polygon([fp.uv(-330, -9), fp.uv(-330, 9), fp.uv(40, 9), fp.uv(40, -9)])).intersection(raised); core = prom.intersection(raised).difference(sau)
     park = shapely.unary_union([U_[1], U_[2]]).difference(prom).intersection(raised); play = U_[4].intersection(raised).difference(prom); park = park.difference(play); plz = U_[3].difference(prom).intersection(raised).difference(park).difference(play)
     beds = []   # planted strips under the trees of Passeig de Sant Joan
@@ -217,7 +217,7 @@ FM, FW, FG, FL, FR, FY, FB, FGR, FBR, FCL, FSC, FAD, RED, AMB, GRN, FST, FPL, FB
 
 
 def furn_mats():
-    def ad(nt): p = nt.node('ShaderNodeTexCoord').outputs['Object']; r = nt.attr('rnd', 'Fac', 'INSTANCER'); n = nt.noise(nt.vmath('ADD', p, nt.xyz(nt.mul(r, 77), nt.mul(r, 31), 0)), 1.4, 2, out='Color'); return nt.emission(nt.mix(.8, nt.xyz(.9, .85, .8), n, 'OVERLAY'), 2.6)
+    import metro; ad = metro.poster(lambda nt: nt.xyz(nt.attr('rnd', 'Fac', 'INSTANCER'), nt.math('FLOOR', nt.sep(nt.node('ShaderNodeTexCoord').outputs['Object'])[0]), 0), 2.6)
     def sig(ph, col):   # traffic lights: 60 s cycle shared with traffic.py; group 0 = boulevard, 1 = cross streets
         def f(nt):
             v = nt.node('ShaderNodeValue'); d = v.outputs[0].driver_add('default_value').driver; d.type = 'SCRIPTED'; d.expression = 'frame'; t = nt.div(nt.sub(v.outputs[0], 1.0), 24.0); go = nt.mul(nt.gt(t, nt.attr('tg', 'Fac', 'INSTANCER')), nt.lt(t, nt.attr('tr', 'Fac', 'INSTANCER'))); inv = nt.attr('inv', 'Fac', 'INSTANCER'); g_ = nt.math('ABSOLUTE', nt.sub(go, inv)); on = dict(red=nt.inv(g_), green=g_, amber=0.0)[ph];             return nt.emission(nt.mix(on, (.012, .012, .012), col), nt.add(nt.mul(on, 34.0), .4))
@@ -297,11 +297,21 @@ def furniture(C, car, bike_, raised, tree_xy, crossings, lamps_xy, lines):
                     cc = [q for q in traffic.CROSS if abs(fp.to_uv(p)[0] - q) < 30 and abs(fp.to_uv(p)[1]) < 45]; own = 'Sant Joan' in nm or 'Companys' in nm; phase[len(pos) - 1] = (*WN[cc[0]], 0.0) if cc and own else (WN[cc[0]][0] - 4, WN[cc[0]][1] + 3, 1.0) if cc else (-99.0, 999.0, float(rng.random() < .5))
     for s, v in ((1, 7.75), (-1, -10.75)):   # rows of parked scooters are placed by vehicles.py; bollards guard the corners
         for c in X: [put('bollard', fp.uv(c + q, v), 0, .25) for q in (-9.5, -8, 8, 9.5)]
-    n = len(pos); scatter('Street Furniture', lib, pos, np.array(idx), np.array(yaw), 1.0, C, rnd=rng.random(n), **{k: np.array([phase.get(i, (-99., 999., 1.))[j] for i in range(n)]) for j, k in enumerate(('tg', 'tr', 'inv'))}); print('furniture', n, 'terrace tables', len(seats)); np.save(f'{CACHE}/seats.npy', np.array(seats)); bn = [(*p[:2], a) for p, i, a in zip(pos, idx, yaw) if i == I['bench']]; np.save(f'{CACHE}/benches.npy', np.array(bn))
+    n = len(pos); scatter('Street Furniture', lib, pos, np.array(idx), np.array(yaw), 1.0, C, rnd=rng.random(n), **{k: np.array([phase.get(i, (-99., 999., 1.))[j] for i in range(n)]) for j, k in enumerate(('tg', 'tr', 'inv'))}); print('furniture', n, 'terrace tables', len(seats)); np.save(f'{CACHE}/seats.npy', np.array(seats)); bn = [(*p[:2], a) for p, i, a in zip(pos, idx, yaw) if i == I['bench']]; np.save(f'{CACHE}/benches.npy', np.array(bn)); rd = dict(bench=1.0, bin=.35, signal=.2, shelter=2.3, bicing=.8, bicycle=.8, table=1.15, umbrella=.1, planter=.85, bollard=.15, kiosk=2.3, fountain=.5, string=0, **{k: 1.1 for k in names if k.startswith('cont')}); return np.array([(p[0], p[1], rd[names[i]]) for p, i in zip(pos, idx) if rd[names[i]] > 0] + [(*q, .35) for q in tree_xy] + [(*q, .3) for q in lamps_xy])
+
+
+def garlands(C):
+    """Festa Major light strings zigzagging between the lamp masts of the boulevard"""
+    m = MB(); masts = [(u, 8.05) for u in np.arange(62, 540, 27.0)] + [(u + 13.5, -11.0) for u in np.arange(62, 540, 27.0)]; masts = sorted(q for q in masts if not any(abs(q[0] - c) < 7.5 for c in CROSS_U) and q[0] < 541); r = np.random.default_rng(3)
+    for a, b in zip(masts[:-1], masts[1:]):
+        if a[1] == b[1] or b[0] - a[0] > 30: continue
+        p, q = UVW(*a, 8.75), UVW(*b, 8.75); t = np.linspace(0, 1, 41); c = p + np.outer(t, q - p); c[:, 2] -= 1.15 * (1 - (2 * t - 1) ** 2); m.add(tube(c, .008, 4, caps=False), FPL)
+        for k in range(1, 40): d = c[k]; m.add(cyl(tuple(d), (d[0], d[1], d[2] - .06), .012, n=5), FPL); m.add(sphere(.042, 8, 6, (d[0], d[1], d[2] - .10), 1.15), FBU)
+    m.obj('Garlands', furn_mats(), C)
 
 
 def build():
-    C = coll('STREET'); car, bike_, raised, lines, cross, water = paving(C); t = trees(C, car, water); l = street_lights(C, car); furniture(C, car, bike_, raised, t, cross, l, lines); return C
+    C = coll('STREET'); car, bike_, raised, lines, cross, water = paving(C); t = trees(C, car, water); l = street_lights(C, car); ob = furniture(C, car, bike_, raised, t, cross, l, lines); garlands(C); return dict(coll=C, car=car, bike=bike_, raised=raised, water=water, obstacles=ob)
 
 
 if __name__ == '__main__':

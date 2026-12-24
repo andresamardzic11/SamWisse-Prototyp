@@ -99,7 +99,7 @@ def bikes(rng):
     rows = []; cu = np.array([-40, 41, 94, 200, 322, 454, 505, 559.]); cv = np.array([-2.0, -1.0, -1.2, -1.2, -1.5, -1.9, -2.1, -2.2]); tt = np.arange(0, T1, DT); path = lambda u, o: fp.uv(u, 0) + np.multiply.outer(np.interp(u, cu, cv) + o, fp.V)
     for d, o in ((1, .85), (-1, -.85)):
         for u in np.arange(70, 545, 21.0):
-            sp = rng.uniform(4.2, 6.6); t = camera.t_at_u(u) + rng.uniform(-.6, .6); ut = u + d * sp * (tt - t); ut = np.clip(ut, 44, 556); xy = path(ut, o + rng.normal(0, .12)); yaw = camera.A_ANG + (0 if d > 0 else pi); rows.append(np.c_[xy, np.full(len(tt), .035), np.full(len(tt), yaw), sp * tt, ((ut > 44.5) & (ut < 555)).astype(float)])
+            sp = rng.uniform(4.2, 6.6); t = camera.t_at_u(u) + rng.uniform(-.6, .6); ut = u + d * sp * (tt - t); ut = np.clip(ut, 44, 556); xy = path(ut, o + rng.normal(0, .12)); yaw = camera.A_ANG + (0 if d > 0 else pi); rows.append(np.c_[xy, np.full(len(tt), .035), np.full(len(tt), yaw), sp * tt, ((ut > 44.5) & (ut < 540)).astype(float)])
     for side, o0, d in ((7.4, 0, 1), (5.4, 0, -1), (-7.0, 0, 1)):
         for u in np.arange(-300, -10, 48.0): sp = rng.uniform(3.6, 5.2); t = camera.t_at_u(u) + rng.uniform(-2, 1); ut = u + d * sp * (tt - t); xy = fp.uv(ut, np.full(len(tt), side)); rows.append(np.c_[xy, np.full(len(tt), .15), np.full(len(tt), camera.A_ANG + (0 if d > 0 else pi)), sp * tt, ((ut > -330) & (ut < 30)).astype(float)])
     return np.array(rows)

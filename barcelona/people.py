@@ -80,7 +80,11 @@ class Char:
             if not len(F): continue
             v, F_, w = compact(V, F, W); v2, F2 = decimate(v, F_, ra); di, ii = cKDTree(v).query(v2, k=3); q = 1 / (di + 1e-5); w2 = (w[ii] * q[..., None]).sum(1); w2 /= w2.sum(1, keepdims=True); add(v2, F2, w2, SKIN)
         for n in ('F_eyel', 'F_eyer'):
-            v, F_, w = compact(V, D[n], W); c = v.mean(0); v = c + (v - c) * 1.02; fc = v[F_].mean(1) - c; fr = (-fc[:, 1]) / np.linalg.norm(fc, axis=1) > .84; add(v, F_[~fr], w, EYE); add(v, F_[fr], w, IRIS) if fr.any() else None
+            v, F_, w = compact(V, D[n], W); c = v.mean(0); v = c + (v - c) * 1.02; fc = v[F_].mean(1) - c; fr = (-fc[:, 1]) / np.linalg.norm(fc, axis=1) > .925; add(v, F_[~fr], w, EYE); add(v, F_[fr], w, IRIS) if fr.any() else None
+        for sg, n in ((1, 'F_eyel'), (-1, 'F_eyer')):   # eyebrows, laid onto the skin above each eye
+            e = V[np.unique(D[n])].mean(0); hd = V[isb('Head')]; pt = []
+            for k in np.linspace(-1, 1, 6): x = e[0] + .021 * k + sg * .002; zz = e[2] + .0235 + .004 * (1 - (k * sg - .35) ** 2); m = (np.abs(hd[:, 0] - x) < .007) & (np.abs(hd[:, 2] - zz) < .008); pt.append((x, hd[m, 1].min() - .0008 if m.any() else e[1] - .02, zz))
+            vv, ff = tube(pt, [.0012, .0026, .0030, .0028, .0024, .0010], 5); w = np.zeros((len(vv), len(BN))); w[:, N['Head']] = 1; add(np.asarray(vv, float), quads(ff), w, HAIR)
         # ---- clothes from the body-hugging shell, smoothed so that no anatomy shows, then blown up to cloth thickness
         t = D['F_tights']; tv, tf, tw = compact(V, t, W); td = tw.argmax(1); lk = boundary(tf, len(tv)); sm = smooth_op(tf, len(tv), dict(tee=5, shirt=8, jacket=14, coat=16, hoodie=14, tank=3, dress=5)[top], lk); tvs = sm(tv); n = normals(tvs, tf); n = n if ((tvs - tvs.mean(0)) * n).sum(1).mean() > 0 else -n; tarm = np.isin(td, [N[k] for k in BN if any(x in k for x in ('Arm', 'Hand', 'Thumb', 'Finger'))]); at = np.zeros(len(tv))
         for sg in (1, -1): a = sh * (sg, 1, 1); d = wr * (sg, 1, 1) - a; m = tarm & (np.sign(tv[:, 0]) == sg); at[m] = ((tv[m] - a) @ d) / (d @ d)
@@ -105,7 +109,7 @@ class Char:
         wHead = np.zeros((1, len(BN))); wHead[0, N['Head']] = 1
         def rigid(vf, m, bone='Head', sm=False): v, F = vf; F = quads(F); w = np.zeros((len(v), len(BN))); w[:, N[bone]] = 1; add(np.asarray(v, float), F, w, m, sm)
         if hs != 'bald':
-            v, F_, w = compact(V, f[fv(scalp)], W); th = dict(short=.014, long=.018, bun=.012, pony=.012, curly=.040, beanie=.020, cap=.014, crop=.009)[hs]; n = normals(v, F_); n = n if (n * (v - c)).sum() > 0 else -n; bd = boundary(F_, len(v)); v = smooth_op(F_, len(v), 6)(v); k = np.where(bd, .25, 1.0); jit = np.sin(v[:, 0] * 170 + 5 * np.sin(v[:, 1] * 60)) * np.sin(v[:, 2] * 140) * (.0035 if hs != 'curly' else .012) * (hs not in ('beanie', 'cap')); v = v + n * ((th * k + jit * k))[:, None]; v2, F2 = decimate(v, F_, .38); di, ii = cKDTree(v).query(v2); add(v2, F2, w[ii], HAIR if hs not in ('beanie', 'cap') else BAG)
+            v, F_, w = compact(V, f[fv(scalp)], W); th = dict(short=.014, long=.018, bun=.012, pony=.012, curly=.040, beanie=.020, cap=.014, crop=.009)[hs]; n = normals(v, F_); n = n if (n * (v - c)).sum() > 0 else -n; bd = boundary(F_, len(v)); v = smooth_op(F_, len(v), 6, bd)(v); k = np.where(bd, .35, 1.0); jit = np.sin(v[:, 0] * 170 + 5 * np.sin(v[:, 1] * 60)) * np.sin(v[:, 2] * 140) * (.0035 if hs != 'curly' else .012) * (hs not in ('beanie', 'cap')); v = v + n * ((th * k + jit * k))[:, None]; v2, F2 = decimate(v, F_, .38); di, ii = cKDTree(v).query(v2); add(v2, F2, w[ii], HAIR if hs not in ('beanie', 'cap') else BAG)
             if hs == 'long':
                 na, nz = 30, 15; a = np.linspace(-2.2, 2.2, na); Lh = r.get('hairlen', .24) + .03 * np.sin(a * 9); G = []
                 for t in np.linspace(0, 1, nz):   # a cap that falls over ears and neck, open towards the face

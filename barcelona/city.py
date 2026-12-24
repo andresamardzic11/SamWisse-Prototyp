@@ -70,16 +70,18 @@ def roof_clutter(C, b, gz, rs):
 
 def ground(C):
     L = mats.lib(); s = rasters.load('sea'); sea = shapely.unary_union([shapely.Polygon(r[0], r[1:]) for _, r in rasters.polys(s)]).buffer(0)
-    ext = shapely.box(-16000, -13000, 15000, 14000); land = shapely.simplify(ext.difference(sea), .5); mb = MB()
+    ext = shapely.box(-16000, -13000, 15000, 14000); land = shapely.simplify(ext.difference(sea), .5); mb = LAND = MB()
 
-    def tri(g, z, mt):
+    def tri(g, z, mt, mb=None):
+        mb = mb if mb is not None else LAND
         for q in (g.geoms if hasattr(g, 'geoms') else [g]):
             if q.geom_type != 'Polygon' or q.area < 20: continue
             rings = [np.asarray(r.coords)[:-1] for r in [q.exterior] + list(q.interiors)]; p = np.concatenate(rings); t = ec.triangulate_float64(p, np.cumsum([len(r) for r in rings]).astype(np.uint32)).reshape(-1, 3).astype(int)
             e1 = p[t[:, 1]] - p[t[:, 0]]; e2 = p[t[:, 2]] - p[t[:, 0]]; f = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0] < 0; t[f] = t[f][:, ::-1]; mb.add((np.c_[p, np.full(len(p), z)], t), mt)
     # docks and lakes are holes with their own water surface
     a = rasters.load('areas'); W = [shapely.Polygon(r[0]).buffer(0) for i, r in rasters.polys(a) if a['kind'][i] == 7 and terrain.zeff(*r[0].mean(0)) < .5]; W = shapely.unary_union([w for w in W if w.area > 30]); near = shapely.box(*rasters.OUTER[:4])
-    tri(land.difference(W), 0.0, 0)
+    import camera
+    tri(land.difference(W).difference(shapely.unary_union(camera.openings())), 0.0, 0)
     # sloping shore so the land does not end in a knife edge
     for q in (land.geoms if hasattr(land, 'geoms') else [land]):
         for ring in [q.exterior] + list(q.interiors):
@@ -92,7 +94,7 @@ def ground(C):
     # hills
     gx, gy, z = terrain.grid_xyz(); ny, nx = z.shape; V = np.c_[gx.ravel(), gy.ravel(), z.ravel() + np.where(z.ravel() > .02, 0, -.6)]; i, j = np.meshgrid(np.arange(ny - 1), np.arange(nx - 1), indexing='ij'); F = np.stack([i * nx + j, i * nx + j + 1, (i + 1) * nx + j + 1, (i + 1) * nx + j], -1).reshape(-1, 4)
     F = F[(z.ravel()[F] > .02).any(1)]; hm = MB(); hm.add((V, F), 0, smooth=True); hm.obj('Hills', [L['hill']], C)
-    wm = MB(); R_ = 45000; wm.add((np.array([[-R_, -R_, -1.3], [R_, -R_, -1.3], [R_, R_, -1.3], [-R_, R_, -1.3]]), np.array([[0, 1, 2, 3]])), 0); wm.obj('Sea', [L['sea']], C)
+    wm = MB(); R_ = 45000; sq = shapely.box(-R_, -R_, R_, R_).difference(shapely.box(-900, -500, 900, 1500)); tri(sq, -1.3, 0, wm); wm.obj('Sea', [L['sea']], C)
 
 
 def dist_to_path(p):
