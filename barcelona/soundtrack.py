@@ -267,6 +267,6 @@ if __name__ == '__main__':
                 if w is not None: B.w += w
     print(f'music {rm(MUS.x):.3f}  drums {rm(DRM.x):.3f}  sounds {rm(FX.x):.3f}', flush=True)
     gain = dict(m=1.15, d=.58, f=1.45); X = gain['m'] * (MUS.x + .42 * reverb(MUS)) + gain['d'] * (DRM.x + .30 * reverb(DRM, 2.2, 31)) + gain['f'] * (FX.x + .42 * reverb(FX, 2.6, 41)); X = np.stack([filt(x, 'high', 26) for x in X]); X = np.stack([x + .55 * filt(x, 'high', 1800, 1) for x in X]); X *= env([(0, 0), (1.2, 1), (117.6, 1), (119.9, 0), (120, 0)])
-    loud = lambda sec: np.sqrt(np.maximum(uniform_filter1d((X ** 2).mean(0).astype(float), int(sec * SR), mode='constant'), 0)); rms = loud(.2); X *= .16 / np.percentile(rms, 85); lev = loud(.5); X *= np.minimum(1, (.19 / np.maximum(lev, 1e-4)) ** .5); X = np.tanh(X * 1.1) / 1.1; X *= .90 / np.abs(X).max()          # gentle compressor and limiter
+    loud = lambda sec: np.sqrt(np.maximum(uniform_filter1d((X ** 2).mean(0).astype(float), int(sec * SR), mode='constant'), 0)); rms = loud(.2); X *= .16 / np.percentile(rms, 85); lev = loud(.5); X *= np.minimum(1, (.115 / np.maximum(lev, 1e-4)) ** .62); X = np.tanh(X * 1.7) / 1.7; X *= .90 / np.abs(X).max()          # gentle compressor and limiter
     with wave.open(out, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((X.T * 32767).astype('<i2').tobytes())
     print('written', out, 'rms per 10 s:', [round(rm(X[:, i * SR:(i + 10) * SR]), 3) for i in range(0, T, 10)])

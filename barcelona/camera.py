@@ -200,27 +200,27 @@ WAY = [   # t, position, lens, exposure
     (74.2, DG(307, .2, 3.0), 18, 1.12),
     (74.9, DG(339, -2.3, 3.1), 18, 1.12),
     (75.6, DG(370, -1.5, 3.7), 18, 1.12),
-    (76.25, DG(400, -1.7, 7.0), 18, 1.10),
+    (76.18, DG(400, -1.7, 7.0), 18, 1.10),
     # G - Torre Glories: over the tree tops between the houses, up and close past the glowing skin of the tower, across the square
-    (76.9, DG(436, -3, 11.8), 18, 1.06),
-    (77.6, DG(494, -6, 16.5), 18, 1.02),
-    (78.4, DG(574, -9, 17.5), 18, 0.98),
-    (79.2, DG(660, -16, 19.0), 18, 0.95),
-    (80.0, DG(748, -35, 24.5), 19, 0.92),
-    (80.7, DG(824, -70, 36.0), 19, 0.88),
-    (81.3, DG(886, -97, 45.5), 20, 0.86),
-    (81.75, tg(262, 36, 50), 20, 0.86),
-    (82.12, tg(303, 29, 52), 19, 0.86),
-    (82.52, tg(345, 31, 51), 19, 0.88),
-    (83.25, gv(-203, -150, 45), 19, 0.92),
-    (83.95, gv(-155, -103, 38), 18, 0.96),
-    (84.6, gv(-104, -59, 29), 18, 1.00),
-    (85.1, gv(-59, -28, 21), 18, 1.00),
-    (85.6, gv(-11, -8, 11.5), 18, 1.00),
+    (76.75, DG(436, -3, 11.8), 18, 1.06),
+    (77.47, DG(494, -6, 16.5), 18, 1.02),
+    (78.27, DG(574, -9, 17.5), 18, 0.98),
+    (79.05, DG(660, -16, 19.0), 18, 0.95),
+    (79.83, DG(748, -35, 24.5), 19, 0.92),
+    (80.61, DG(824, -70, 36.0), 19, 0.88),
+    (81.31, DG(886, -97, 45.5), 20, 0.86),
+    (82.03, tg(262, 36, 50), 20, 0.86),
+    (82.40, tg(303, 29, 52), 19, 0.86),
+    (82.77, tg(345, 31, 51), 19, 0.88),
+    (83.35, gv(-203, -150, 45), 19, 0.92),
+    (84.09, gv(-155, -103, 38), 18, 0.96),
+    (84.74, gv(-104, -59, 29), 18, 1.00),
+    (85.25, gv(-59, -28, 21), 18, 1.00),
+    (85.74, gv(-11, -8, 11.5), 18, 1.00),
     # H - Gran Via: over the edge into the trench, along its walls, under the bridges, through the rings of light and a cloud of steam
-    (86.0, gv(28, -.5, 2.6), 18, 1.00),
-    (86.4, gv(65, 1.8, -5.0), 18, 1.00),
-    (86.85, gv(102, .8, -8.4), 18, 1.00),
+    (86.13, gv(28, -.5, 2.6), 18, 1.00),
+    (86.52, gv(65, 1.8, -5.0), 18, 1.00),
+    (86.94, gv(102, .8, -8.4), 18, 1.00),
     (87.65, gv(157, -5.6, -9.0), 18, 1.00),
     (88.5, gv(216, -12.0, -8.2), 18, 1.00),
     (89.3, gv(270, -7.8, -6.0), 18, 1.00),
@@ -245,14 +245,14 @@ LOOK = [   # from, to, seconds to turn there, point, weight: things the camera m
     (13.4, 20.2, 1.0, uv(6, 0, 10.0), .40),                # the Arc de Triomf
     (27.95, 29.55, .75, uv(270.0, .30, 1.75), .80),        # stop at the welder, the pipe and the fans
     (46.1, 49.2, .7, SL(0, 25, 112), .62),                 # the towers
-    (51.1, 52.7, .7, SL(0, 0, 150), .60),                  # the great tower with its cross
-    (52.9, 54.35, .45, SL(-21, -3, 137), .80),             # the star of the Virgin Mary
-    (54.5, 56.5, .55, SL(0, 0, 171), .78),                 # the cross
-    (57.0, 58.7, .6, SL(120, 78, 20), .5),                 # the abyss
+    (50.9, 52.3, .9, SL(0, 0, 150), .60),                  # the great tower with its cross
+    (52.6, 54.3, 1.3, SL(-21, -3, 137), .55),             # the star of the Virgin Mary
+    (54.9, 56.2, 1.4, SL(0, 0, 171), .50),                 # the cross
+    (57.3, 58.8, .9, SL(120, 78, 20), .5),                 # the abyss
     (78.4, 81.9, .9, W(*fp.GLORIES, 80), .40),             # Torre Glories
     (84.2, 86.1, .7, gv(150, 0, -8.0), .45),               # the mouth of the trench
-    (100.35, 101.35, .7, lambda t: to_B(airliner(t)[0]), .55)]      # the airliner
-LEAN = [(23.1, 24.9, .6, -22), (36.7, 37.5, .5, -9), (49.4, 50.3, .4, 14), (76.6, 77.8, .6, -8), (84.9, 86.2, .55, -13), (87.6, 89.2, .8, -6), (89.6, 91.0, .9, -3), (93.6, 95.0, .8, -5), (95.4, 96.5, .7, 10), (97.0, 98.4, .7, -8), (99.1, 100.4, .7, -10), (100.9, 102.4, .8, 15), (116.5, 130, 6.0, 9)]     # from, to, seconds to get there, extra degrees of roll (positive = left wing down)
+    (100.2, 101.2, .9, lambda t: to_B(airliner(t)[0]), .42)]      # the airliner
+LEAN = [(23.1, 24.9, .7, -16), (36.7, 37.5, .5, -9), (49.4, 50.3, .6, 8), (76.6, 77.8, .6, -8), (84.9, 86.2, .6, -7), (87.6, 89.2, .8, -6), (89.6, 91.0, .9, -3), (93.6, 95.0, .8, -5), (95.4, 96.5, .7, 10), (97.0, 98.4, .7, -8), (99.1, 100.4, .7, -10), (100.9, 102.4, .8, 15), (116.5, 130, 6.0, 9)]     # from, to, seconds to get there, extra degrees of roll (positive = left wing down)
 
 
 def window(t, a, b, r): return ease((t - a) / r + .5) * (1 - ease((t - b) / r + .5))
@@ -272,10 +272,10 @@ def track(sway=1.0):
     unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-9); path = lambda x: np.stack([np.interp(x, t, p[:, i]) for i in range(3)], 1); la = np.interp(t, *zip(*AHEAD)); f = unit(path(t + la) - p)
     for a, b, r, q, g in LOOK: w = window(t, a, b, r)[:, None] * g; f = unit(f * (1 - w) + unit((q(t) if callable(q) else np.asarray(q)) - p) * w)
     f = unit(smooth(f, 3.6)); (pd, qd), (pc, qc) = dive(t), climb(t); w = ease((t - 11.2) / 1.6)[:, None]; f = unit(unit(qd - pd) * (1 - w) + f * w); 
-    yaw = np.unwrap(np.arctan2(f[:, 1], f[:, 0])); pit = np.arcsin(np.clip(f[:, 2], -1, 1)); g = unit(qc - pc); yc = np.unwrap(np.arctan2(g[:, 1], g[:, 0])); i = int((T_CLIMB + 1.2 - t[0]) * FPS); yc += 2 * math.pi * round((yaw[i] + math.pi - yc[i]) / (2 * math.pi)); w = ease((t - T_CLIMB - .35) / 2.6); yaw = yaw * (1 - w) + yc * w; pit = pit * (1 - w) + np.arcsin(np.clip(g[:, 2], -1, 1)) * w      # out of the trench it swings around to the left, past the plane, and looks back
+    yaw = np.unwrap(np.arctan2(f[:, 1], f[:, 0])); pit = np.arcsin(np.clip(f[:, 2], -1, 1)); g = unit(qc - pc); yc = np.unwrap(np.arctan2(g[:, 1], g[:, 0])); i = int((T_CLIMB + 1.2 - t[0]) * FPS); yc += 2 * math.pi * round((yaw[i] + math.pi - yc[i]) / (2 * math.pi)); w = ease((t - T_CLIMB - .2) / 3.1); yaw = yaw * (1 - w) + yc * w; pit = pit * (1 - w) + np.arcsin(np.clip(g[:, 2], -1, 1)) * w      # out of the trench it swings around to the left, past the plane, and looks back
     vel = np.gradient(p, 1 / FPS, axis=0); acc = np.gradient(vel, 1 / FPS, axis=0); left = np.c_[-np.sin(yaw), np.cos(yaw)]
     # lean into the curves: sideways acceleration as somebody on a rope feels it; upright in the metro and in space
-    lean = np.interp(t, [0, 12, 13, T_GATE - .8, T_GATE + .8, m1, m1 + 1.2, 50, 58, 60, 78, 80, 86, 98, 100, 102.0], [0, 0, .46, .46, .30, .30, .5, .42, .42, .5, .5, .42, .20, .20, .2, 0]); roll = np.clip(np.arctan2(smooth((acc[:, :2] * left).sum(1), 4), 9.81) * lean, -.45, .45)
+    lean = np.interp(t, [0, 12, 13, T_GATE - .8, T_GATE + .8, m1, m1 + 1.2, 50, 58, 60, 78, 80, 86, 98, 100, 102.0], [0, 0, .42, .42, .30, .30, .42, .36, .34, .34, .42, .36, .20, .20, .2, 0]); roll = np.clip(np.arctan2(smooth((acc[:, :2] * left).sum(1), 4), 9.81) * lean, -.37, .37)
     for a, b, r, g in LEAN: roll = roll + math.radians(g) * window(t, a, b, r)
     roll = smooth(roll, 5.0) + SPIN(t)
     n = lambda a, b, c: np.sin(t * a + c) * .6 + np.sin(t * b + 2 * c) * .4; spd = np.linalg.norm(vel, axis=1); amp = np.interp(t, [0, 9, 13, T_GATE, T_METRO, m1, m1 + 1, 56, 61, 76, 80, 86, 99, 103], [.0, .2, 1.2, 1.2, .8, .8, 1.0, .7, 1.3, 1.3, .6, 1.0, .8, 0]) * sway; low = np.clip((spd - 14) / 22, 0, 1) * np.interp(t, [0, 12, 13, 56, 60, 76, 79, 85, 87, 99, 101], [0, 0, 1, .4, 1, 1, .3, .3, .8, .8, 0]) * sway
