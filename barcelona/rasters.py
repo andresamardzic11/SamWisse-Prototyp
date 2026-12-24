@@ -7,6 +7,12 @@ from scipy import fft as sfft
 import shapely
 import flightplan as fp
 
+
+def put(im, kind, tag):
+    """write a texture in one go, so that an interrupted build never leaves half a file behind"""
+    im.save(f'{CACHE}/_{kind}_{tag}.tmp', 'PNG'); os.replace(f'{CACHE}/_{kind}_{tag}.tmp', f'{CACHE}/{kind}_{tag}.png')
+
+
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, 'data')
 CACHE = os.environ.get('BCN_CACHE', os.path.join(os.path.dirname(HERE), 'cache')); os.makedirs(CACHE, exist_ok=True)
 Image.MAX_IMAGE_PIXELS = None
@@ -138,7 +144,7 @@ def make(win, tag, lamps):
     from scipy import ndimage as ndi
     M = np.asarray(mask) > 0; g = max(1, int(round(1.6 * s))); closed = ndi.binary_closing(np.pad(M, g + 2), iterations=g)[g + 2:-g - 2, g + 2:-g - 2]
     lab, n = ndi.label(~closed); sz = np.bincount(lab.ravel()); court = (~closed) & (sz[lab] < 9000 * s * s); block = closed | court
-    A = np.asarray(im).copy(); A[court & ~M] = np.minimum(A[court & ~M], COL['yard']); Image.fromarray(A).save(f'{CACHE}/ground_{tag}.png')
+    A = np.asarray(im).copy(); A[court & ~M] = np.minimum(A[court & ~M], COL['yard']); put(Image.fromarray(A), 'ground', tag)
     # light map: sum of cosine pools
     E = np.zeros((h, w, 3), np.float32); m = 4 * 9
     ix = ((lamps[:, 0] - x0) * s).astype(int); iy = ((y1 - lamps[:, 1]) * s).astype(int); ok = (ix >= 0) & (ix < w) & (iy >= 0) & (iy < h)
@@ -152,15 +158,17 @@ def make(win, tag, lamps):
             E[..., ch] += np.maximum(sfft.irfft2(sfft.rfft2(D[..., ch], sh, workers=2) * FK, sh, workers=2)[rad:rad + h, rad:rad + w], 0)
     E *= np.where(block, .05, 1.0)[..., None]
     E = np.minimum(E * 1.7, LIGHT_MAX) / LIGHT_MAX
-    Image.fromarray((np.clip(E, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)).save(f'{CACHE}/light_{tag}.png')
+    put(Image.fromarray((np.clip(E, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)), 'light', tag)
     return E
 
 
 def build(force=False):
-    if not force and os.path.exists(f'{CACHE}/light_outer.png') and os.path.exists(f'{CACHE}/lamps.npy'): return
+    if not force and all(os.path.exists(f'{CACHE}/{n}') for n in ('lamps.npy', 'ground_inner.png', 'ground_outer.png', 'light_inner.png', 'light_outer.png')): return
     L = road_lamps(); np.save(f'{CACHE}/lamps.npy', L); print('lamps', len(L))
     from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(2) as ex: list(ex.map(make, (INNER, OUTER), ('inner', 'outer'), (L, L)))
+    try: free = int(next(l for l in open('/proc/meminfo') if l.startswith('MemAvailable')).split()[1]) / 1e6
+    except OSError: free = 16
+    with ProcessPoolExecutor(2 if free > 9 else 1) as ex: list(ex.map(make, (INNER, OUTER), ('inner', 'outer'), (L, L)))      # needs about 3.5 GB each
 
 
 if __name__ == '__main__':
