@@ -57,6 +57,7 @@ def build(C, ctx, lib):
     LT = lib_coll('LIB light trees'); tm = [bpy.data.materials['Plane Bark'], bpy.data.materials['Plane Leaves'], emat('Fairy Light', (1.0, .55, .20), 24, False)]; ball = sphere(.017, 5, 3)
     for k, (H, lv) in enumerate(((9.6, 9000), (10.4, 9500), (8.6, 8000))): limbs = []; m = ST.plane_tree(120 + k, H, lv, limbs=limbs); wrap(m, limbs, ball); lib_obj(LT, f't{k}', m, tm); print('light tree', k, m.faces)
     scatter('Light Trees', LT, [at(u, v) for u, v, *_ in TREES], [k for *_, k, s in TREES], rng.uniform(0, 6.28, len(TREES)), [s for *_, s in TREES], C, rnd=rng.random(len(TREES))); [light(f'Tree Light {k}', 'POINT', at(u, v, 4.4 * s), 150, kelvin(2400), .6, C) for k, (u, v, _, s) in enumerate(TREES)]
+    n = len(fp.AVENUE); scatter('Avenue Trees', LT, np.c_[fp.AVENUE, np.full(n, .1)], np.arange(n) % 3, rng.uniform(0, 6.28, n), rng.uniform(1.0, 1.22, n), C, rnd=rng.random(n)); [light(f'Avenue Glow {k}', 'POINT', (*q, 4.6), 330, kelvin(2350), .8, C) for k, q in enumerate(fp.AVENUE[::2])]      # the avenue to the tower
     # furniture from the street library
     F = {o.name[4:]: i for i, o in enumerate(sorted(bpy.data.collections['LIB furniture'].objects, key=lambda o: o.name))}; it = []; put = lambda n, u, v, yaw, tg=-99., tr=999., inv=1.: it.append((n, u, v, yaw, tg, tr, inv))
     for a, b in zip(ARCHES[:-1], ARCHES[1:]): [put('planter', (a + b) / 2, v, YU) for v in (MID - 3.55, MID + 3.55)]

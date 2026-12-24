@@ -40,6 +40,7 @@ def to_diag(p):
 
 
 GLORIES = np.array([968.4, 835.2])
+AVENUE = np.array([diag(s + (3.0 if o > 0 else 0), o) for s in np.arange(438.0, 800.0, 12.0) for o in (-9.0, 9.0)])      # trees full of fairy lights on the way to the tower (plaza.py)
 
 # Gran Via behind Placa de les Glories, where the motorway runs in a trench: s = metres along its axis (north-east), o = metres to the left.  Axis, width and the
 # streets that cross it on bridges come from the map; the trench is deeper than the real one

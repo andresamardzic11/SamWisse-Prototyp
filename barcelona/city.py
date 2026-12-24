@@ -220,7 +220,7 @@ def far_trees(C):
     if ex: ex = np.array(ex); ex = ex[~shapely.contains_xy(hz, ex[:, 0], ex[:, 1])]; p = np.concatenate([p, ex])
     gs, go = fp.to_gran(p); p = p[~((np.abs(go) < fp.TRENCH[2] + 3.4) & (gs > fp.TRENCH[0] - 6) & (gs < fp.TRENCH[1] + 6))]      # none in the trench of the Gran Via
     import camera, street; from scipy.spatial import cKDTree
-    T = camera.T_(); way = T['pos'][(T['t'] > 76.4) & (T['t'] < 103) & (T['pos'][:, 2] < 40)]; low = way[way[:, 2] < 19]; p = p[cKDTree(low[:, :2]).query(p)[0] > 5.5]      # and none that the camera would hit on its way to the tower
+    T = camera.T_(); way = T['pos'][(T['t'] > 76.4) & (T['t'] < 103) & (T['pos'][:, 2] < 40)]; low = way[way[:, 2] < 19]; p = p[(cKDTree(low[:, :2]).query(p)[0] > 5.5) & (cKDTree(fp.AVENUE).query(p)[0] > 5.0)]      # and none that the camera would hit on its way to the tower
     n = len(p); far = dist_to_path(p) > FAR; ix, yw, sc = rng.integers(0, 5, n), rng.uniform(0, 6.28, n), rng.uniform(.75, 1.25, n); Q = np.c_[p, terrain.zeff(p[:, 0], p[:, 1])]
     # the camera sinks through the treetops of the Ciutadella: trees close to it get real branches and leaves
     air = ((T['t'] < camera.at(57)) | (T['t'] > camera.at(76))) & (T['pos'][:, 2] < 400); mid = cKDTree(T['pos'][air]).query(Q + (0, 0, 6))[0] < 115; L2 = lib_coll('LIB park trees')
