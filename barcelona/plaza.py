@@ -27,7 +27,7 @@ def along(p, d):
     L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; s = np.arange(d / 2, L[-1], d); return np.stack([np.interp(s, L, p[:, k]) for k in range(p.shape[1])], 1)
 
 
-def arch():
+def arch(star=True):
     m = MB(); r0, r1 = 3.30, 3.72; ball = sphere(.030, 6, 4); y3 = lambda q, y: np.c_[q[:, 0], np.full(len(q), y), q[:, 1]]; at = lambda P: np.array([T(*p) for p in P])
     for y in (-.16, .16):
         for r in (r0, r1): q = path(r); m.add(tube(y3(q, y), .018, 6), IRON, smooth=True); m.many(ball, at(y3(along(q, .17), y * 1.25)), BULB, smooth=True)
@@ -36,7 +36,7 @@ def arch():
     for r in (r0, r1): [m.add(cyl((x, -.16, z), (x, .16, z), .008, n=4, caps=False), IRON) for x, z in along(path(r), .9)]
     for s in (-1, 1):   # ballast and a curl of gold light at the springing of the arch
         m.add(box(.62, .72, .22, (s * 3.51, 0, .11)), BASE); t = np.linspace(0, 2.6 * pi, 40); c = np.c_[s * (3.95 + (.40 - .042 * t) * np.cos(t)), np.full(40, 0.0), 2.25 + (.40 - .042 * t) * np.sin(t)]; m.add(tube(c, .017, 5), GOLD, smooth=True)
-    for k in range(8):   # star at the crown
+    for k in range(8 if star else 0):   # star at the crown
         a = k * pi / 4; L = .62 if k % 2 == 0 else .36; w = .075; e, f = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)]); c = np.array([0, -.05, 2.0 + r1 + .30]); m.add((np.array([c + e * .05 + f * w, c + e * L, c + e * .05 - f * w, c + e * .05 + (0, .10, 0)]), np.array([[0, 1, 2], [0, 3, 1], [1, 3, 2]])), STAR)
     return m
 
@@ -50,8 +50,8 @@ def wrap(m, limbs, bulb):
 
 
 def build(C, ctx, lib):
-    rng = np.random.default_rng(1714); at = lambda u, v, z=KERB: np.array([*fp.uv(u, v), z]); A = arch_mats(); LA = lib_coll('LIB arches'); lib_obj(LA, 'a0arch', arch(), A)
-    scatter('Light Arches', LA, [at(u, MID) for u in ARCHES], 0, YV, 1.0, C)
+    rng = np.random.default_rng(1714); at = lambda u, v, z=KERB: np.array([*fp.uv(u, v), z]); A = arch_mats(); LA = lib_coll('LIB arches'); lib_obj(LA, 'a0arch', arch(), A); lib_obj(LA, 'a1plain', arch(False), A); way = camera.T_()['pos']
+    scatter('Light Arches', LA, [at(u, MID) for u in ARCHES], [int(np.linalg.norm(way - at(u, MID, KERB + 6.02), axis=1).min() < 1.0) for u in ARCHES], YV, 1.0, C)      # no star where the camera would fly right through it
     for k, u in enumerate(ARCHES): [light(f'Arch Light {k}{s}', 'POINT', at(u, MID + v, 4.5), 115, kelvin(2500), .35, C) for s, v in (('a', -2.3), ('b', 2.3))]
     # trees in fairy lights
     LT = lib_coll('LIB light trees'); tm = [bpy.data.materials['Plane Bark'], bpy.data.materials['Plane Leaves'], emat('Fairy Light', (1.0, .55, .20), 24, False)]; ball = sphere(.017, 5, 3)
