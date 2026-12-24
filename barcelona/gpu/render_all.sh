@@ -11,7 +11,11 @@ count() { for f in "$OUT"/[0-9]*.png; do b=$(basename "$f" .png); [[ $b =~ ^[0-9
 trap 'kill $(jobs -p) 2>/dev/null; pkill -f "render.py --out $OUT" 2>/dev/null; echo stopped, finished frames are kept; exit 1' INT TERM
 PIDS=()
 for i in $(seq 0 $((N * K - 1))); do
-  ( for try in 1 2 3 4 5; do ../.venv/bin/python render.py ${BLEND:+--blend "$BLEND"} --out "$OUT" --device "$DEV" --gpu "$((i % N))" --shard "$i/$((N * K))" --start "$START" --end "$END" --res "$W" "$H" --spp "$SPP" >> "$OUT/worker$i.log" 2>&1 && exit 0; echo "process $i stopped, starting again ($try), last message: $(tail -n 1 "$OUT/worker$i.log")"; sleep 5; done; exit 1 ) &
+  ( bad=0; while [ "$bad" -lt 5 ]; do
+      ../.venv/bin/python render.py ${BLEND:+--blend "$BLEND"} --out "$OUT" --device "$DEV" --gpu "$((i % N))" --shard "$i/$((N * K))" --start "$START" --end "$END" --res "$W" "$H" --spp "$SPP" --recycle "${RECYCLE:-3}" >> "$OUT/worker$i.log" 2>&1; r=$?
+      [ "$r" = 0 ] && exit 0; [ "$r" = 75 ] && continue          # 75: only wants a fresh start because its memory use has grown
+      bad=$((bad + 1)); echo "process $i stopped, starting again ($bad), last message: $(tail -n 1 "$OUT/worker$i.log")"; sleep 5
+    done; exit 1 ) &
   PIDS+=($!)
 done
 alive() { for p in "${PIDS[@]}"; do kill -0 "$p" 2>/dev/null && return 0; done; return 1; }

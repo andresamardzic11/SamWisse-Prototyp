@@ -198,10 +198,12 @@ def traffic(C):
 def far_trees(C):
     lib = lib_coll('LIB far trees'); rng = np.random.default_rng(4)
 
-    def leaf(nt):
+    def leaf(nt, fine=False):
         geo = nt.node('ShaderNodeNewGeometry'); oi = nt.node('ShaderNodeObjectInfo'); pos = geo.outputs['Position']; z = nt.sep(nt.node('ShaderNodeTexCoord').outputs['Object'])[2]; E = map_sample(nt, pos); c = nt.mix(nt.white(None, dims='1D', w=nt.mul(oi.outputs['Random'], 311.0)), (.030, .050, .014), (.085, .080, .022))
-        n = nt.maprange(nt.noise(pos, 1.1, 3, .7), .35, .7, .25, 1.5); return nt.bsdf(c, .9, emit=nt.mix(1.0, c, nt.vmath('SCALE', E, scale=nt.mul(nt.mul(nt.maprange(z, 2.5, 9.5, 2.6, .25), n), rasters.LIGHT_MAX / math.pi)), 'MULTIPLY', False), spec=.1)
-    map_sample = lambda nt, p: mats.map_sample(nt, 'light', p); lm = mat('Far Leaves', leaf); tr = mat('Bark Far', color=(.07, .055, .045), rough=.95)
+        n = nt.maprange(nt.noise(pos, 1.1, 3, .7), .35, .7, .25, 1.5)
+        if fine: n = nt.mul(n, nt.maprange(geo.outputs['Random Per Island'], 0, 1, .45, 1.75))
+        return nt.bsdf(c, .9, emit=nt.mix(1.0, c, nt.vmath('SCALE', E, scale=nt.mul(nt.mul(nt.maprange(z, 2.5, 9.5, 2.6, .25), n), rasters.LIGHT_MAX / math.pi)), 'MULTIPLY', False), spec=.1)
+    map_sample = lambda nt, p: mats.map_sample(nt, 'light', p); lm = mat('Far Leaves', leaf); lf = mat('Park Leaves', lambda nt: leaf(nt, True)); tr = mat('Bark Far', color=(.07, .055, .045), rough=.95)
     for k in range(5):
         mb = MB(); mb.add(cyl((0, 0, -.5), (0, 0, 4.5), .2, .12, 5), 1)
         for j in range(5):
@@ -217,8 +219,12 @@ def far_trees(C):
         x0, y0, x1, y1 = g.bounds; n = int(min((x1 - x0) * (y1 - y0) / (95 if a['kind'][i] == 2 else 210), 6000)); q = rng.uniform((x0, y0), (x1, y1), (n, 2)); q = q[shapely.contains_xy(g, q[:, 0], q[:, 1])]; ex += [w for w in q if (int(w[0] // 9), int(w[1] // 9)) not in cell]
     if ex: ex = np.array(ex); ex = ex[~shapely.contains_xy(hz, ex[:, 0], ex[:, 1])]; p = np.concatenate([p, ex])
     n = len(p); far = dist_to_path(p) > FAR; ix, yw, sc = rng.integers(0, 5, n), rng.uniform(0, 6.28, n), rng.uniform(.75, 1.25, n); Q = np.c_[p, terrain.zeff(p[:, 0], p[:, 1])]
-    for nm, m in (('City Trees', ~far), ('City Trees Far', far)): scatter(nm, lib, Q[m], idx=ix[m], yaw=yw[m], scale=sc[m], coll_=C)
-    print('far trees', n, 'of which far', int(far.sum()))
+    # the camera sinks through the treetops of the Ciutadella: trees close to it get real branches and leaves
+    import camera, street; from scipy.spatial import cKDTree
+    T = camera.T_(); air = (T['t'] < 57) | (T['t'] > 76); mid = cKDTree(T['pos'][air]).query(Q + (0, 0, 6))[0] < 115; L2 = lib_coll('LIB park trees')
+    for k in range(5): lib_obj(L2, f"parktree{k}", street.plane_tree(60 + k, (9.4, 8.4, 10.2, 8.9, 9.8)[k], (7600, 6400, 8400, 7000, 8000)[k], 1.75), [tr, lf])
+    for nm, lb, m in (('City Trees', lib, ~far & ~mid), ('City Trees Far', lib, far), ('Park Trees', L2, mid)): scatter(nm, lb, Q[m], idx=ix[m], yaw=yw[m], scale=sc[m] * (1.2 if lb is L2 else 1), coll_=C)
+    print('far trees', n, 'of which far', int(far.sum()), 'close to the camera', int(mid.sum()))
 
 
 def sky(scene):

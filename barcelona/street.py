@@ -133,7 +133,7 @@ def paving(C):
 
 
 # ---------------------------------------------------------------------------------------------------- trees
-def plane_tree(seed, H=12.0, leaves=11000, crown=4.2):
+def plane_tree(seed, H=12.0, leaves=11000, leaf=1.0):
     r = np.random.default_rng(seed); mb = MB(); tips = []
     def grow(p, d, L, rad, lev):
         n = 5; pts = [p]; dd = d.copy()
@@ -144,7 +144,7 @@ def plane_tree(seed, H=12.0, leaves=11000, crown=4.2):
         for k in range((4, 3, 3, 2)[lev] + (r.random() < .4)):
             a = r.uniform(0, 2 * pi); t = np.cross(dd, [math.cos(a), math.sin(a), .3]); t /= np.linalg.norm(t); s = r.uniform(.5, 1.0) if lev else 1.0; q = pts[max(1, int(round(n * s)))]; w = (.62, .72, .8, .9)[lev]; nd = dd * (1 - w * .6) + t * w; nd /= np.linalg.norm(nd); grow(q, nd, L * r.uniform(.56, .80), rad * (.60 if lev else .55), lev + 1)
     grow(np.zeros(3) - (0, 0, .2), np.array([r.normal(0, .05), r.normal(0, .05), 1.0]), H * .33, .19, 0); tp = np.array(tips); n = leaves; c = tp[r.integers(0, len(tp), n)] + r.normal(0, .42, (n, 3)) * (1, 1, .8); c = c[c[:, 2] > H * .26]; n = len(c)
-    a = r.uniform(0, 2 * pi, n); b = r.normal(0, .8, n); s = r.uniform(.075, .15, n); lx = np.c_[np.cos(a), np.sin(a), np.zeros(n)]; ly = np.c_[-np.sin(a) * np.cos(b), np.cos(a) * np.cos(b), np.sin(b)]; V = np.stack([c - ly * s[:, None], c + lx * s[:, None] * .85 + ly * s[:, None] * .1, c + ly * s[:, None] * 1.15, c - lx * s[:, None] * .85 + ly * s[:, None] * .1], 1).reshape(-1, 3); mb.add((V, np.arange(4 * n).reshape(-1, 4)), 1); return mb
+    a = r.uniform(0, 2 * pi, n); b = r.normal(0, .8, n); s = r.uniform(.075, .15, n) * leaf; lx = np.c_[np.cos(a), np.sin(a), np.zeros(n)]; ly = np.c_[-np.sin(a) * np.cos(b), np.cos(a) * np.cos(b), np.sin(b)]; V = np.stack([c - ly * s[:, None], c + lx * s[:, None] * .85 + ly * s[:, None] * .1, c + ly * s[:, None] * 1.15, c - lx * s[:, None] * .85 + ly * s[:, None] * .1], 1).reshape(-1, 3); mb.add((V, np.arange(4 * n).reshape(-1, 4)), 1); return mb
 
 
 def palm(seed, H=9.0):

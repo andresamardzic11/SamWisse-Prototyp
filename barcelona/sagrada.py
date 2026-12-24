@@ -262,6 +262,7 @@ def lights(C, root):
     def spot(p, tgt, pw, k, ang=.9, size=.5):
         o = light('SF Flood', 'SPOT', p, pw, kelvin(k), size, C, (Vector(tgt) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(), spot_size=ang, spot_blend=.6); o.parent = root
     for x in (-20, -7, 7, 20): spot((x, 60, 1.2), (x * .5, 36, 34), 33000, 2700, 1.15)
+    for x in (-14, 0, 14): spot((x, 63, 3.2), (x * .85, 36, 5), 5600, 2600, 1.25, 1.2)            # the portals of the Nativity facade
     for x in (-26, 0, 26): spot((x, -76, 1.2), (x * .4, -38, 42), 90000, 3300, 1.1)
     for s in (-1, 1): [spot((x_, s * 47, 1.5), (x_, s * 21, 25), 30000, 3100, 1.3) for x_ in (24, 39, 54)]; spot((82, s * 14, 1.5), (52, 0, 34), 60000, 3400, 1.1); spot((-66, s * 24, 1.5), (-26, 0, 34), 60000, 3000, 1.2); spot((-60, s * 46, 1.5), (-42, s * 31, 20), 26000, 3000, 1.2)
     # roof-mounted projectors on the central towers
