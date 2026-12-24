@@ -58,6 +58,10 @@ def build(C, ctx, lib):
     for k, (H, lv) in enumerate(((9.6, 9000), (10.4, 9500), (8.6, 8000))): limbs = []; m = ST.plane_tree(120 + k, H, lv, limbs=limbs); wrap(m, limbs, ball); lib_obj(LT, f't{k}', m, tm); print('light tree', k, m.faces)
     scatter('Light Trees', LT, [at(u, v) for u, v, *_ in TREES], [k for *_, k, s in TREES], rng.uniform(0, 6.28, len(TREES)), [s for *_, s in TREES], C, rnd=rng.random(len(TREES))); [light(f'Tree Light {k}', 'POINT', at(u, v, 4.4 * s), 150, kelvin(2400), .6, C) for k, (u, v, _, s) in enumerate(TREES)]
     n = len(fp.AVENUE); scatter('Avenue Trees', LT, np.c_[fp.AVENUE, np.full(n, .1)], np.arange(n) % 3, rng.uniform(0, 6.28, n), rng.uniform(1.0, 1.22, n), C, rnd=rng.random(n)); [light(f'Avenue Glow {k}', 'POINT', (*q, 4.6), 330, kelvin(2350), .8, C) for k, q in enumerate(fp.AVENUE[::2])]      # the avenue to the tower
+    CL = lib_coll('LIB crown lights'); cm = [emat('Crown Light Gold', (1.0, .54, .17), 13, False), emat('Crown Light White', (.60, .80, 1.0), 9, False)]; r2 = np.random.default_rng(77)
+    for k in range(3):      # bulbs laid over the crowns
+        d = r2.normal(0, 1, (190, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; d = d[d[:, 2] > -.45]; q = d * (4.1, 4.1, 3.4) * r2.uniform(.93, 1.08, (len(d), 1)) + (0, 0, 7.0); m = MB(); w = r2.random(len(q)) < (.12, .5, .88)[k]; [m.many(sphere(.036, 5, 3), np.array([T(*p) for p in q[s]]), i) for i, s in enumerate((~w, w))]; lib_obj(CL, f'c{k}', m, cm)
+    scatter('Avenue Crowns', CL, np.c_[fp.AVENUE, np.full(n, .1)], (np.arange(n) // 2) % 3, r2.uniform(0, 6.28, n), r2.uniform(1.0, 1.15, n), C)
     # furniture from the street library
     F = {o.name[4:]: i for i, o in enumerate(sorted(bpy.data.collections['LIB furniture'].objects, key=lambda o: o.name))}; it = []; put = lambda n, u, v, yaw, tg=-99., tr=999., inv=1.: it.append((n, u, v, yaw, tg, tr, inv))
     for a, b in zip(ARCHES[:-1], ARCHES[1:]): [put('planter', (a + b) / 2, v, YU) for v in (MID - 3.55, MID + 3.55)]
