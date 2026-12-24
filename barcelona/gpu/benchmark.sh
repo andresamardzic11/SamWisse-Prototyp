@@ -3,7 +3,7 @@
 #   bash barcelona/gpu/benchmark.sh PRICE_PER_HOUR [WIDTH HEIGHT SAMPLES]
 set -uo pipefail
 cd "$(dirname "$0")/.."; . gpu/common.sh
-PRICE=${1:-0.45}; W=${2:-1920}; H=${3:-1080}; SPP=${4:-128}; DEV=${DEVICE:-AUTO}; OUT=../frames/benchmark_${W}x${H}_${SPP}; FR=${FRAMES:-60 240 520 760 1040 1300 1480 1600 1900 2300 2700}
+PRICE=${1:-0.45}; W=${2:-1920}; H=${3:-1080}; SPP=${4:-128}; DEV=${DEVICE:-AUTO}; OUT=../frames/benchmark_${W}x${H}_${SPP}; FR=${FRAMES:-60 330 520 700 860 1100 1350 1500 1700 1960 2040 2300 2480 2700}
 rm -rf "$OUT"; mkdir -p "$OUT"; echo "$N card(s), $K process(es) per card. Loading the scene, first frame after about a minute ..."
 for k in $(seq 1 "$K"); do
   L=$(for f in $FR; do echo -n "$((f + k - 1)),"; done)

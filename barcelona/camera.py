@@ -72,7 +72,7 @@ def dive(t):
 
 def climb(t):
     """from the top of Torre Glories back into space, looking back at the city"""
-    t = np.atleast_1d(np.asarray(t, float)); x = t - T_CLIMB; b = 2.2; T1 = 114.8 - T_CLIMB; c = 3.4; a0 = 52.0; run = lambda x: np.where(x < b, x * x / (2 * b), np.where(x < T1 - c, x - b / 2, T1 - c - b / 2 + (lambda y: y - y * y / (2 * c))(np.minimum(x - T1 + c, c)))); k = math.log(D_END / a0) / float(run(np.array(T1))); D = a0 * np.exp(k * run(np.maximum(x, 0))) * (1 + .010 * np.maximum(t - 113, 0)); l = np.log10(D)
+    t = np.atleast_1d(np.asarray(t, float)); x = t - T_CLIMB; b = 2.2; T1 = 114.8 - T_CLIMB; c = 3.4; a0 = 52.0; run = lambda x: np.where(x < b, x * x / (2 * b), np.where(x < T1 - c, x - b / 2, T1 - c - b / 2 + (lambda y: y - y * y / (2 * c))(np.minimum(x - T1 + c, c)))); k = math.log(D_END / a0) / float(run(np.array(T1))); D = a0 * np.exp(k * run(np.maximum(x, 0))) * (1 + .028 * np.maximum(t - 113, 0)); l = np.log10(D)
     el = np.radians(np.interp(l, [1.71, 2.0, 2.6, 3.2, 4.0, 5.0, 6.4], [36, 38, 40, 44, 46, 42, 35])); az = np.radians(PchipInterpolator([1.70, 1.80, 2.0, 2.3, 2.7, 3.3, 4.2, 5.2, 6.5], [-78, -44, -6, 16, 28, 36, 42, 46, 48])(np.clip(l, 1.70, 6.5))); G = np.array([*TG, 118.0]) * (1 - ease((l - 2.3) / 1.4))[:, None] + np.array([150., 500., 0.0]) * ease((l - 2.3) / 1.4)[:, None]
     p = G + D[:, None] * np.c_[np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)]; f = G - p; f /= np.linalg.norm(f, axis=1)[:, None]; up = np.radians(np.interp(l, [2, 3, 4.6, 5.6, 6.4], [0, 3.0, 0.5, 4.0, 9.0]) + 1.6 * ease((t - 113) / 7)); h = np.hypot(f[:, 0], f[:, 1]); e = np.arcsin(f[:, 2]) + up; g = np.c_[f[:, 0] / h * np.cos(e), f[:, 1] / h * np.cos(e), np.sin(e)]; return to_B(p), to_B(p + g * 100)
 
@@ -206,7 +206,7 @@ LOOK = [   # from, to, seconds to turn there, point, weight: things the camera m
     (62.6, 65.0, .6, SL(0, 0, 171), .78),                  # the cross
     (65.6, 67.6, .7, SL(120, 78, 20), .5),                 # the abyss
     (90.4, 99.6, 1.0, W(*fp.GLORIES, 92), .56)]            # Torre Glories
-LEAN = [(23.7, 25.7, .6, -56), (33.5, 34.9, .7, 26), (57.2, 58.2, .4, 20), (87.0, 88.4, .7, -12)]     # from, to, seconds to get there, extra degrees of roll (positive = left wing down)
+LEAN = [(23.7, 25.7, .6, -56), (33.5, 34.9, .7, 26), (57.2, 58.2, .4, 20), (87.0, 88.4, .7, -12), (116.5, 130, 6.0, 9)]     # from, to, seconds to get there, extra degrees of roll (positive = left wing down)
 
 
 def window(t, a, b, r): return ease((t - a) / r + .5) * (1 - ease((t - b) / r + .5))
