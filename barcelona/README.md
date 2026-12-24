@@ -1,8 +1,12 @@
 # Barcelona bei Nacht – ein Flug ohne Schnitt
 
+![Ankunft vor der Sagrada Família](vorschau/1-15_Sagrada_Familia.jpg)
+
 Zwei Minuten, eine einzige Kamerafahrt: vom dunklen Meer über den Ciutadella‑Park durch den Arc de Triomf, den Passeig de Sant Joan entlang, die Treppe hinunter in die Metro, eine Station mitfahren, die Rolltreppe hoch – und vor einem steht die Sagrada Família. Dann die Türme hinauf und hoch über die ganze Stadt.
 
 Alles ist echte 3D‑Geometrie, gebaut aus Karten‑ und Höhendaten. Es gibt kein Video‑ oder Bildmaterial von Dritten.
+
+Im Ordner [`vorschau`](vorschau) liegen Standbilder in Full HD (48 Samples, die Endfassung mit 128 wird noch etwas klarer) und eine grobe Vorschau des ganzen Films.
 
 | Zeit | Was passiert |
 |---|---|
