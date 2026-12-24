@@ -1,0 +1,130 @@
+"""Top-down maps: ground colour and a baked street-light map. The light map lights the whole city without a single real lamp,
+which keeps the far city noise-free and cheap to render."""
+import os, sys, math, hashlib
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import fft as sfft
+import shapely
+import flightplan as fp
+
+HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, 'data')
+CACHE = os.environ.get('BCN_CACHE', os.path.join(os.path.dirname(HERE), 'cache')); os.makedirs(CACHE, exist_ok=True)
+Image.MAX_IMAGE_PIXELS = None
+INNER = (-1750., -2250., 2050., 1550., 7168)     # x0, y0, x1, y1, pixels wide
+OUTER = (-8600., -5200., 7000., 6500., 6240)
+LIGHT_MAX = 6.0
+
+
+_L = {}
+
+
+def load(n):
+    # NpzFile decompresses on every access, so keep plain arrays
+    if n not in _L:
+        with np.load(os.path.join(DATA, n + '.npz')) as z: _L[n] = {k: z[k] for k in z.files}
+    return _L[n]
+
+
+def kelvin_rgb(t):
+    from math import log
+    t = t / 100.0
+    r = 255 if t <= 66 else 329.7 * (t - 60) ** -0.1332
+    g = 99.47 * log(t) - 161.12 if t <= 66 else 288.12 * (t - 60) ** -0.0755
+    b = 255 if t >= 66 else (0 if t <= 19 else 138.52 * log(t - 10) - 305.04)
+    c = np.clip(np.array([r, g, b]) / 255.0, 0, 1) ** 2.2
+    return c / (c @ [0.2126, 0.7152, 0.0722])
+
+
+def h01(s, k=0): return int(hashlib.md5(f'{s}{k}'.encode()).hexdigest()[:8], 16) / 0xffffffff
+
+
+KELV = [2000, 2150, 2400, 2700, 2900, 3000, 3200, 4000]
+
+
+def road_lamps():
+    """Lamp positions along all streets: (x, y, height, intensity, kelvin). Mapped lamps are used where they exist."""
+    r = load('roads'); co, off, cls, names, W = r['co'], r['off'], r['cls'], r['names'], r['widths']; cn = list(r['classes'])
+    inten = dict(motorway=1.5, trunk=1.5, primary=1.45, secondary=1.25, tertiary=1.1, residential=.95, living_street=.75, unclassified=.8, service=.4, pedestrian=.8, footway=0, cycleway=0)
+    out = []; rng = np.random.default_rng(3)
+    for i in range(len(cls)):
+        c = cn[cls[i]]; I = inten.get(c, 0)
+        if I <= 0: continue
+        p = co[off[i]:off[i + 1]].astype(float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+        if s[-1] < 6: continue
+        step = 30. if c in ('motorway', 'trunk', 'service') else 25.
+        t = np.arange((s[0] + step * .5) if s[-1] > step else s[-1] / 2, s[-1], step)
+        x = np.interp(t, s, p[:, 0]); y = np.interp(t, s, p[:, 1]); k = np.clip(np.searchsorted(s, t, 'right') - 1, 0, len(p) - 2)
+        d = p[k + 1] - p[k]; d /= np.maximum(np.hypot(*d.T), 1e-6)[:, None]; n = np.c_[d[:, 1], -d[:, 0]]
+        side = np.where(np.arange(len(t)) % 2 == 0, 1, -1); o = W[cls[i]] / 2 + 1.2
+        key = names[i] or f'r{i // 7}'; kv = KELV[int(h01(key) * 7.999)]
+        out.append(np.c_[x + n[:, 0] * o * side, y + n[:, 1] * o * side, np.full(len(t), 9. if I > .9 else 6.), np.full(len(t), I) * rng.uniform(.8, 1.2, len(t)), np.full(len(t), kv)])
+    L = np.concatenate(out)
+    q = load('points')['street_lamp'].astype(float); L2 = np.c_[q, np.full(len(q), 6.), np.full(len(q), .7) * rng.uniform(.7, 1.2, len(q)), rng.choice([2200, 2700, 3000, 3500], len(q))]
+    t = shapely.STRtree(shapely.points(L[:, :2])); near = t.query(shapely.points(L2[:, :2]), 'dwithin', 13.0)[0]
+    keep = np.ones(len(L2), bool); keep[near] = False
+    return np.concatenate([L, L2[keep]])
+
+
+def polys(z):
+    co, ro, po = z['co'], z['ro'], z['po']
+    for i in range(len(po) - 1): yield i, [co[ro[k]:ro[k + 1]] for k in range(po[i], po[i + 1])]
+
+
+COL = dict(base=(118, 113, 106), road=(60, 60, 63), park=(52, 70, 38), wood=(38, 52, 30), plaza=(150, 140, 126), play=(140, 118, 90), pitch=(52, 98, 58), sand=(186, 164, 124),
+           water=(16, 30, 40), pool=(60, 150, 170), yard=(100, 88, 78), bike=(120, 74, 62), rail=(70, 64, 58))
+KIND = {1: 'park', 2: 'wood', 3: 'plaza', 4: 'play', 5: 'pitch', 6: 'sand', 7: 'water', 8: 'pool'}
+
+
+def make(win, tag, lamps):
+    x0, y0, x1, y1, w = win; s = w / (x1 - x0); h = int(round((y1 - y0) * s)); px = lambda p: [(float((a - x0) * s), float((y1 - b) * s)) for a, b in p]
+    im = Image.new('RGB', (w, h), COL['base']); d = ImageDraw.Draw(im)
+    a = load('areas'); order = np.argsort([{2: 0, 1: 1}.get(int(k), 2) for k in a['kind']], kind='stable'); P_ = dict(polys(a))
+    for i in order:
+        p = P_[i][0]
+        if p[:, 0].max() < x0 or p[:, 0].min() > x1 or p[:, 1].max() < y0 or p[:, 1].min() > y1: continue
+        d.polygon(px(p), fill=COL[KIND[int(a['kind'][i])]])
+    b = load('buildings'); mask = Image.new('L', (w, h), 0); dm = ImageDraw.Draw(mask)
+    for i, rings in polys(b):
+        p = rings[0]
+        if p[:, 0].max() < x0 or p[:, 0].min() > x1 or p[:, 1].max() < y0 or p[:, 1].min() > y1: continue
+        q = px(p); dm.polygon(q, fill=255)
+        for hole in rings[1:]: dm.polygon(px(hole), fill=0)
+    r = load('roads'); cn = list(r['classes'])
+    for i in range(len(r['cls'])):
+        c = cn[r['cls'][i]]; p = r['co'][r['off'][i]:r['off'][i + 1]]
+        if c in ('footway', 'steps', 'path', 'pedestrian', 'track'): continue
+        if p[:, 0].max() < x0 or p[:, 0].min() > x1 or p[:, 1].max() < y0 or p[:, 1].min() > y1: continue
+        d.line(px(p), fill=COL['bike'] if c == 'cycleway' else COL['rail'] if c in ('standard_gauge',) else COL['road'], width=max(1, int(round(r['widths'][r['cls'][i]] * s))), joint='curve')
+    # open space enclosed by building blocks = dark courtyards
+    from scipy import ndimage as ndi
+    M = np.asarray(mask) > 0; g = max(1, int(round(1.6 * s))); closed = ndi.binary_closing(np.pad(M, g + 2), iterations=g)[g + 2:-g - 2, g + 2:-g - 2]
+    lab, n = ndi.label(~closed); sz = np.bincount(lab.ravel()); court = (~closed) & (sz[lab] < 9000 * s * s); block = closed | court
+    A = np.asarray(im).copy(); A[court & ~M] = np.minimum(A[court & ~M], COL['yard']); Image.fromarray(A).save(f'{CACHE}/ground_{tag}.png')
+    # light map: sum of cosine pools
+    E = np.zeros((h, w, 3), np.float32); m = 4 * 9
+    ix = ((lamps[:, 0] - x0) * s).astype(int); iy = ((y1 - lamps[:, 1]) * s).astype(int); ok = (ix >= 0) & (ix < w) & (iy >= 0) & (iy < h)
+    for H in (6., 9.):
+        k = ok & (lamps[:, 2] == H); D = np.zeros((h, w, 3), np.float32); rad = int(34 * s); yy, xx = np.mgrid[-rad:rad + 1, -rad:rad + 1] / s; r2 = xx ** 2 + yy ** 2
+        K = (H * H * H / (H * H + r2) ** 1.5 * np.clip(1.15 - np.sqrt(r2) / 34, 0, 1)).astype(np.float32)
+        rgb = {t: kelvin_rgb(t) for t in np.unique(lamps[k, 4])}; cc = np.array([rgb[t] for t in lamps[k, 4]]) * lamps[k, 3][:, None]
+        sh = [sfft.next_fast_len(h + 2 * rad, True), sfft.next_fast_len(w + 2 * rad, True)]; FK = sfft.rfft2(K, sh, workers=2)
+        for ch in range(3):
+            np.add.at(D[..., ch], (iy[k], ix[k]), cc[:, ch])
+            E[..., ch] += np.maximum(sfft.irfft2(sfft.rfft2(D[..., ch], sh, workers=2) * FK, sh, workers=2)[rad:rad + h, rad:rad + w], 0)
+    E *= np.where(block, .05, 1.0)[..., None]
+    E = np.minimum(E * 1.7, LIGHT_MAX) / LIGHT_MAX
+    Image.fromarray((np.clip(E, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)).save(f'{CACHE}/light_{tag}.png')
+    return E
+
+
+def build(force=False):
+    if not force and os.path.exists(f'{CACHE}/light_outer.png') and os.path.exists(f'{CACHE}/lamps.npy'): return
+    L = road_lamps(); np.save(f'{CACHE}/lamps.npy', L); print('lamps', len(L))
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(2) as ex: list(ex.map(make, (INNER, OUTER), ('inner', 'outer'), (L, L)))
+
+
+if __name__ == '__main__':
+    import time; t = time.time(); build(True); print('rasters', round(time.time() - t, 1), 's')
+    for t in ('inner', 'outer'):
+        for k in ('ground', 'light'): Image.open(f'{CACHE}/{k}_{t}.png').resize((900, int(900 * (1 if t == 'inner' else .75)))).save(f'{CACHE}/_{k}_{t}.jpg')
