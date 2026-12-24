@@ -201,7 +201,9 @@ LOOK = [   # from, to, seconds to turn there, point, weight: things the camera m
     (28.0, 30.7, .7, uv(265, -.9, 1.6), .55),              # the welder
     (32.6, 35.0, .8, uv(470, 0, 7.0), .55),                # the boulevard from above
     (53.0, 56.6, .8, SL(0, 25, 112), .62),                 # the towers
-    (58.6, 65.0, .8, SL(0, 0, 153), .60),                  # the great tower with its cross
+    (58.6, 60.5, .8, SL(0, 0, 150), .60),                  # the great tower with its cross
+    (60.8, 62.45, .5, SL(-21, -3, 137), .82),              # the star of the Virgin Mary catches fire
+    (62.6, 65.0, .6, SL(0, 0, 171), .78),                  # the cross
     (65.6, 67.6, .7, SL(120, 78, 20), .5),                 # the abyss
     (90.4, 99.6, 1.0, W(*fp.GLORIES, 92), .56)]            # Torre Glories
 LEAN = [(23.7, 25.7, .6, -56), (33.5, 34.9, .7, 26), (57.2, 58.2, .4, 20), (87.0, 88.4, .7, -12)]     # from, to, seconds to get there, extra degrees of roll (positive = left wing down)
@@ -246,9 +248,10 @@ WIND = [(0, .035), (11.0, .035), (12.5, 1.2), (21, .8), (26, 1.0), (28, .45), (3
 DART = [(0, 0), (12.5, 0), (13.5, 2.6), (21, 1.2), (23, 2.2), (25, 1.0), (27.6, .8), (28.5, 0), (32, .6), (33.5, 2.8), (36.5, 2.2), (39.5, .6), (40.5, 0), (52.5, 0), (54, 1.8), (58, 1.2), (60, 0), (65.5, 0), (67, 2.5), (70, 1.6), (77, 2.2), (79.5, .5), (86.5, .5), (88, 3.5), (92, 3), (94, 0), (120, 0)]     # how far it darts to the sides, metres
 T_MARY = 61.95          # it touches the star on the tower of the Virgin Mary, which lights up
 T_SUNRISE = 114.6       # it vanishes behind the edge of the earth, there the sun comes up
-STAR = [   # points in the air (time, position): a loop around the pipe bridge while the camera passes the welder, and the top of the basilica
+STAR = [   # points in the air (time, position): a loop around the pipe bridge while the camera passes the welder, the top of the basilica, the corkscrew around the tower
     [(28.4, None), (29.05, uv(285, -3.4, 4.6)), (29.5, uv(299.3, -4.2, 3.7)), (29.78, uv(303.4, -4.7, 5.6)), (30.06, uv(299.3, -5.2, 7.5)), (30.34, uv(295.4, -5.7, 5.7)), (30.62, uv(299.3, -6.0, 3.7)), (31.0, uv(307, -5.2, 4.8)), (31.5, None)],
-    [(60.6, None), (61.3, SL(-6, -21, 146)), (T_MARY - .25, SL(-18.6, -8, 137.5)), (T_MARY, SL(-22.9, -3.2, 135.4)), (T_MARY + .3, SL(-24.6, 4.6, 139)), (62.7, SL(-14, 9.5, 153)), (63.2, SL(2, 9.5, 163)), (63.65, SL(10, -1, 169)), (64.1, SL(0, -9, 173)), (64.5, SL(-9, 2, 177)), (65.4, None)]]
+    [(60.6, None), (61.3, SL(-6, -21, 146)), (T_MARY - .25, SL(-18.6, -8, 137.5)), (T_MARY, SL(-22.9, -3.2, 135.4)), (T_MARY + .3, SL(-24.6, 4.6, 139)), (62.7, SL(-14, 9.5, 153)), (63.2, SL(2, 9.5, 163)), (63.65, SL(10, -1, 169)), (64.1, SL(0, -9, 173)), (64.5, SL(-9, 2, 177)), (65.4, None)],
+    [(92.9, None)] + [(t, tg(a + 32, 6.0 + 19.5 * (1 - max(0, ((z + 5) / 142 - .52) / .48) ** 2.15 if z < 136 else 0) ** .56, z + 5)) for t, a, z in ((93.8, 254, 55), (94.2, 280, 60), (94.6, 306, 66), (95.0, 332, 72.5), (95.4, 358, 79), (95.8, 384, 86), (96.2, 410, 93), (96.6, 436, 97), (97.0, 462, 100), (97.4, 488, 103), (97.8, 514, 105.5), (98.2, 539, 107.5), (98.6, 564, 109), (99.0, 588, 110), (99.4, 612, 111))] + [(100.3, None)]]      # close around the Torre Glories, between the facade and the camera
 
 
 def star_at(t):

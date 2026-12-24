@@ -17,6 +17,6 @@ for f in glob.glob(sys.argv[1] + '/*/log_*.jsonl'):
     r = [json.loads(l)['sec'] for l in open(f)][1:]      # the first frame loads everything and does not count
     if r: rate += len(r) / sum(r); w += 1
 if not rate: sys.exit('The benchmark did not finish, see the messages above.')
-n = int(sys.argv[3]); h = 2880 / (rate * n) / 3600; p = float(sys.argv[2])
+n = int(sys.argv[3]); open(sys.argv[1] + '/seconds', 'w').write(f'{1 / (rate * n):.3f}'); h = 2880 / (rate * n) / 3600; p = float(sys.argv[2])
 print(f'\n  one card needs {1 / rate:.1f} s per frame ({w} process(es)), {n} card(s) in this machine\n  whole film, 2880 frames: {h:.1f} hours, about {h * p:.2f} $ at {p:.2f} $/hour   (plus about 20 minutes for set-up and download)\n')
 PY

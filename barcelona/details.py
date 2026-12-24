@@ -106,18 +106,27 @@ def stall_lib():
     return lib
 
 
+def chains(name, C, place, stations, o0, o1, top, sag, window, seed, watt, stars=False, lamps=3):
+    """light chains across a street or a walk; place(s, o) -> x, y. Paper lamps hang on every second one, or stars of light; the camera races underneath, nothing hangs in its way"""
+    b = MB(); cam = camera.T_(); tf = np.arange(*window, 1 / 120); fly = np.stack([np.interp(tf, cam['t'], cam['pos'][:, i]) for i in range(3)], 1); M = [mat('Chain Cable', color=(.02, .02, .02), rough=.6), emat('Walk Bulb', (1.0, .58, .20), 34.0, False)] + [emat(f'Walk Lamp {i}', c, e, False) for i, (c, e) in enumerate((((1.0, .42, .10), 7.5), ((1.0, .13, .06), 8.0), ((1.0, .72, .30), 6.5), ((.18, .62, 1.0), 6.0)))] + [emat('Star Lamp White', (.80, .92, 1.0), 46.0, False), emat('Star Lamp Gold', (1.0, .55, .16), 34.0, False)]
+    r = np.random.default_rng(seed); n = 0; ball = sphere(.040, 7, 5); at_ = []; mid, half = (o0 + o1) / 2, (o1 - o0) / 2; m = int((o1 - o0) / .30) + 1; o = np.linspace(o0, o1, m); q = (o - mid) / half
+    for i, s in enumerate(stations):
+        z = top + .25 * (i % 3) - sag * (1.0 if i % 2 else .84) * (1 - q ** 2); c = np.c_[place(s + 1.7 * (1 if i % 2 else -1) * q, o), z]; gap = np.sqrt(((c[::3, None] - fly[None]) ** 2).sum(2)).min()
+        if gap < 1.6: continue
+        b.add(tube(c, .008, 4, caps=False), 0); b.many(ball, np.array([T(*(p - (0, 0, .07))) for p in c[1:-1]]), 1, smooth=True); n += 1; k = m // 2
+        if stars and i % 2 == 0 and np.sqrt(((c[k] - (0, 0, 1.0) - fly) ** 2).sum(1)).min() > 2.3:
+            u = c[k + 3] - c[k - 3]; u[2] = 0; u /= np.linalg.norm(u); w = np.array([0, 0, 1.0]); p0 = c[k] - w * 1.10
+            for R1, R2, mt in ((.95, .40, 6), (.55, .23, 7)): a = pi / 2 + np.arange(11) * pi / 5; rr = np.where(np.arange(11) % 2 == 0, R1, R2); P_ = p0 + np.outer(rr * np.cos(a), u) + np.outer(rr * np.sin(a), w); [b.add(cyl(tuple(x), tuple(y), .020, n=5, caps=False), mt) for x, y in zip(P_[:-1], P_[1:])]
+            b.add(cyl(tuple(c[k]), tuple(p0 + w * .95), .005, n=3, caps=False), 0)
+        elif i % 2 == 0:
+            for j in r.choice(np.arange(6, m - 6), lamps, replace=False): rr = r.uniform(.15, .27); p = c[j] - (0, 0, rr + .16); b.add(cyl(tuple(c[j]), tuple(p + (0, 0, rr)), .004, n=3, caps=False), 0); b.add(lathe([(rr * .30, rr * .95), (rr * .78, rr * .62), (rr, 0), (rr * .78, -rr * .62), (rr * .30, -rr * .95)][::-1], 14), 2 + r.integers(0, 4), T(*p), smooth=True)
+        if i % 4 == 0: at_.append(c[k] - (0, 0, .5))
+    b.obj(name, M, C); [light(f'{name} {i}', 'POINT', p, watt, kelvin(2450), .7, C) for i, p in enumerate(at_)]; print(name, n, 'chains', len(at_), 'lights')
+
+
 def lights_over_the_walk(C):
-    """light chains from tree to tree and paper lamps; the camera races underneath"""
-    b = MB(); cam = camera.T_(); k = (cam['t'] > 78) & (cam['t'] < 89); fly = cam['pos'][k]; M = [mat('Chain Cable', color=(.02, .02, .02), rough=.6), emat('Walk Bulb', (1.0, .58, .20), 34.0, False)] + [emat(f'Walk Lamp {i}', c, e, False) for i, (c, e) in enumerate((((1.0, .42, .10), 7.5), ((1.0, .13, .06), 8.0), ((1.0, .72, .30), 6.5), ((.18, .62, 1.0), 6.0)))]; r = np.random.default_rng(9); n = L = 0; ball = sphere(.040, 7, 5); at_ = []
-    for i, s in enumerate(np.arange(100, 440, 3.1)):
-        if min(abs(s - 156), abs(s - 290), abs(s - 367)) < 5.5: continue
-        o = np.linspace(-8.0, 4.6, 43); dz = 1.25 if i % 2 else 1.05; z = 6.15 + .25 * (i % 3) - dz * (1 - ((o + 1.7) / 6.3) ** 2); ds = 1.7 * (1 if i % 2 else -1) * (o + 1.7) / 6.3; c = D3(s + ds, 0); c[:, :2] += np.outer(o, fp.DV); c[:, 2] = z
-        if np.sqrt(((c[::3, None] - fly[None, ::2]) ** 2).sum(2)).min() < 1.45: continue
-        b.add(tube(c, .008, 4, caps=False), 0); b.many(ball, np.array([T(*(p - (0, 0, .07))) for p in c[1:-1]]), 1, smooth=True); n += 1
-        if i % 2 == 0:
-            for j in r.choice(np.arange(6, 37), 3, replace=False): rr = r.uniform(.15, .27); q = c[j] - (0, 0, rr + .16); b.add(cyl(tuple(c[j]), tuple(q + (0, 0, rr)), .004, n=3, caps=False), 0); b.add(lathe([(rr * .30, rr * .95), (rr * .78, rr * .62), (rr, 0), (rr * .78, -rr * .62), (rr * .30, -rr * .95)][::-1], 14), 2 + r.integers(0, 4), T(*q), smooth=True)
-        if i % 4 == 0: at_.append(c[21] - (0, 0, .5))
-    b.obj('Walk Light Chains', M, C); [light(f'Walk Light {i}', 'POINT', p, 190, kelvin(2450), .7, C) for i, p in enumerate(at_)]; print('light chains', n, 'lamps', len(at_))
+    chains('Walk Light Chains', C, lambda s, o: fp.diag(0, 0) + np.outer(s, fp.DU) + np.outer(o, fp.DV), [s for s in np.arange(100, 440, 3.1) if min(abs(s - 156), abs(s - 290), abs(s - 367)) > 5.5], -8.0, 4.6, 6.15, 1.25, (78, 89), 9, 190)
+    g = np.array([math.cos(fp.SF_ANGLE), math.sin(fp.SF_ANGLE)]); nn = np.array([-g[1], g[0]]); chains('Marina Light Chains', C, lambda x, y: fp.SF + np.outer(x, g) + np.outer(y, nn), [x for x in np.arange(104, 345, 7.0) if min(abs(x - 205), abs(x - 325)) > 9], 66.0, 85.0, 9.6, 1.5, (68.5, 77), 19, 420, stars=True)
 
 
 def crowd(C, lib):
@@ -171,7 +180,7 @@ def crane(C):
 
 
 # ---------------------------------------------------------------------------------------------------- fireworks
-PALETTE = [(1.0, .56, .14), (.22, .48, 1.0), (1.0, .10, .07), (.80, .90, 1.0), (.20, 1.0, .36), (1.0, .20, .62), (.55, .24, 1.0)]
+PALETTE = [(1.0, .42, .06), (.08, .30, 1.0), (1.0, .04, .025), (.70, .85, 1.0), (.06, 1.0, .18), (1.0, .08, .42), (.40, .10, 1.0)]
 
 
 def bursts():
@@ -188,7 +197,7 @@ def fireworks(C):
         n = int(430 * k); d = r.normal(0, 1, (n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; kind = i % 3; sp = (62 + r.normal(0, 3.5, n) if kind == 0 else r.uniform(18, 64, n) if kind == 1 else np.where(r.random(n) < .5, 58, 30) + r.normal(0, 1.5, n)) * k; org.append(np.tile(p, (n, 1))); V.append(d * sp[:, None]); t0.append(np.full(n, t)); life.append(r.uniform(1.25, 2.3, n) * (1.35 if kind == 1 else 1)); cc = np.array(PALETTE[c]); c2 = np.array(PALETTE[(c + 3) % 7]); col.append(np.where(((r.random(n) < .5) & (kind == 2))[:, None], c2, cc)); size.append(r.uniform(.10, .19, n))
         m = 26; org.append(np.tile([p[0], p[1], 0], (m, 1)) + r.normal(0, .15, (m, 3))); up = np.array([0, 0, p[2] * 1.45]); V.append(np.tile(up, (m, 1)) + r.normal(0, .8, (m, 3))); t0.append(np.full(m, t - 1.25) + np.linspace(0, .22, m)); life.append(np.full(m, 1.25)); col.append(np.tile((1.0, .62, .24), (m, 1))); size.append(np.linspace(.20, .05, m))
         l = light(f'Firework {i}', 'POINT', p, 0, tuple(PALETTE[c]), 7.0, C); T_ = np.arange(camera.FRAMES) / camera.FPS - t; e = np.where(T_ > 0, np.exp(-np.maximum(T_, 0) / .42) * np.minimum(T_ / .06, 1), 0) * 3.4e5 * k; f = np.where(np.abs(T_) < 2.6)[0]; camera.key(l.data, 'energy', e[f][:, None], (f + 1).astype(np.float32), single=True)
-    org, V, t0, life, col, size = (np.concatenate(q) for q in (org, V, t0, life, col, size)); m = mat('Firework Spark', lambda nt: nt.emission(nt.mix(nt.math('POWER', nt.attr('age'), .35), (1.0, .95, .85), nt.attr('col', 'Vector')), nt.mul(240.0, nt.math('EXPONENT', nt.mul(nt.attr('age'), -3.1))))); m['nofog'] = 1; m.cycles.emission_sampling = 'NONE'; o = shots('Fireworks', C, org, V, t0, life, col, size, m); print('fireworks', len(B), 'bursts', len(org), 'stars'); return [(t, float(np.linalg.norm(p - camera.T_()['pos'][min(int(t * 24), camera.FRAMES - 1)]))) for t, p, *_ in B]
+    org, V, t0, life, col, size = (np.concatenate(q) for q in (org, V, t0, life, col, size)); m = mat('Firework Spark', lambda nt: nt.emission(nt.mix(nt.math('MINIMUM', nt.mul(nt.attr('age'), 9.0), 1.0), (1.0, .95, .85), nt.attr('col', 'Vector')), nt.mul(62.0, nt.math('EXPONENT', nt.mul(nt.attr('age'), -2.6))))); m['nofog'] = 1; m.cycles.emission_sampling = 'NONE'; o = shots('Fireworks', C, org, V, t0, life, col, size, m); print('fireworks', len(B), 'bursts', len(org), 'stars'); return [(t, float(np.linalg.norm(p - camera.T_()['pos'][min(int(t * 24), camera.FRAMES - 1)]))) for t, p, *_ in B]
 
 
 def shots(name, C, org, V, t0, life, col, size, m, drag=1.75, g=5.5, stretch=6.0):

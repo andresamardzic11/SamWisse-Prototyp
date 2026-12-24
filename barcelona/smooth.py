@@ -13,6 +13,9 @@ a = a.parse_args(); have = {int(os.path.splitext(os.path.basename(f))[0]): f for
 LUT = (255 * (np.arange(256) / 255) ** .6).astype(np.uint8)          # lifts the night so that the flow sees something in the dark
 
 
+EXT = '.jpg' if have and all(f.lower().endswith('.jpg') for f in have.values()) else '.png'          # small disk: small pictures stay small
+
+
 def gray(im): return cv2.GaussianBlur(cv2.LUT(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), LUT), (0, 0), .8)
 
 
@@ -47,7 +50,7 @@ def picture(k, _c={}):
 
 
 def calm(k):
-    fn = os.path.join(a.dst, f'{k:05d}.png')
+    fn = os.path.join(a.dst, f'{k:05d}{EXT}')
     if os.path.exists(fn) and os.path.getmtime(fn) > max(os.path.getmtime(have[j]) for j in range(k - a.radius - 1, k + a.radius + 2) if j in have): return 0
     c = picture(k)
     if c is None: return 0
@@ -57,7 +60,7 @@ def calm(k):
         if n is None: continue
         w = warp(n[0], flow(g, n[1])).astype(np.float32); d = cur - w; m = np.abs(cv2.blur(d, (r, r))).max(axis=2); s = cv2.blur(np.abs(d).max(axis=2), (r, r))
         w1 = np.exp(-(m / (5 * a.strength)) ** 2 - (s / (13 * a.strength)) ** 2) * (1 - .18 * (abs(j - k) - 1)); acc += w * w1[..., None]; tot += w1
-    tmp = fn[:-4] + '.tmp.png'; cv2.imwrite(tmp, np.clip(acc / tot[..., None] + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 3]); os.replace(tmp, fn); return 1
+    tmp = fn[:-4] + '.tmp' + EXT; cv2.imwrite(tmp, np.clip(acc / tot[..., None] + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 3] if EXT == '.png' else [cv2.IMWRITE_JPEG_QUALITY, 97]); os.replace(tmp, fn); return 1
 
 
 def chunk(ks): cv2.setNumThreads(1); return sum(calm(k) for k in ks)

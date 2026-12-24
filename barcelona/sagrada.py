@@ -8,7 +8,7 @@ import flightplan as fp
 
 rng = np.random.default_rng(1882)
 pi = math.pi
-ST_OLD, ST_NEW, GLOW, GL_COOL, GL_WARM, MOSAIC, WHITE, TREE, GOLD, DARK, STAR, ROOF, FRUIT, CROSS, WINL = range(15)
+ST_OLD, ST_NEW, GLOW, GL_COOL, GL_WARM, MOSAIC, WHITE, TREE, GOLD, DARK, STAR, ROOF, FRUIT, CROSS, WINL, MARY = range(16)
 
 
 def materials():
@@ -35,7 +35,7 @@ def materials():
             mat('SF Glass Cool', glass(cool, 2.0)), mat('SF Glass Warm', glass(warm, 2.0)), mat('SF Mosaic', mosaic), mat('SF White Ceramic', color=(.80, .79, .75), rough=.25, coat=.6), mat('SF Tree', color=(.03, .16, .05), rough=.6),
             mat('SF Gold', color=(.80, .52, .16), rough=.3, metal=1.0), mat('SF Dark', color=(.03, .028, .026), rough=.9), emat('SF Star', (.93, .97, 1.0), 5.0), mat('SF Roof', stone((.42, .36, .29), (.56, .49, .40), .5)),
             mat('SF Fruit', lambda nt: nt.bsdf(nt.ramp(nt.node('ShaderNodeNewGeometry').outputs['Random Per Island'], [(0, (.70, .05, .02)), (.2, (.75, .33, .03)), (.4, (.70, .58, .06)), (.6, (.12, .34, .05)), (.8, (.32, .04, .22))], 'CONSTANT'), .2, coat=.7)),
-            mat('SF Cross', cross), emat('SF Slit Light', (1.0, .72, .40), 1.15, False)]
+            mat('SF Cross', cross), emat('SF Slit Light', (1.0, .72, .40), 1.15, False), emat('SF Mary Star', (.93, .97, 1.0), 5.0)]
 
 
 def star_poly(n, r0, r1, rot=0.0):
@@ -120,11 +120,11 @@ def facet_tower(prof, n, rows, st=ST_NEW, rib=.32, slit=True, tw=0.0):
     return mb
 
 
-def star12(R1, core=.34):
+def star12(R1, core=.34, mt=STAR):
     """Stellated luminous star."""
     mb = MB(); g = (1 + 5 ** .5) / 2; d = np.array([(s1 * 1, s2 * g, 0) for s1 in (-1, 1) for s2 in (-1, 1)] + [(0, s1 * 1, s2 * g) for s1 in (-1, 1) for s2 in (-1, 1)] + [(s2 * g, 0, s1 * 1) for s1 in (-1, 1) for s2 in (-1, 1)], float); d /= np.linalg.norm(d[0])
-    for q in d: mb.add(cyl(q * R1 * core * .5, q * R1, R1 * .17, .02, 5), STAR)
-    mb.add(sphere(R1 * core, 12, 8), STAR); return mb
+    for q in d: mb.add(cyl(q * R1 * core * .5, q * R1, R1 * .17, .02, 5), mt)
+    mb.add(sphere(R1 * core, 12, 8), mt); return mb
 
 
 def statue(h=2.6, wings=False, seed=0):
@@ -244,7 +244,7 @@ def towers():
     # Virgin Mary
     M = T(-22.9, -.8, 0); mb.merge(facet_tower([(9.0, 40), (8.4, 60), (7.2, 82), (5.2, 102), (3.0, 118), (2.0, 124)], 12, 28, tw=.018), M); mb.merge(pinnacle(8.5, 2.0), M @ T(0, 0, 123)); s = star12(.62)
     for a in np.arange(12) * pi / 6: mb.merge(s, M @ T(math.cos(a) * 3.3, math.sin(a) * 3.3, 126.2)); mb.add(cyl((math.cos(a) * 1.8, math.sin(a) * 1.8, 123.6), (math.cos(a) * 3.3, math.sin(a) * 3.3, 126.0), .07, n=5), GOLD, M)
-    mb.merge(star12(3.75), M @ T(0, 0, 134.4)); mb.add(cyl((0, 0, 130), (0, 0, 133), .28, .2, 8), GOLD, M)
+    mb.merge(star12(3.75, mt=MARY), M @ T(0, 0, 134.4)); mb.add(cyl((0, 0, 130), (0, 0, 133), .28, .2, 8), GOLD, M)
     # Jesus Christ with the four-armed cross
     M = T(.6, -.3, 0); mb.merge(facet_tower([(12.2, 42), (11.2, 60), (10.6, 90), (10.2, 110), (9.6, 120), (8.7, 130), (7.4, 140), (5.9, 149), (4.6, 154.5)], 12, 34), M); mb.add(lathe([(4.4, 154), (5.2, 155), (5.2, 155.6), (3.0, 156.2), (2.4, 157)], 24), ST_NEW, M)
     for a in np.arange(12) * pi / 6: mb.merge(pinnacle(5.5, .55), M @ T(math.cos(a) * 9.9, math.sin(a) * 9.9, 112.5)); mb.add(sphere(.30, 7, 5, (math.cos(a) * 5.0, math.sin(a) * 5.0, 155.9)), STAR, M)

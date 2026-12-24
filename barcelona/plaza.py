@@ -41,14 +41,6 @@ def arch():
     return m
 
 
-def lettering():
-    """BARCELONA in lights over the first arch"""
-    m = MB(); v, f = text_mesh('BARCELONA', .78, .03); w = (v[:, 0].max() - v[:, 0].min()); v = v - [(v[:, 0].max() + v[:, 0].min()) / 2, 0, 0]; v[:, 0] *= 5.4 / w; [m.add((v + (0, -.22, 6.62), [q]), STAR) for q in f]
-    for z in (6.20, 7.04): m.add(cyl((-2.95, -.12, z), (2.95, -.12, z), .016, n=6), IRON)
-    for x in np.linspace(-2.9, 2.9, 7): m.add(cyl((x, -.12, 2.0 + math.sqrt(max(3.72 ** 2 - x * x, 0))), (x, -.12, 7.04), .012, n=5), IRON)
-    q = along(np.array([[-2.95, 7.14], [2.95, 7.14]]), .17); m.many(sphere(.026, 6, 4), np.array([T(x, -.14, z) for x, z in q]), BULB, smooth=True); return m
-
-
 def wrap(m, limbs, bulb):
     """a chain of lights wound around trunk and main branches"""
     for lev, p, r in limbs:

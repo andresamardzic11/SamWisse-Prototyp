@@ -22,7 +22,7 @@ def near_fade(nt, a, b): return nt.maprange(nt.node('ShaderNodeCameraData').outp
 
 def tail_material():
     def sh(nt):
-        age = nt.sub(clock(nt), nt.attr('tau')); q = nt.math('MAXIMUM', nt.div(age, TAIL), 0.0); on = nt.mul(nt.gt(age, 0.0), nt.maprange(q, .35, 1.0, 1, 0, 'SMOOTHSTEP')); f = nt.math('POWER', nt.inv(nt.node('ShaderNodeLayerWeight', ).outputs['Facing']), 1.7); e = nt.mul(nt.mul(nt.mul(on, f), nt.math('EXPONENT', nt.mul(q, -3.4))), nt.mul(near_fade(nt, 2.0, 9.0), 17.0)); col = nt.ramp(q, [(0, (.86, .94, 1.0)), (.08, ICE), (.30, (.80, .78, .80)), (.55, (1.0, .66, .30)), (1.0, GOLD)]); return nt.addsh(nt.node('ShaderNodeBsdfTransparent').outputs[0], nt.emission(col, e))
+        age = nt.sub(clock(nt), nt.attr('tau')); q = nt.math('MAXIMUM', nt.div(age, TAIL), 0.0); on = nt.mul(nt.gt(age, 0.0), nt.maprange(q, .35, 1.0, 1, 0, 'SMOOTHSTEP')); f = nt.math('POWER', nt.inv(nt.node('ShaderNodeLayerWeight', ).outputs['Facing']), 1.7); e = nt.mul(nt.mul(nt.mul(on, f), nt.math('EXPONENT', nt.mul(q, -3.4))), nt.mul(near_fade(nt, 4.5, 15.0), 17.0)); col = nt.ramp(q, [(0, (.86, .94, 1.0)), (.08, ICE), (.30, (.80, .78, .80)), (.55, (1.0, .66, .30)), (1.0, GOLD)]); return nt.addsh(nt.node('ShaderNodeBsdfTransparent').outputs[0], nt.emission(col, e))
     return tick(mat('Star Tail', sh))
 
 
@@ -44,6 +44,9 @@ def build(C):
     m = MB(); m.add(sphere(.075, 14, 10), 0, smooth=True); core = m.obj('Star', [ice], C); q = np.array([[-1.0, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]]); m = MB(); m.add((q, np.array([[0, 1, 2, 3]])), 0); halo = m.obj('Star Glow', [halo_material()], C); k = halo.constraints.new('COPY_ROTATION'); k.target = bpy.data.objects['One Take']
     for o, z in ((core, 1.0), (halo, 1.55)): camera.key(o, 'location', s['pos'], fr, jump); camera.key(o, 'scale', np.repeat(s['size'][:, None] * z, 3, 1), fr)
     l = light('Star Light', 'POINT', (0, 0, 0), 1000, (.66, .85, 1.0), .11, C); camera.key(l, 'location', s['pos'], fr, jump); t = s['t']; camera.key(l.data, 'energy', np.interp(t, [0, 10.0, 11.5, 21, 27, 39, 41.0, 51.5, 53, 57, 64, 68, 98, 103], [0, 0, 1500, 1500, 1100, 1300, 130, 130, 900, 1500, 1700, 1500, 1800, 0])[:, None], fr, single=True)
+    m = bpy.data.materials.get('SF Mary Star')      # the star on the tower of the Virgin Mary is dark until the shooting star touches it
+    if m:
+        e = next(q for q in m.node_tree.nodes if q.type == 'EMISSION'); u = t - camera.T_MARY; on = (u >= 0) * (9.0 + 60.0 * np.exp(-np.maximum(u, 0) / .16) + 14.0 * np.exp(-np.maximum(u, 0) / .9)); camera.key(m.node_tree, f'nodes["{e.name}"].inputs[1].default_value', (.35 + on)[:, None], fr, single=True); l = light('Mary Light', 'POINT', camera.from_B(camera.SL(-22.9, -.8, 134.4)[None])[0], 0, (.80, .90, 1.0), 2.2, C); camera.key(l.data, 'energy', ((u >= 0) * (1.0e4 + 1.2e5 * np.exp(-np.maximum(u, 0) / .22)))[:, None], fr, single=True)
     # the tail and the glitter are fixed things in the air, the material decides what glows; cut into short pieces that only exist while they are needed
     tm, gm = tail_material(), glitter_material(); f = s['fine']; rng = np.random.default_rng(24); out = {}; octa = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1.0]]); of = np.array([[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]])
     for a in np.arange(0, T1, 1.5):

@@ -27,10 +27,11 @@ def corridor():
     import shapely; l = shapely.LineString(fp.PLAN_LINE) if not hasattr(fp.PLAN_LINE, 'length') else fp.PLAN_LINE; return l.buffer(48)
 
 
-def build():
-    """samples the surface of everything near the flight; needs about 9 GB of memory, so run it alone"""
-    import bpy, shapely, shapely.prepared; from kit import CACHE; t0 = time.time(); bpy.ops.wm.open_mainfile(filepath=f'{CACHE}/master.blend'); s = bpy.context.scene; Z = shapely.unary_union([corridor(), shapely.Point(fp.SF).buffer(110), shapely.Point(fp.GLORIES).buffer(70)]); x0, y0, x1, y1 = Z.bounds
-    for c in bpy.context.view_layer.layer_collection.children: c.exclude = c.name not in SOLID
+def build(blend='master.blend', only=None, out=FILE):
+    """samples the surface of everything near the flight; the whole city needs about 9 GB of memory, so run it alone.
+    python obstacles.py details.blend DETAILS   adds a single part from its small test scene to what is already there"""
+    import bpy, shapely, shapely.prepared; from kit import CACHE; t0 = time.time(); bpy.ops.wm.open_mainfile(filepath=f'{CACHE}/{blend}'); s = bpy.context.scene; Z = shapely.unary_union([corridor(), shapely.Point(fp.SF).buffer(110), shapely.Point(fp.GLORIES).buffer(70)]); x0, y0, x1, y1 = Z.bounds
+    for c in bpy.context.view_layer.layer_collection.children: c.exclude = c.name not in (only or SOLID)
     s.frame_set(1); dg = bpy.context.evaluated_depsgraph_get(); sm = {}; rng = np.random.default_rng(1); acc = {}; names = []; o = np.array([x0, y0, -3.0]); n = 0
 
     def sample(ob):
@@ -41,7 +42,7 @@ def build():
         ob = i.object
         if ob.type != 'MESH': continue
         nm = (i.parent.name + '/' if i.is_instance and i.parent else '') + ob.name
-        if any(q in nm for q in ('Far', 'Sea', 'Hills', 'Horizon', 'Clouds', 'Terrain')): continue
+        if any(q in nm for q in ('Far', 'Sea', 'Hills', 'Horizon', 'Clouds', 'Terrain', 'Spark', 'Smoke', 'Firework', 'Walker', 'Tram Body', 'Tram Seated', 'Tram Standing', 'Test Ground')): continue
         M = np.array(i.matrix_world, np.float32); co, tr, ar = sample(ob)
         if not len(tr): continue
         if i.is_instance and not (x0 - 15 < M[0, 3] < x1 + 15 and y0 - 15 < M[1, 3] < y1 + 15): continue
@@ -56,7 +57,9 @@ def build():
         if len(acc[names.index(lab)]) > 400: acc[names.index(lab)] = [np.unique(np.concatenate(acc[names.index(lab)]), axis=0)]
     P, K = [], []
     for k, v in acc.items(): q = np.unique(np.concatenate(v), axis=0); P.append(q); K.append(np.full(len(q), k, np.int16))
-    P, K = np.concatenate(P), np.concatenate(K); np.savez(FILE, p=P.astype(np.int16) if P.max() < 32767 else P, k=K, o=o, names=np.array(names)); print('obstacles', len(P), 'points', len(names), 'kinds', round(time.time() - t0, 1), 's')
+    P, K = np.concatenate(P), np.concatenate(K)
+    if only: z = np.load(FILE); old = [str(q) for q in z['names']]; keep = np.array([not q.startswith(only[0] + ':') for q in old]); k0 = keep[z['k']]; K = np.r_[z['k'][k0], K + len(old)].astype(np.int16); P = np.concatenate([z['p'][k0], P + np.round((o - z['o']) / CELL).astype(np.int32)]); o = z['o']; names = old + [f'{only[0]}: {q}' for q in names]
+    np.savez(out, p=P.astype(np.int16) if P.max() < 32767 else P, k=K, o=o, names=np.array(names)); print('obstacles', len(P), 'points', len(names), 'kinds', round(time.time() - t0, 1), 's')
 
 
-if __name__ == '__main__': build()
+if __name__ == '__main__': build(sys.argv[1], sys.argv[2:3]) if len(sys.argv) > 2 else build()

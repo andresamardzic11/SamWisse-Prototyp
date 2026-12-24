@@ -228,7 +228,8 @@ def far_trees(C):
 
 
 def sky(scene):
-    w = bpy.data.worlds.new('Night'); scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); nt = NT(t); d = nt.node('ShaderNodeTexCoord').outputs['Generated']; s = nt.sep(d); z = nt.math('MAXIMUM', s[2], 0.0)
+    w = bpy.data.worlds.new('Night'); scene.world = w; w.use_nodes = True; w.cycles.sampling_method = 'NONE';          # the dark sky needs no light sampling, its map would cost two seconds in every frame
+    t = w.node_tree; t.nodes.clear(); nt = NT(t); d = nt.node('ShaderNodeTexCoord').outputs['Generated']; s = nt.sep(d); z = nt.math('MAXIMUM', s[2], 0.0)
     g = nt.ramp(nt.math('POWER', z, .55), [(0, (.060, .040, .031)), (.20, (.034, .027, .031)), (.45, (.012, .013, .026)), (1, (.0028, .0042, .0115))])
     p = nt.vmath('DIVIDE', d, nt.xyz(nt.add(z, .09), nt.add(z, .09), 1.0)); cl = nt.maprange(nt.noise(nt.vmath('MULTIPLY', p, (1, 1, 0)), .75, 7, .56), .48, .78, 0, 1, 'SMOOTHSTEP'); g = nt.mix(nt.mul(cl, .75), g, nt.mix(nt.math('POWER', z, .5), (.075, .050, .040), (.020, .020, .028)))
     st = nt.voronoi(d, 260.0); star = nt.mul(nt.mul(nt.lt(st, .035), nt.maprange(z, .12, .5)), nt.inv(cl)); g = nt.mix(1.0, g, nt.vmath('SCALE', nt.xyz(.8, .9, 1.0), scale=nt.mul(star, nt.mul(nt.white(nt.vmath('FLOOR', nt.vmath('SCALE', d, scale=90.0))), .55))), 'ADD', False)
