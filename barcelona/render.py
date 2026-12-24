@@ -10,7 +10,7 @@ import look
 
 a = argparse.ArgumentParser(); A = a.add_argument
 A('--blend', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cache', 'master.blend')); A('--out', required=True); A('--start', type=int, default=1); A('--end', type=int, default=2880); A('--step', type=int, default=1); A('--frames', default=''); A('--res', type=int, nargs=2, default=(1920, 1080)); A('--spp', type=int, default=128); A('--noise', type=float, default=.02)
-A('--device', default='CPU', choices=('CPU', 'AUTO', 'CUDA', 'OPTIX', 'HIP', 'ONEAPI', 'METAL'), help='AUTO takes the fastest that works'); A('--gpu', type=int, default=None, help='use only this GPU'); A('--threads', type=int, default=0); A('--shard', default='0/1', help='i/n: this worker renders every n-th frame'); A('--no-blur', action='store_true'); A('--format', default='PNG', choices=('PNG', 'JPEG', 'OPEN_EXR')); A('--glow', type=float, default=1.0); A('--bounces', type=int, default=6); A('--limit', type=float, default=0, help='stop after this many minutes'); A('--recycle', type=float, default=0, help='exit with code 75 when the memory use has grown by this many GB, the caller then starts again (render_all.sh does)')
+A('--device', default='CPU', choices=('CPU', 'AUTO', 'CUDA', 'OPTIX', 'HIP', 'ONEAPI', 'METAL'), help='AUTO takes the fastest that works'); A('--gpu', type=int, default=None, help='use only this GPU'); A('--threads', type=int, default=0); A('--shard', default='0/1', help='i/n: this worker renders every n-th frame'); A('--no-blur', action='store_true'); A('--format', default='PNG', choices=('PNG', 'JPEG', 'OPEN_EXR')); A('--glow', type=float, default=1.0); A('--compositor', default='AUTO', choices=('AUTO', 'CPU', 'GPU'), help='where the glow effect runs; AUTO tries the graphics card first'); A('--bounces', type=int, default=6); A('--limit', type=float, default=0, help='stop after this many minutes'); A('--recycle', type=float, default=0, help='exit with code 75 when the memory use has grown by this many GB, the caller then starts again (render_all.sh does)')
 a = a.parse_args(); os.makedirs(a.out, exist_ok=True); t0 = time.time(); bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.blend)); s = bpy.context.scene
 lost = [i.name for i in bpy.data.images if i.source == 'FILE' and i.packed_file is None and not os.path.exists(bpy.path.abspath(i.filepath))]
 if lost: sys.exit(f'Textures are missing, everything would turn pink: {lost}. Run build.py again.')
@@ -29,8 +29,12 @@ if a.device != 'CPU':
 ex = s.view_settings.exposure; look.cycles(s, a.spp, a.res, 'CPU' if a.device == 'CPU' else 'GPU', mblur=not a.no_blur, bounces=a.bounces); s.cycles.adaptive_threshold = a.noise; look.compositor(s, a.glow)
 if a.device != 'CPU':
     s.cycles.denoising_use_gpu = True
-    try: s.render.compositor_device = 'GPU'
-    except Exception: pass
+    if a.compositor == 'AUTO':        # glow on the graphics card saves time, but only works with a complete graphics driver
+        import subprocess
+        try: ok = 'OK' in subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gpu', 'check_compositor.py')], capture_output=True, text=True, timeout=180).stdout.split()
+        except Exception: ok = False
+        a.compositor = 'GPU' if ok else 'CPU'; print('glow effect runs on the', a.compositor, flush=True)
+    s.render.compositor_device = a.compositor
 if a.threads: s.render.threads_mode = 'FIXED'; s.render.threads = a.threads
 s.render.image_settings.file_format = a.format; ext = dict(PNG='png', JPEG='jpg', OPEN_EXR='exr')[a.format]
 if a.format == 'JPEG': s.render.image_settings.quality = 95
