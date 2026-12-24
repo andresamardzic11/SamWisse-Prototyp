@@ -33,13 +33,13 @@ def card(lines, y, fn):
     for txt, sz, sp, al in lines:
         ft = font(max(8, int(H * sz))); sp = int(H * sz * sp); w = sum(d.textlength(c, font=ft) + sp for c in txt) - sp; x = (W - w) / 2
         for c in txt: d.text((x, y), c, font=ft, fill=(255, 246, 232, int(255 * al))); x += d.textlength(c, font=ft) + sp
-        y += int(H * sz * 1.7)
+        y += int(H * max(sz * 1.75, .026))
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 170), mask=im.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(H / 180)); Image.alpha_composite(sh, im).save(fn); return fn
 
 
 dur = len(want) * a.step / a.fps; cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-stats', '-f', 'concat', '-safe', '0', '-i', lst]; flt = [f'[0:v]scale={W}:{H}:flags=lanczos,setsar=1' + (f',minterpolate=fps={a.fps}:mi_mode=mci:mc_mode=aobmc:vsbmc=1' if a.step > 1 else f',fps={a.fps}') + '[v0]']; v = 'v0'; n = 1
 if not a.no_title and dur > 100:
-    cards = [(card([('BARCELONA', .085, .42, .95), ('DE NIT', .026, .9, .75)], .36, os.path.join(tmp, 't.png')), .8, 5.2), (card([('Map data © OpenStreetMap contributors, Overture Maps Foundation', .0165, .04, .72), ('Terrain: Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH, provided under COPERNICUS by the EU and ESA', .0125, .03, .58), ('Human base mesh: MakeHuman (CC0)     Made with Blender', .0125, .03, .58)], .885, os.path.join(tmp, 'c.png')), dur - 6.5, dur - .4)]
+    cards = [(card([('BARCELONA', .088, .42, .96), ('DE NIT', .034, .95, .88)], .20, os.path.join(tmp, 't.png')), .8, 5.2), (card([('Map data © OpenStreetMap contributors, Overture Maps Foundation', .0185, .04, .80), ('Terrain: Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH, provided under COPERNICUS by the EU and ESA', .0135, .03, .66), ('Human base mesh: MakeHuman (CC0)     Made with Blender', .0135, .03, .66)], .872, os.path.join(tmp, 'c.png')), dur - 6.5, dur - .4)]
     for fn, t0, t1 in cards:
         cmd += ['-loop', '1', '-t', f'{dur:.3f}', '-i', fn]; flt.append(f'[{n}:v]format=rgba,fade=in:st={t0}:d=1.1:alpha=1,fade=out:st={t1 - 1.2}:d=1.2:alpha=1[c{n}]'); flt.append(f'[{v}][c{n}]overlay=0:0:shortest=1[v{n}]'); v = f'v{n}'; n += 1
     flt.append(f'[{v}]fade=in:st=0:d=1.2,fade=out:st={dur - 1.6}:d=1.6[vf]'); v = 'vf'
