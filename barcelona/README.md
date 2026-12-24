@@ -101,7 +101,7 @@ Eigener PC mit NVIDIA‑Karte: Python 3.13 installieren, `pip install -r barcelo
 
 ## Etwas ändern
 
-Nach jeder Änderung `python build.py` (etwa eine Minute). Ein einzelnes Bild zum Prüfen: `python render.py --out ../frames/test --frames 1040 --res 960 540 --spp 16`.
+Nach jeder Änderung `python build.py` (etwa eine Minute). Sind schon Bilder gerechnet, den Ordner `frames/final_…` vorher löschen, sonst bleiben die alten Bilder stehen. Ein einzelnes Bild zum Prüfen: `python render.py --out ../frames/test --frames 1040 --res 960 540 --spp 16`.
 
 | Wunsch | Datei | Stelle |
 |---|---|---|
