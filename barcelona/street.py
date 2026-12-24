@@ -218,11 +218,13 @@ def street_lights(C, car):
         if low: glow(np.array([q[0], q[1], 4.05]), 480, 2850)
         else: spot(np.array([*(g + e * 2.25), 9.3]), 2000, 3200 if q[4] > 2600 else 2700); glow(np.array([*(g - e * 1.35), 4.95]), 520, 3000)
     # lanterns around the pond of Placa de Gaudi and along the way from the metro
-    w = max((shapely.Polygon(q[0]).buffer(0) for i, q in rasters.polys(rasters.load('areas')) if rasters.load('areas')['kind'][i] == 7 and np.hypot(q[0][0][0] - fp.POND[0], q[0][0][1] - fp.POND[1]) < 60), key=lambda g: g.area); ring = w.buffer(5.2).simplify(.5).exterior; import camera; tr = camera.T_(); lowp = tr['pos'][(tr['t'] > camera.at(75)) & (tr['t'] < camera.at(84)), :2]
+    w = max((shapely.Polygon(q[0]).buffer(0) for i, q in rasters.polys(rasters.load('areas')) if rasters.load('areas')['kind'][i] == 7 and np.hypot(q[0][0][0] - fp.POND[0], q[0][0][1] - fp.POND[1]) < 60), key=lambda g: g.area); ring = w.buffer(5.2).simplify(.5).exterior; import camera; tr = camera.T_(); lowp = tr['pos'][(tr['t'] > camera.at(74.2)) & (tr['t'] < camera.at(84)), :2]
     for d in np.arange(6, ring.length, 15.5):
         p = np.array(ring.interpolate(d).coords[0]); mv = np.hypot(*(lowp - p).T).min()
         if mv < 2.0 or any(np.hypot(p[0] - k[0], p[1] - k[1]) < 7 for k in kept) or shapely.contains_xy(car, *p): continue
         kept.append((p[0], p[1])); pos.append((p[0], p[1], KERB)); idx.append(2); yaw.append(0.0); glow(np.array([p[0], p[1], 4.05]), 620, 2750)
+    q = tr['pos'][(tr['t'] > 12) & (tr['t'] < 101)]; q = q[q[:, 2] > 0]; H, R_ = np.array([10.2, 7.8, 5.2]), np.array([1.5, 1.9, 1.1]); near = [np.hypot(*(q[q[:, 2] < H[i], :2] - p[:2]).T).min() < R_[i] for p, i in zip(pos, idx)]     # nothing may stand in the flight path
+    gone = np.array([p[:2] for p, n in zip(pos, near) if n]).reshape(-1, 2); LK = [l for l in LK if not len(gone) or np.hypot(*(gone - np.asarray(l[0])[:2]).T).min() > 2.6]; pos, idx, yaw = [[x for x, n in zip(L_, near) if not n] for L_ in (pos, idx, yaw)]; print('lamps in the way of the flight', len(gone))
     scatter('Street Lamps', lib, pos, np.array(idx), np.array(yaw), 1.0, C)
     for k, (p, pw, kv, ang) in enumerate(LK): light(f'Lamp Light {k:03d}', 'SPOT', p, pw, kelvin(kv), .16, C, (0, 0, 0), spot_size=ang, spot_blend=.55) if ang else light(f'Lamp Glow {k:03d}', 'POINT', p, pw, kelvin(kv), .22, C)
     print('street lamps', len(pos), 'lights', len(LK)); return np.array([p[:2] for p in pos])
@@ -322,9 +324,12 @@ def furniture(C, car, bike_, raised, tree_xy, crossings, lamps_xy, lines):
 def garlands(C):
     """Festa Major light strings zigzagging between the lamp masts of the boulevard"""
     m = MB(); masts = [(u, 8.05) for u in np.arange(62, 540, 27.0)] + [(u + 13.5, -11.0 - (LAMP_SHIFT if u < 63 else 0)) for u in np.arange(62, 540, 27.0)]; masts = sorted(q for q in masts if not any(abs(q[0] - c) < 7.5 for c in CROSS_U) and q[0] < 541); r = np.random.default_rng(3)
+    import camera; tr = camera.T_(); fly = tr['pos'][(tr['t'] > camera.T_ARC) & (tr['t'] < camera.T_GATE)]
     for a, b in zip(masts[:-1], masts[1:]):
         if a[1] == b[1] or b[0] - a[0] > 30: continue
-        p, q = UVW(*a, 8.75), UVW(*b, 8.75); t = np.linspace(0, 1, 41); c = p + np.outer(t, q - p); c[:, 2] -= 1.15 * (1 - (2 * t - 1) ** 2); m.add(tube(c, .008, 4, caps=False), FPL)
+        p, q = UVW(*a, 8.75), UVW(*b, 8.75); t = np.linspace(0, 1, 41); c = p + np.outer(t, q - p); c[:, 2] -= 1.15 * (1 - (2 * t - 1) ** 2)
+        if np.sqrt(((c[:, None] - fly[None]) ** 2).sum(2)).min() < 1.7: continue      # the camera flies through here
+        m.add(tube(c, .008, 4, caps=False), FPL)
         for k in range(1, 40): d = c[k]; m.add(cyl(tuple(d), (d[0], d[1], d[2] - .06), .012, n=5), FPL); m.add(sphere(.042, 8, 6, (d[0], d[1], d[2] - .10), 1.15), FBU)
     m.obj('Garlands', furn_mats(), C)
 

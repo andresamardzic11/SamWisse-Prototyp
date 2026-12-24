@@ -62,12 +62,7 @@ def earth_material(fn):
     m = mat('Earth Night', sh); m['nofog'] = 1; return m
 
 
-def sun_dir():
-    """the sun has just set in Barcelona; from space it comes up again behind the edge of the earth: seen from the last camera position it stands a little above the horizon"""
-    p = camera.T_()['pos'][-1] + (0, 0, R_E * 1000); r = np.linalg.norm(p); up = p / r; g = np.array([camera.fp.GLORIES[0], camera.fp.GLORIES[1], R_E * 1000]) - p; h = g - up * (g @ up); h /= np.linalg.norm(h); s = np.cross(h, up); a = math.radians(SUN_SIDE); h = h * math.cos(a) + s * math.sin(a); dip = math.acos(R_E * 1000 / r) - math.radians(SUN_UP); return h * math.cos(dip) - up * math.sin(dip)
-
-
-SUN_SIDE, SUN_UP = 13.0, 1.15      # degrees to the right of the picture centre, above the edge of the earth in the last frame
+sun_dir = lambda: camera.sunrise()      # the sun has just set in Barcelona; from space it comes up again behind the edge of the earth
 
 
 def air_material():
