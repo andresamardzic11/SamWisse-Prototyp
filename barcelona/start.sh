@@ -68,7 +68,8 @@ while kill -0 "$R" 2> /dev/null; do
 done
 wait "$R"; F="output/barcelona_${W}x${H}.mp4"; [ "$N" -lt 2880 ] && F="output/piece_${START}-${END}_${W}x${H}.mp4"
 [ -s "$F" ] || fail "Das Rendern ist stehen geblieben." render.log
-mv "$F" "$TOP/FERTIG_barcelona.mp4"; say "FERTIG!" "" "1. Datei FERTIG_barcelona.mp4 antippen und herunterladen ($(du -h FERTIG_barcelona.mp4 | cut -f1))" "2. Pruefen, ob der Film auf dem Handy laeuft" "3. Danach die Maschine LOESCHEN (Destroy), sonst kostet sie weiter Geld" "" "Bisher ungefaehr $(spent) \$"
+mv "$F" "$TOP/FERTIG_barcelona.mp4"; ffmpeg -y -loglevel error -i FERTIG_barcelona.mp4 -c:v libx264 -preset medium -crf 25 -pix_fmt yuv420p -c:a copy -movflags +faststart FERTIG_klein.mp4 < /dev/null 2>> render.log || rm -f FERTIG_klein.mp4      # eine kleine Fassung zum Verschicken
+say "FERTIG!" "" "1. Film herunterladen: Datei FERTIG_barcelona.mp4 ($(du -h FERTIG_barcelona.mp4 | cut -f1))$([ -s FERTIG_klein.mp4 ] && echo ", kleine Fassung zum Verschicken: FERTIG_klein.mp4 ($(du -h FERTIG_klein.mp4 | cut -f1))")" "2. Pruefen, ob der Film auf dem Handy laeuft" "3. Danach die Maschine LOESCHEN (Destroy), sonst kostet sie weiter Geld" "" "Bisher ungefaehr $(spent) \$"
 rm -f "$PIDF"; exit 0
 }
 main "$@"; exit

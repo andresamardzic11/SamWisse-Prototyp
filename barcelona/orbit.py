@@ -106,6 +106,11 @@ def dawn_key(m):
     f = np.arange(1, camera.FRAMES + 1, 12, dtype=np.float32); x = np.clip((f / camera.FPS - camera.T_CLIMB - 9) / 6, 0, 1)[:, None]; camera.key(m.node_tree, 'nodes["Dawn"].outputs[0].default_value', x * x * (3 - 2 * x), f, single=True)
 
 
+def air_key(m):
+    """the glow lives on the outside of the atmosphere: it fades in and out while the camera passes through, instead of jumping"""
+    f = np.arange(1, camera.FRAMES + 1, 4); h = np.linalg.norm(camera.T_()['pos'][f - 1] + (0, 0, R_E * 1000), axis=1) / 1000 - R_E; x = np.clip((h - 135) / 420, 0, 1)[:, None]; camera.key(m.node_tree, 'nodes["Air On"].outputs[0].default_value', x * x * (3 - 2 * x), f.astype(np.float32), single=True)
+
+
 def moon_dir():
     """where the moon has to stand to glitter on the sea in the first pictures"""
     T = camera.T_(); i = int(1.3 * camera.FPS); M = np.array(camera.matrix(T, i)); d = M[:3, :3] @ np.array([-.12 * 36 / T['lens'][i] / 2, -.50 * 20.25 / T['lens'][i] / 2, -1.0]); d /= np.linalg.norm(d); o = T['pos'][i] + (0, 0, R_E * 1000); b = o @ d; q = o + d * (-b - math.sqrt(b * b - o @ o + (R_E * 1000) ** 2)); n = q / np.linalg.norm(q); return d - 2 * n * (d @ n)
@@ -119,9 +124,9 @@ def air_material():
     def sh(nt):
         g = nt.node('ShaderNodeNewGeometry'); c = nt.vmath('DOT_PRODUCT', g.outputs['Normal'], g.outputs['Incoming']); b = nt.mul(nt.math('SQRT', nt.math('MAXIMUM', nt.inv(nt.mul(c, c)), 0.0)), R_E + 130.0); h = nt.sub(b, R_E); up = nt.math('EXPONENT', nt.mul(nt.math('MAXIMUM', h, 0.0), -1 / 15.0)); dn = nt.math('EXPONENT', nt.mul(nt.math('MINIMUM', h, 0.0), 1 / 150.0)); band = nt.sub(h, 88.0); gl = nt.math('EXPONENT', nt.mul(nt.mul(band, band), -1 / 110.0))
         q = nt.vmath('DOT_PRODUCT', nt.vmath('SCALE', g.outputs['Incoming'], scale=-1.0), tuple(sun_dir())); on = nt.node('ShaderNodeValue'); on.name = 'Dawn'; w1 = nt.mul(nt.math('EXPONENT', nt.mul(nt.inv(q), -9.0)), on.outputs[0]); w2 = nt.mul(nt.math('EXPONENT', nt.mul(nt.inv(q), -150.0)), on.outputs[0]); w3 = nt.mul(nt.math('EXPONENT', nt.mul(nt.inv(q), -1500.0)), on.outputs[0]); core = nt.mul(up, dn)
-        col = nt.vmath('SCALE', nt.mix(nt.math('POWER', up, 3.0), (.05, .17, .52), (.32, .58, .85)), scale=nt.mul(core, nt.add(.34, nt.mul(w1, 2.4)))); low = nt.math('EXPONENT', nt.mul(nt.math('ABSOLUTE', nt.sub(h, 4.0)), -1 / 9.0)); col = nt.mix(1.0, col, nt.vmath('SCALE', (1.0, .36, .08), scale=nt.mul(low, nt.add(nt.mul(w2, 5.0), nt.mul(w3, 26.0)))), 'ADD', False); col = nt.mix(1.0, col, nt.vmath('SCALE', (.30, .42, .12), scale=nt.mul(gl, .070)), 'ADD', False)
-        tr = nt.node('ShaderNodeBsdfTransparent').outputs[0]; return nt.mixsh(g.outputs['Backfacing'], nt.addsh(tr, nt.emission(col, 1.0)), tr)
-    m = mat('Air Glow', sh); m['nofog'] = 1; dawn_key(m); return m
+        col = nt.vmath('SCALE', nt.mix(nt.math('POWER', up, 3.0), (.05, .17, .52), (.32, .58, .85)), scale=nt.mul(core, nt.add(.34, nt.mul(w1, 2.4)))); low = nt.math('EXPONENT', nt.mul(nt.math('ABSOLUTE', nt.sub(h, 4.0)), -1 / 9.0)); col = nt.mix(1.0, col, nt.vmath('SCALE', (1.0, .36, .08), scale=nt.mul(low, nt.add(nt.mul(w2, 5.0), nt.mul(w3, 26.0)))), 'ADD', False); col = nt.mix(1.0, col, nt.vmath('SCALE', (.30, .42, .12), scale=nt.mul(gl, .070)), 'ADD', False); lit = nt.node('ShaderNodeValue'); lit.name = 'Air On'
+        tr = nt.node('ShaderNodeBsdfTransparent').outputs[0]; return nt.mixsh(g.outputs['Backfacing'], nt.addsh(tr, nt.emission(col, lit.outputs[0])), tr)
+    m = mat('Air Glow', sh); m['nofog'] = 1; dawn_key(m); air_key(m); return m
 
 
 LAYERS, THICK = 21, 1500.0

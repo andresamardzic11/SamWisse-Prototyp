@@ -36,7 +36,7 @@ Das war's. Die Maschine richtet sich ein, rechnet ein paar Testbilder, bestimmt 
 
 ### 3. Film holen, Maschine löschen
 
-Steht dort **FERTIG!**, liegt der Film in `film/FERTIG_barcelona.mp4`. Herunterladen, kurz ansehen, und danach bei vast.ai die Maschine **löschen („Destroy“)**. „Stop“ reicht nicht, dann kostet der Speicher weiter.
+Steht dort **FERTIG!**, erscheinen darunter zwei Links: der Film in bester Qualität (`film/FERTIG_barcelona.mp4`) und eine kleine Fassung zum Verschicken (`film/FERTIG_klein.mp4`). Antippen, herunterladen, kurz ansehen, und danach bei vast.ai die Maschine **löschen („Destroy“)**. „Stop“ reicht nicht, dann kostet der Speicher weiter.
 
 ### Falls ▶ nicht geht
 

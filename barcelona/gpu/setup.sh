@@ -13,7 +13,7 @@ command -v uv > /dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; 
 uv pip install -q --python .venv/bin/python -r barcelona/requirements.txt
 echo "== graphics cards"
 nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv,noheader
-echo "== building the scene (about a minute)"
+echo "== building the scene (3 to 6 minutes)"
 cd barcelona && ../.venv/bin/python build.py > ../build.log 2>&1 || { tail -n 20 ../build.log; echo "Building the scene failed, see the lines above (whole text in build.log)."; exit 1; }
 ls -lh ../cache/master.blend
 echo "== ready. Next:  bash barcelona/gpu/benchmark.sh 0.45      (0.45 = price per hour of the machine in dollars)"
