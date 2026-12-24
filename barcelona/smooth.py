@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np, cv2
 
 a = argparse.ArgumentParser(); A = a.add_argument
-A('src'); A('dst'); A('--radius', type=int, default=2, help='how many neighbours on each side'); A('--strength', type=float, default=1.0); A('--jobs', type=int, default=os.cpu_count()); A('--start', type=int, default=0); A('--end', type=int, default=0); A('--no-fill', action='store_true'); A('--gap', type=int, default=4, help='longest gap that is filled in')
+A('src'); A('dst'); A('--radius', type=int, default=2, help='how many neighbours on each side'); A('--strength', type=float, default=1.0); A('--jobs', type=int, default=0, help='0 = as many as processor and memory allow'); A('--start', type=int, default=0); A('--end', type=int, default=0); A('--no-fill', action='store_true'); A('--gap', type=int, default=4, help='longest gap that is filled in')
 a = a.parse_args(); have = {int(os.path.splitext(os.path.basename(f))[0]): f for f in glob.glob(os.path.join(a.src, '[0-9]*.*')) if f.lower().endswith(('.png', '.jpg'))}
 LUT = (255 * (np.arange(256) / 255) ** .6).astype(np.uint8)          # lifts the night so that the flow sees something in the dark
 
@@ -65,6 +65,11 @@ def chunk(ks): cv2.setNumThreads(1); return sum(calm(k) for k in ks)
 
 if __name__ == '__main__':
     if not have: sys.exit('no frames found in ' + a.src)
+    if not a.jobs:
+        h, w = cv2.imread(have[min(have)]).shape[:2]; cores = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
+        try: free = int(next(l for l in open('/proc/meminfo') if l.startswith('MemAvailable')).split()[1]) / 1e6
+        except Exception: free = 8
+        a.jobs = max(1, min(cores, 32, int(free / (.4 * w * h / 2e6 + .15))))
     os.makedirs(a.dst, exist_ok=True); ks = list(range(a.start or min(have), (a.end or max(have)) + 1)); t = time.time(); parts = [ks[i:i + 24] for i in range(0, len(ks), 24)]
     with ProcessPoolExecutor(a.jobs) as ex: n = sum(ex.map(chunk, parts))
     print(f'smoothed {n} of {len(ks)} frames in {time.time() - t:.0f} s')
