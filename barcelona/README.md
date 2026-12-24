@@ -15,7 +15,7 @@ Alles ist echte 3D‑Geometrie, gebaut aus Karten‑ und Höhendaten. Es gibt ke
 | 0:57 | Station Tetuan: Treppe, Sperren, Bahnsteig, einsteigen |
 | 1:04 | Fahrt mit der L2 |
 | 1:10 | Station Sagrada Família: aussteigen, Rolltreppe nach oben |
-| 1:15 | Plaça de Gaudí, Teich, Geburtsfassade |
+| 1:15 | Plaça de Gaudí: schwimmende Laternen auf dem Teich, Bäume voller Lichter, dahinter die Geburtsfassade |
 | 1:26 | Spirale um die Türme bis über das Kreuz |
 | 1:44 | Rückzug über das Eixample, Trams, Torre Glòries, Meer |
 
@@ -111,6 +111,7 @@ Nach jeder Änderung `python build.py` (etwa eine Minute). Sind schon Bilder ger
 | Kleidung, Frisuren, Körper | `people.py` | `WALKERS` |
 | Lichterketten, Laternen, Terrassen, Bäume | `street.py` | `garlands`, `street_lights`, `TERR`, `trees` |
 | Lichterbögen, Schriftzug „BARCELONA“, Platz vor der Metro | `plaza.py` | `ARCHES`, `lettering`, `TREES` |
+| Laternen auf dem Teich, Lichterketten in den Bäumen, Leuchtkugeln | `plaza.py` | `gaudi` |
 | Beleuchtung der Sagrada Família | `sagrada.py` | `lights` |
 | Himmel, Dunst, Farblook | `city.py` `sky`, `mats.py` `fog_group`, `look.py` | |
 | Musik und Geräusche | `soundtrack.py` | oder eigene Musik (120 Sekunden) als `output/soundtrack.wav` ablegen, bevor der Film gerendert wird |
@@ -125,4 +126,4 @@ Nach jeder Änderung `python build.py` (etwa eine Minute). Sind schon Bilder ger
 * Körper‑Grundmodell: MakeHuman (CC0).
 * Alles andere – Bauwerke, Fahrzeuge, Metro, Kleidung, Texturen, Musik – ist in diesem Ordner programmiert.
 
-Die Sagrada Família ist mit Jesus‑Turm und Kreuz gezeigt, die Fassadendetails sind frei interpretiert. Werbung in Metro und Haltestellen ist erfunden.
+Die Sagrada Família ist mit Jesus‑Turm und Kreuz gezeigt, die Fassadendetails sind frei interpretiert. Werbung in Metro und Haltestellen, die Lichterbögen an der Plaça de Tetuan und die Laternen auf dem Teich sind erfunden.
