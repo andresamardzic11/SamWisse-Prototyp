@@ -67,19 +67,19 @@ def music():
         at = b * BAR
         if at >= T - .5: break
         grand = at > 74.0; ch = (PROG2 if grand else PROG)[b % 4]; key = (b % 4, grand)
-        if key not in pads: pads[key] = pad(ch, BAR, 1700.0 if grand else 850.0)
+        if key not in pads: pads[key] = pad(ch, BAR, 2700.0 if grand else 1500.0)
         l, r = pads[key]; add(L, l, at, .030); add(R, r, at, .030)
-        root = ch[0] - (12 if ch[0] > 45 else 0); n = int(BAR * SR); q = np.arange(n) / SR; add(D, (np.sin(2 * np.pi * midi(root) * q) + .25 * np.sin(4 * np.pi * midi(root) * q)).astype(np.float32) * adsr(n, .02, .3, .75, .25), at, .17 if at > 14 else .06)
+        root = ch[0] - (12 if ch[0] > 45 else 0); n = int(BAR * SR); q = np.arange(n) / SR; add(D, (np.sin(2 * np.pi * midi(root) * q) + .25 * np.sin(4 * np.pi * midi(root) * q)).astype(np.float32) * adsr(n, .02, .3, .75, .25), at, .092 if at > 14 else .045)
         if at > 4:         # guitar arpeggio, eighth notes
             pat = (0, 2, 3, 4, 3, 2, 4, 3) if b % 2 else (0, 3, 2, 4, 2, 3, 4, 2)
             for k, j in enumerate(pat):
                 if 58 < at + k * BEAT / 2 < 73.4 and k % 4: continue
-                x = pluck(ch[min(j, len(ch) - 1)] + (12 if (j and grand) else 0), 1.7); s = .5 + .28 * math.sin(k * 1.7 + b); g = .15 * (1.15 if k % 4 == 0 else .85) * rng.uniform(.85, 1.1); add(L, x, at + k * BEAT / 2 + rng.normal(0, .004), g * (1 - s * .6)); add(R, x, at + k * BEAT / 2 + .006, g * (.4 + s * .6))
+                x = pluck(ch[min(j, len(ch) - 1)] + (12 if (j and grand) else 0), 1.7); s = .5 + .28 * math.sin(k * 1.7 + b); g = .215 * (1.15 if k % 4 == 0 else .85) * rng.uniform(.85, 1.1); add(L, x, at + k * BEAT / 2 + rng.normal(0, .004), g * (1 - s * .6)); add(R, x, at + k * BEAT / 2 + .006, g * (.4 + s * .6))
         drums = 29.5 < at < 55.5 or 85.0 < at < 113
         if drums:
-            for k in range(4): add(D, ks, at + k * BEAT, .50 if k in (0, 2) else .30)
-            for k in range(8): x = hl if k % 4 == 3 else hs; add(L, x, at + k * BEAT / 2, .032); add(R, x, at + k * BEAT / 2 + .004, .040)
-            for k in (1, 2.5, 3): add(L, cl, at + k * BEAT, .11); add(R, cl, at + k * BEAT + .009, .13)
+            for k in range(4): add(D, ks, at + k * BEAT, .40 if k in (0, 2) else .22)
+            for k in range(8): x = hl if k % 4 == 3 else hs; add(L, x, at + k * BEAT / 2, .050); add(R, x, at + k * BEAT / 2 + .004, .066)
+            for k in (1, 2.5, 3): add(L, cl, at + k * BEAT, .15); add(R, cl, at + k * BEAT + .009, .18)
         elif 15 < at < 29.6: [add(D, ks, at + k * BEAT, .26) for k in (0, 2)]
         if grand and at > 84:    # soaring line above the city
             for k, m in enumerate(((81, 79), (76, 79), (77, 81), (82, 77))[b % 4]): nn = int(BAR / 2 * SR * 1.25); q = np.arange(nn) / SR; vib = 1 + .004 * np.sin(2 * np.pi * 5.1 * q) * np.minimum(1, q * 1.4); y = sum(np.sin(2 * np.pi * midi(m) * h * np.cumsum(vib) / SR) / h ** 1.9 for h in (1, 2, 3, 4)).astype(np.float32) * adsr(nn, .35, .3, .8, .7); add(L, y, at + k * BAR / 2, .035); add(R, y, at + k * BAR / 2 + .012, .035)
@@ -144,7 +144,7 @@ def reverb():
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'soundtrack.wav'
     for f in (music, ambience, passes, metro_sounds, basilica): f(); print(f.__name__, 'peak %.2f' % np.abs(mixL).max(), flush=True)
-    a, b = reverb(); L, R = mixL + a * .42, mixR + b * .42; L, R = (filt(x, 'high', 28) for x in (L, R)); fade = env([(0, 0), (1.6, 1), (117.2, 1), (119.9, 0), (120, 0)]); X = np.stack([L * fade, R * fade], 1)
+    a, b = reverb(); L, R = mixL + a * .42, mixR + b * .42; L, R = (filt(x, 'high', 28) for x in (L, R)); L, R = (x + .55 * filt(x, 'high', 2200, 1) for x in (L, R)); fade = env([(0, 0), (1.6, 1), (117.2, 1), (119.9, 0), (120, 0)]); X = np.stack([L * fade, R * fade], 1)
     rms = np.sqrt(np.convolve((X ** 2).mean(1), np.ones(SR // 5) / (SR // 5), 'same')); X *= .15 / np.percentile(rms, 85); X = np.tanh(X * 1.15) / 1.15; X *= .89 / np.abs(X).max()          # gentle limiter
     with wave.open(out, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((X * 32767).astype('<i2').tobytes())
     print('written', out, 'rms per 10 s:', [round(float(np.sqrt((X[i * SR:(i + 10) * SR] ** 2).mean())), 3) for i in range(0, T, 10)])

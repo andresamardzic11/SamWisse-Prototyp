@@ -21,7 +21,7 @@ def build(out=f'{CACHE}/master.blend', res=(1920, 1080), spp=64):
     visibility([CM], lambda t: 55.0 <= t < 76.6); far = ('City Trees Far', 'City Traffic Far'); visibility(surface, lambda t: not 58.7 <= t < 70.4, far)
     for n in far: visibility([type('one', (), dict(all_objects=[bpy.data.objects[n]]))], lambda t: t < 32.0 or t >= 84.5)       # nothing of them can be seen from inside the streets
     keep.keep_loaded(); s.frame_start, s.frame_end = 1, camera.FRAMES; s.frame_set(1); look.cycles(s, spp, res, mblur=True); look.compositor(s); camera.key(s, 'view_settings.exposure', camera.T_()['exposure'][:, None], np.arange(1, camera.FRAMES + 1, dtype=np.float32), single=True)
-    save(out); step('saved ' + out); print('objects', len(bpy.data.objects), 'meshes', len(bpy.data.meshes), 'lights', len(bpy.data.lights), 'size %.0f MB' % (os.path.getsize(out) / 1e6))
+    bpy.ops.file.pack_all(); save(out); step('saved ' + out); print('objects', len(bpy.data.objects), 'meshes', len(bpy.data.meshes), 'lights', len(bpy.data.lights), 'size %.0f MB' % (os.path.getsize(out) / 1e6))
 
 
 if __name__ == '__main__': build(*(sys.argv[1:2] or []))

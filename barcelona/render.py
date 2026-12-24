@@ -9,17 +9,23 @@ import bpy
 import look
 
 a = argparse.ArgumentParser(); A = a.add_argument
-A('--blend', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cache', 'master.blend')); A('--out', required=True); A('--start', type=int, default=1); A('--end', type=int, default=2880); A('--step', type=int, default=1); A('--frames', default=''); A('--res', type=int, nargs=2, default=(1920, 1080)); A('--spp', type=int, default=64); A('--noise', type=float, default=.02)
-A('--device', default='CPU', choices=('CPU', 'CUDA', 'OPTIX', 'HIP', 'ONEAPI', 'METAL')); A('--gpu', type=int, default=None, help='use only this GPU'); A('--threads', type=int, default=0); A('--shard', default='0/1', help='i/n: this worker renders every n-th frame'); A('--no-blur', action='store_true'); A('--format', default='PNG', choices=('PNG', 'JPEG', 'OPEN_EXR')); A('--glow', type=float, default=1.0); A('--bounces', type=int, default=6); A('--limit', type=float, default=0, help='stop after this many minutes')
+A('--blend', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cache', 'master.blend')); A('--out', required=True); A('--start', type=int, default=1); A('--end', type=int, default=2880); A('--step', type=int, default=1); A('--frames', default=''); A('--res', type=int, nargs=2, default=(1920, 1080)); A('--spp', type=int, default=128); A('--noise', type=float, default=.02)
+A('--device', default='CPU', choices=('CPU', 'AUTO', 'CUDA', 'OPTIX', 'HIP', 'ONEAPI', 'METAL'), help='AUTO takes the fastest that works'); A('--gpu', type=int, default=None, help='use only this GPU'); A('--threads', type=int, default=0); A('--shard', default='0/1', help='i/n: this worker renders every n-th frame'); A('--no-blur', action='store_true'); A('--format', default='PNG', choices=('PNG', 'JPEG', 'OPEN_EXR')); A('--glow', type=float, default=1.0); A('--bounces', type=int, default=6); A('--limit', type=float, default=0, help='stop after this many minutes')
 a = a.parse_args(); os.makedirs(a.out, exist_ok=True); t0 = time.time(); bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.blend)); s = bpy.context.scene
+lost = [i.name for i in bpy.data.images if i.source == 'FILE' and i.packed_file is None and not os.path.exists(bpy.path.abspath(i.filepath))]
+if lost: sys.exit(f'Textures are missing, everything would turn pink: {lost}. Run build.py again.')
 
 if a.device != 'CPU':
-    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = a.device; p.get_devices_for_type(a.device) if hasattr(p, 'get_devices_for_type') else p.get_devices(); g = [d for d in p.devices if d.type == a.device]
-    if not g: sys.exit(f'No {a.device} device found. Is the NVIDIA driver visible (nvidia-smi)?')
+    p = bpy.context.preferences.addons['cycles'].preferences; g = []
+    for kind in (('OPTIX', 'CUDA', 'HIP', 'ONEAPI', 'METAL') if a.device == 'AUTO' else (a.device,)):
+        try: p.compute_device_type = kind; p.get_devices_for_type(kind); g = [d for d in p.devices if d.type == kind]
+        except Exception as e: g = []
+        if g: a.device = kind; break
+    if not g: sys.exit(f'No graphics card found for {a.device}. Does "nvidia-smi" show one? OPTIX needs a container started with NVIDIA_DRIVER_CAPABILITIES=all, otherwise use --device CUDA.')
     for i, d in enumerate(g): d.use = a.gpu is None or i == a.gpu
     for d in p.devices:
         if d.type == 'CPU': d.use = False
-    print('GPU:', [d.name for d in g if d.use], flush=True)
+    print('GPU:', a.device, [d.name for d in g if d.use], flush=True)
 ex = s.view_settings.exposure; look.cycles(s, a.spp, a.res, 'CPU' if a.device == 'CPU' else 'GPU', mblur=not a.no_blur, bounces=a.bounces); s.cycles.adaptive_threshold = a.noise; look.compositor(s, a.glow)
 if a.device != 'CPU':
     s.cycles.denoising_use_gpu = True
