@@ -49,6 +49,8 @@ cd "$(dirname "$(find / -name 'barcelona-render-kit*.zip' 2>/dev/null | head -n 
 
 `0.45` ist der Preis pro Stunde, `6` die Obergrenze in Dollar. Anhalten: `bash film/barcelona/start.sh stop`. Der Stand steht auch in `film/STATUS.txt`, der fertige Film heißt `film/FERTIG_barcelona.mp4`.
 
+Hat das Handy die Datei beim Speichern in `START.ipynb.json` oder `START.ipynb.txt` umbenannt: nach dem Hochladen antippen, **Rename**, und die zusätzliche Endung löschen.
+
 ### Was kostet das?
 
 Schätzung für **eine RTX 4090 zu 0,45 $ pro Stunde** (Preisstand Dezember 2026, schwankt täglich). Gemessen habe ich nur auf einem normalen Prozessor und dann hochgerechnet. Die echten Zahlen für deine Maschine stehen nach den Testbildern in `STATUS.txt`.
