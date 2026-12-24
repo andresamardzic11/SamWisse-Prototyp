@@ -114,6 +114,16 @@ def passes():
     for at, f, pan in ((34.2, 415, -.6), (41.7, 370, .5), (49.3, 440, -.3)): n = int(.34 * SR); q = np.arange(n) / SR; put((np.sign(np.sin(2 * np.pi * f * q)) * .5 + np.sign(np.sin(2 * np.pi * f * 1.26 * q)) * .5).astype(np.float32) * adsr(n, .01, .02, .9, .06), at, .020, pan, .6)       # distant horns
 
 
+def light_tunnel():
+    """the light arches of Placa de Tetuan: a soft gust and a rising glass note for each one, then the ticking of the pedestrian signal"""
+    import plaza
+    for k, (u, m) in enumerate(zip(plaza.ARCHES, (79, 84, 86, 88, 91))):
+        at = float(camera.t_at_u(u)); n = int(1.2 * SR); q = np.arange(n) / SR - .6; near = (1 / (1 + (q * 17 / 3.3) ** 2)).astype(np.float32)
+        for buf, sd in ((mixL, 0), (mixR, 1)): i = int((at - .6) * SR); buf[i:i + n] += filt(noise(n, 700 + 2 * k + sd), 'band', (260, 2400), 1) * near * .085
+        put(bell(midi(m), 3.0) * np.minimum(1, np.arange(int(3.0 * SR)) / (.012 * SR)).astype(np.float32), at - .02, .040, (-.5, .4, -.2, .5, 0)[k], .9)
+    for at in np.arange(55.2, 57.3, .30): n = int(.045 * SR); q = np.arange(n) / SR; put((np.sin(2 * np.pi * 1850 * q) * np.hanning(n)).astype(np.float32), at, .016, -.25, .3)
+
+
 def metro_sounds():
     import metro as M; hall = env([(57.2, 0), (58.6, 1), (73.2, 1), (74.8, 0)]); hum = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((100, .5), (200, .3), (300, .16))).astype(np.float32); mixL[:] += hum * hall * .012; mixR[:] += hum * hall * .012
     # gate beep, escalator rumble
@@ -143,7 +153,7 @@ def reverb():
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'soundtrack.wav'
-    for f in (music, ambience, passes, metro_sounds, basilica): f(); print(f.__name__, 'peak %.2f' % np.abs(mixL).max(), flush=True)
+    for f in (music, ambience, passes, light_tunnel, metro_sounds, basilica): f(); print(f.__name__, 'peak %.2f' % np.abs(mixL).max(), flush=True)
     a, b = reverb(); L, R = mixL + a * .42, mixR + b * .42; L, R = (filt(x, 'high', 28) for x in (L, R)); L, R = (x + .55 * filt(x, 'high', 2200, 1) for x in (L, R)); fade = env([(0, 0), (1.6, 1), (117.2, 1), (119.9, 0), (120, 0)]); X = np.stack([L * fade, R * fade], 1)
     rms = np.sqrt(np.convolve((X ** 2).mean(1), np.ones(SR // 5) / (SR // 5), 'same')); X *= .15 / np.percentile(rms, 85); X = np.tanh(X * 1.15) / 1.15; X *= .89 / np.abs(X).max()          # gentle limiter
     with wave.open(out, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((X * 32767).astype('<i2').tobytes())

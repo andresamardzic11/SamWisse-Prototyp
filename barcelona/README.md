@@ -11,6 +11,7 @@ Alles ist echte 3D‑Geometrie, gebaut aus Karten‑ und Höhendaten. Es gibt ke
 | 0:16 | Promenade Lluís Companys, unter Leuten, auf den Arc de Triomf zu |
 | 0:29 | Durch den Bogen hindurch |
 | 0:31 | Passeig de Sant Joan: Taxis, Busse H12 und V19, Roller, Räder, Terrassen, Lichterketten |
+| 0:54 | Plaça de Tetuan: durch einen Tunnel aus Lichterbögen, über den Zebrastreifen |
 | 0:57 | Station Tetuan: Treppe, Sperren, Bahnsteig, einsteigen |
 | 1:04 | Fahrt mit der L2 |
 | 1:10 | Station Sagrada Família: aussteigen, Rolltreppe nach oben |
@@ -109,12 +110,13 @@ Nach jeder Änderung `python build.py` (etwa eine Minute). Ein einzelnes Bild zu
 | Verkehrsdichte, Fahrzeugtypen, Ampeln | `traffic.py` | `lanes`, `NAMES`, `CROSS` |
 | Kleidung, Frisuren, Körper | `people.py` | `WALKERS` |
 | Lichterketten, Laternen, Terrassen, Bäume | `street.py` | `garlands`, `street_lights`, `TERR`, `trees` |
+| Lichterbögen, Schriftzug „BARCELONA“, Platz vor der Metro | `plaza.py` | `ARCHES`, `lettering`, `TREES` |
 | Beleuchtung der Sagrada Família | `sagrada.py` | `lights` |
 | Himmel, Dunst, Farblook | `city.py` `sky`, `mats.py` `fog_group`, `look.py` | |
 | Musik und Geräusche | `soundtrack.py` | oder eigene Musik (120 Sekunden) als `output/soundtrack.wav` ablegen, bevor der Film gerendert wird |
 | Titel und Abspann | `encode.py` | `cards`, ganz weglassen mit `--no-title` |
 
-`check_path.py` und `check_hits.py` prüfen, ob die Kamera irgendwo durch ein Haus, ein Auto oder einen Menschen fliegt.
+`check_path.py` und `check_hits.py` prüfen, ob die Kamera irgendwo durch ein Haus, ein Auto oder einen Menschen fliegt. `tidy.py` prüft, ob in ihrer Nähe Autos, Räder und Fußgänger durcheinander hindurchlaufen; beim Bauen der Szene räumt es solche Fälle selbst weg.
 
 ## Quellen
 
