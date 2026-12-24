@@ -35,10 +35,12 @@ def fog_group():
     g.interface.new_socket('Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
     nt = NT(g); gi = nt.node('NodeGroupInput'); go = nt.node('NodeGroupOutput')
     lp = nt.node('ShaderNodeLightPath'); cam = nt.node('ShaderNodeCameraData'); geo = nt.node('ShaderNodeNewGeometry')
-    z = nt.sep(geo.outputs['Position'])[2]
-    # haze is thicker near the ground
-    dens = nt.mul(nt.mul(nt.math('EXPONENT', nt.mul(nt.math('MAXIMUM', z, 0.0), -1 / 260.0)), 0.00020), gi.outputs[1])
-    f = nt.inv(nt.math('EXPONENT', nt.mul(nt.mul(cam.outputs['View Distance'], nt.add(dens, 0.000035)), -1.0)))
+    z = nt.math('MAXIMUM', nt.sep(geo.outputs['Position'])[2], 0.0); D = cam.outputs['View Distance']; dz = nt.mul(nt.sep(geo.outputs['Incoming'])[2], D)     # height of the camera above the point
+    # haze is thicker near the ground: exact mean density along the line of sight for two layers, so the city stays clear when it is seen from high above
+    dz = nt.mixf(nt.lt(nt.math('ABSOLUTE', dz), 2.0), dz, 2.0); zc = nt.math('MAXIMUM', nt.add(z, dz), 0.0); dz = nt.sub(zc, z); dz = nt.mixf(nt.lt(nt.math('ABSOLUTE', dz), 1.0), dz, 1.0); zc = nt.add(z, dz)
+    mean = lambda H: nt.mul(nt.div(nt.sub(nt.math('EXPONENT', nt.mul(z, -1 / H)), nt.math('EXPONENT', nt.mul(zc, -1 / H))), dz), H)
+    dens = nt.mul(nt.mul(mean(260.0), 0.00020), gi.outputs[1])
+    f = nt.inv(nt.math('EXPONENT', nt.mul(nt.mul(D, nt.add(dens, nt.mul(mean(2200.0), 0.000035))), -1.0)))
     f = nt.mul(f, lp.outputs['Is Camera Ray'])
     hc = nt.mix(nt.maprange(z, 0, 420), (0.060, 0.042, 0.034), (0.016, 0.019, 0.034))
     nt.L.new(nt.mixsh(f, gi.outputs[0], nt.emission(hc, 1.0)), go.inputs[0])

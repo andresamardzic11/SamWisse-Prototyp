@@ -7,7 +7,7 @@ def cycles(scene, spp=64, res=(1920, 1080), device='CPU', denoise=True, mblur=Fa
     r = scene.render; c = scene.cycles; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = res; r.resolution_percentage = 100; r.fps = 24
     c.device = device; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.02; c.adaptive_min_samples = min(16, spp); c.use_denoising = denoise
     if denoise: c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'FAST'
-    c.use_light_tree = True; c.max_bounces = bounces; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 16; c.volume_bounces = 0
+    c.use_light_tree = True; c.max_bounces = bounces; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 40; c.volume_bounces = 0
     c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 2.5; c.sample_clamp_direct = 0; c.blur_glossy = 0.6
     r.use_motion_blur = mblur; r.motion_blur_shutter = 0.5; r.use_persistent_data = True; r.compositor_device = 'CPU'; r.film_transparent = False; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'
     scene.view_settings.view_transform = 'AgX'

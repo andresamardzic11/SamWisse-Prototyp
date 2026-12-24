@@ -7,15 +7,17 @@ from kit import CACHE
 BOULEVARD = shapely.LineString([fp.uv(20, 0), fp.uv(590, -4)]).buffer(74, cap_style='flat')
 PROMENADE = shapely.LineString([fp.uv(-345, 0), fp.uv(30, 0)]).buffer(88, cap_style='flat')
 SAGRADA = shapely.Point(-268, 895).buffer(172)
-ZONES = [BOULEVARD, PROMENADE, SAGRADA]
+MARINA = shapely.LineString([(-172, 819), (30, 605)]).buffer(40, cap_style='flat')
+DIAGONAL = shapely.LineString([fp.diag(-24, 0), fp.diag(482, 0)]).buffer(47, cap_style='flat')
+ZONES = [BOULEVARD, PROMENADE, SAGRADA, MARINA, DIAGONAL]
 
 
 def edges():
     """-> dict of arrays: p0, p1 (n,2), z0, z1, bid, zone; outward normal is to the right of p0->p1 for CCW rings."""
     fn = f'{CACHE}/hero_edges.pkl'
-    if os.path.exists(fn): return pickle.load(open(fn, 'rb'))
+    if os.path.exists(fn) and os.path.getmtime(fn) > max(os.path.getmtime(f) for f in (__file__, fp.__file__, rasters.__file__)): return pickle.load(open(fn, 'rb'))
     b = rasters.load('buildings'); co, ro, po = b['co'].astype(float), b['ro'], b['po']; z = shapely.unary_union(ZONES).buffer(30); near = []
-    for i in np.where(b['dist'] < 260)[0]:
+    for i in np.where(b['dist'] < 190)[0]:
         ring = co[ro[po[i]]:ro[po[i] + 1]]; pg = shapely.Polygon(ring)
         if pg.is_valid and pg.intersects(z): near.append((i, ring, pg))
     solid = [n[2].area > 45 and not n[2].buffer(-2.3).is_empty for n in near]   # thin slivers cannot hold rooms

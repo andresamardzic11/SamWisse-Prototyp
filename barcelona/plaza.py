@@ -4,7 +4,7 @@ Both have their own random numbers and their own objects, so changes here leave 
 import math
 import numpy as np, bpy, shapely
 from kit import *
-import camera, flightplan as fp, movers, street as ST
+import alive, camera, flightplan as fp, movers, street as ST
 from facades import text_mesh
 
 pi = math.pi; KERB = .14; MID = -2.0; YU, YV = ST.YAW_U, ST.YAW_V; FACE = lambda a: a + pi / 2
@@ -59,7 +59,7 @@ def wrap(m, limbs, bulb):
 
 def build(C, ctx, lib):
     rng = np.random.default_rng(1714); at = lambda u, v, z=KERB: np.array([*fp.uv(u, v), z]); A = arch_mats(); LA = lib_coll('LIB arches'); lib_obj(LA, 'a0arch', arch(), A)
-    scatter('Light Arches', LA, [at(u, MID) for u in ARCHES], 0, YV, 1.0, C); o = lettering().obj('Barcelona Lettering', A, C); o.location = at(ARCHES[0], MID); o.rotation_euler = (0, 0, YV)
+    scatter('Light Arches', LA, [at(u, MID) for u in ARCHES], 0, YV, 1.0, C)
     for k, u in enumerate(ARCHES): [light(f'Arch Light {k}{s}', 'POINT', at(u, MID + v, 4.5), 115, kelvin(2500), .35, C) for s, v in (('a', -2.3), ('b', 2.3))]
     # trees in fairy lights
     LT = lib_coll('LIB light trees'); tm = [bpy.data.materials['Plane Bark'], bpy.data.materials['Plane Leaves'], emat('Fairy Light', (1.0, .55, .20), 24, False)]; ball = sphere(.017, 5, 3)
@@ -68,25 +68,25 @@ def build(C, ctx, lib):
     # furniture from the street library
     F = {o.name[4:]: i for i, o in enumerate(sorted(bpy.data.collections['LIB furniture'].objects, key=lambda o: o.name))}; it = []; put = lambda n, u, v, yaw, tg=-99., tr=999., inv=1.: it.append((n, u, v, yaw, tg, tr, inv))
     for a, b in zip(ARCHES[:-1], ARCHES[1:]): [put('planter', (a + b) / 2, v, YU) for v in (MID - 3.55, MID + 3.55)]
-    put('signal', 543.0, -7.9, YV + pi, 33., 61., 1.); put('signal', 551.7, -6.5, YV + pi, 33., 61., 1.); put('kiosk', 540.6, 9.3, math.atan2(-fp.V[1] * .75 - fp.U[1] * .66, -fp.V[0] * .75 - fp.U[0] * .66) - pi / 2); put('bench', 534.6, 4.6, YU + pi); put('bench', 534.9, -8.4, YU); put('bin', 536.3, 4.5, YU); put('bin', 551.3, 5.4, YU)
+    tg, tr_ = camera.T_GATE - 23.3, camera.T_GATE + 4.7; put('signal', 543.0, -7.9, YV + pi, tg, tr_, 1.); put('signal', 551.7, -6.5, YV + pi, tg, tr_, 1.); put('kiosk', 540.6, 9.3, math.atan2(-fp.V[1] * .75 - fp.U[1] * .66, -fp.V[0] * .75 - fp.U[0] * .66) - pi / 2); put('bench', 534.6, 4.6, YU + pi); put('bench', 534.9, -8.4, YU); put('bin', 536.3, 4.5, YU); put('bin', 551.3, 5.4, YU)
     scatter('Plaza Furniture', bpy.data.collections['LIB furniture'], [at(u, v) for _, u, v, *_ in it], [F[n] for n, *_ in it], [q[3] for q in it], 1.0, C, rnd=rng.random(len(it)), **{k: np.array([q[4 + j] for q in it]) for j, k in enumerate(('tg', 'tr', 'inv'))})
     # who stands here: (u, v, looks towards u, v, pose)
     S = [(528.4, -6.4, 545, -2, 5), (528.9, -7.2, 545, -3, 10), (529.0, 2.9, 545, -2, 11), (529.7, 3.4, 545, -2, 13), (533.6, -6.5, 534.3, -7.3, 1), (534.5, -7.2, 533.6, -6.6, 12), (533.7, -7.4, 534.4, -6.7, 7),
          (536.1, 2.7, 536.9, 3.5, 2), (537.0, 3.3, 536.1, 2.8, 7), (540.2, -6.9, 526, -2, 5), (540.9, -7.5, 526, -2, 9), (541.5, -6.6, 527, -2, 4), (541.2, 3.3, 541.9, 4.2, 12), (542.0, 4.3, 541.2, 3.3, 1), (542.2, 3.2, 541.4, 4.0, 14),
          (538.7, 6.9, 540.6, 9.2, 8), (539.8, 6.6, 540.6, 9.2, 0), (550.5, 3.2, 549.9, 3.9, 3), (551.0, 4.2, 550.4, 3.3, 7), (552.8, 1.0, 545, -1, 8), (550.6, -5.0, 545, -3, 2), (553.9, 1.2, 552.8, 1.9, 15)]
-    p = np.array([at(u, v) for u, v, *_ in S]); q = np.array([at(a, b) for _, _, a, b, _ in S]); d = q - p; scatter('Plaza People', lib['stand'], p, [s[4] for s in S], FACE(np.arctan2(d[:, 1], d[:, 0])) + rng.normal(0, .08, len(S)), rng.uniform(.95, 1.05, len(S)), C, rnd=rng.random(len(S)))
+    p = np.array([at(u, v) for u, v, *_ in S]); q = np.array([at(a, b) for _, _, a, b, _ in S]); d = q - p; scatter('Plaza People', lib['stand'], p, alive.pick([s[4] for s in S], alive.NS, 6), FACE(np.arctan2(d[:, 1], d[:, 0])) + rng.normal(0, .08, len(S)), rng.uniform(.95, 1.05, len(S)), C, rnd=rng.random(len(S)))
     # who walks: over the zebra and across the square, never through each other, the furniture or the camera
     land, lane, _ = ST.gate_polys(); ok_area = ctx['raised'].union(ctx['bike']).intersection(shapely.Polygon([fp.uv(*x) for x in ((516, -26), (516, 26), (548, 26), (548, -26))])).buffer(-.35).union(shapely.Polygon([fp.uv(*x) for x in ((541, -4.2), (541, 4.4), (551, 4.4), (551, -4.2))])).union(land.buffer(-.3)).difference(shapely.Polygon([fp.uv(*x) for x in ((551.3, -4.4), (551.3, .5), (565, .5), (565, -4.4))]))
     block = [(*fp.uv(u, v), .5) for u, v, *_ in TREES] + [(*fp.uv(u, MID + s * 3.5), .55) for u in ARCHES for s in (-1, 1)] + [(*x[:2], .5) for x in p] + [(*fp.uv(u, v), dict(planter=.9, bench=1.1, kiosk=2.3).get(n, .4)) for n, u, v, *_ in it] + [(*o_[:2], o_[2] + .1) for o_ in ctx['obstacles'] if np.hypot(*(o_[:2] - fp.uv(538, 0))) < 34]; B = np.array(block); W = []
-    old = np.concatenate([[(x[0], x[1], x[3], x[4], x[5]) for x in lib['walkers']]]); t = np.arange(49.5, 58.8, .25); tr = lambda w: np.array(w[:2]) + np.outer((t - w[4]) * w[3], (math.cos(w[2]), math.sin(w[2]))); cam = camera.T_(); ci = np.searchsorted(cam['t'], t); cp = cam['pos'][ci][:, :2]; tracks = [tr(w) for w in old if np.hypot(*(w[:2] - fp.uv(538, 0))) < 60]
+    old = np.concatenate([[(x[0], x[1], x[3], x[4], x[5]) for x in lib['walkers']]]); T0 = camera.T_GATE - .7; t = np.arange(T0 - 6.1, T0 + 3.2, .25); tr = lambda w: np.array(w[:2]) + np.outer((t - w[4]) * w[3], (math.cos(w[2]), math.sin(w[2]))); cam = camera.T_(); ci = np.searchsorted(cam['t'], t); cp = cam['pos'][ci][:, :2]; tracks = [tr(w) for w in old if np.hypot(*(w[:2] - fp.uv(538, 0))) < 60]
     st_old = lib['groups'][:, :2]; st_old = st_old[np.hypot(*(st_old - fp.uv(538, 0)).T) < 40]; print('people already on the square', len(st_old), 'walking near', len(tracks))
-    for n, samp in ((13, lambda: (547.0, rng.choice([-1, 1]) * 1.0 * rng.uniform(1.1, 3.0) + (1.6 if rng.random() < 1 else 0), rng.choice([0, pi]) + rng.normal(0, .04), rng.uniform(52.5, 58.0))), (12, lambda: (rng.uniform(524, 545), rng.uniform(-14, 13), rng.uniform(0, 2 * pi), rng.uniform(53.0, 57.5)))):
+    for n, samp in ((13, lambda: (547.0, rng.choice([-1, 1]) * 1.0 * rng.uniform(1.1, 3.0) + (1.6 if rng.random() < 1 else 0), rng.choice([0, pi]) + rng.normal(0, .04), rng.uniform(T0 - 3.1, T0 + 2.4))), (12, lambda: (rng.uniform(524, 545), rng.uniform(-14, 13), rng.uniform(0, 2 * pi), rng.uniform(T0 - 2.6, T0 + 1.9)))):
         c = tries = 0
         while c < n and tries < 4000:
-            tries += 1; u, v, a, t0 = samp(); w = (*fp.uv(u, v), a + YU, float(np.clip(rng.normal(1.25, .15), .9, 1.6)), t0); k = tr(w); near = np.abs(t - 55.6) < 3.1
+            tries += 1; u, v, a, t0 = samp(); w = (*fp.uv(u, v), a + YU, float(np.clip(rng.normal(1.25, .15), .9, 1.6)), t0); k = tr(w); near = np.abs(t - T0) < 3.1
             if not shapely.contains_xy(ok_area, k[near][:, 0], k[near][:, 1]).all() or np.hypot(*(k[near][:, None] - B[None, :, :2]).transpose(2, 0, 1)).__sub__(B[None, :, 2]).min() < .1: continue
             if len(st_old) and np.hypot(*(k[near][:, None] - st_old[None]).transpose(2, 0, 1)).min() < .7: continue
-            if any(np.hypot(*(k[near] - q_[near]).T).min() < .75 for q_ in tracks) or np.hypot(*(k - cp).T).min() < 1.7 or (np.hypot(*(k[None, near] - cam['pos'][(cam['t'] > 53) & (cam['t'] < 57)][::3, None, :2]).transpose(2, 0, 1)).min() < 1.35): continue
+            if any(np.hypot(*(k[near] - q_[near]).T).min() < .75 for q_ in tracks) or np.hypot(*(k - cp).T).min() < 1.7 or (np.hypot(*(k[None, near] - cam['pos'][(cam['t'] > T0 - 2.6) & (cam['t'] < camera.at(57))][::3, None, :2]).transpose(2, 0, 1)).min() < 1.35): continue
             tracks.append(k); W.append((*w[:2], KERB, *w[2:])); c += 1
     W = np.array(W); n = len(W); k = rng.integers(0, 12, n); tab = movers.table('Plaza Table', movers.straight(W[:, :3], W[:, 3], W[:, 4], 121.0, W[:, 5]), C)
     import people as P
@@ -108,13 +108,13 @@ def spread(rng, inside, n, gap, clear, tries=9000):
 
 
 def gaudi(C, ctx):
-    rng = np.random.default_rng(1852); cam = camera.T_(); f = np.arange(1790, 1996, 5); way = cam['pos'][f]; yaw = cam['yaw'][f]
+    rng = np.random.default_rng(1852); cam = camera.T_(); fr = lambda t: int(camera.at(t) * 24); f = np.arange(fr(74.6), fr(83.2), 4); way = cam['pos'][f]; yaw = cam['yaw'][f]
     # lanterns on the water: a wooden tray with a paper shade, they drift a little during the shot
     glow = lambda name, a, b, h, e: mat(name, lambda nt: nt.emission(nt.mix(nt.maprange(nt.sep(nt.node('ShaderNodeTexCoord').outputs['Object'])[2], 0, h, 0, 1), nt.mix(nt.attr('rnd', 'Fac', 'INSTANCER'), a, (1.0, .42, .20)), b), e))
     paper = glow('Lantern Paper', (1.0, .47, .13), (.80, .20, .04), .30, 4.4); paper.cycles.emission_sampling = 'NONE'; LN = lib_coll('LIB lanterns')
     for k, (r, h) in enumerate(((.13, .24), (.11, .30), (.15, .20))): m = MB(); m.add(box(.34, .34, .035, (0, 0, .015)), DARK); m.add(lathe([(r, .035), (r * 1.10, h * .55), (r * .92, h + .035)], 12), PAPER, smooth=True); m.add(lathe([(r * .92, h + .035), (r * .93, h + .05), (r * .70, h + .05)], 12), DARK); lib_obj(LN, f'n{k}', m, [mat('Furn Wood'), paper])
-    w = ctx['water']; pond = min((g for g in (w.geoms if hasattr(w, 'geoms') else [w])), key=lambda g: g.distance(shapely.Point(fp.POND))); q = spread(rng, pond.buffer(-1.3), 120, 1.9, [(*p[:2], 1.25) for p in cam['pos'][1850:1970:4]]); n = len(q); ob = scatter('Floating Lanterns', LN, np.c_[q, np.full(n, WATER)], rng.integers(0, 3, n), rng.uniform(0, 6.28, n), rng.uniform(.85, 1.2, n), C, rnd=rng.random(n))
-    for fr, d in ((1700, (-.25, -.10, 0)), (2060, (.25, .16, 0))): ob.location = d; ob.keyframe_insert('location', frame=fr)
+    w = ctx['water']; pond = min((g for g in (w.geoms if hasattr(w, 'geoms') else [w])), key=lambda g: g.distance(shapely.Point(fp.POND))); q = spread(rng, pond.buffer(-1.3), 120, 1.9, [(*p[:2], 1.25) for p in cam['pos'][fr(77.1):fr(82.1):3]]); n = len(q); ob = scatter('Floating Lanterns', LN, np.c_[q, np.full(n, WATER)], rng.integers(0, 3, n), rng.uniform(0, 6.28, n), rng.uniform(.85, 1.2, n), C, rnd=rng.random(n))
+    for fr, d in ((fr(70.8), (-.25, -.10, 0)), (fr(85.8), (.25, .16, 0))): ob.location = d; ob.keyframe_insert('location', frame=fr)
     for k, i in enumerate(rng.choice(n, min(n, 14), replace=False)): light(f'Lantern Light {k}', 'POINT', (*q[i], WATER + .42), 14, kelvin(2100), .12, C)
     # trees that frame the basilica: the near ones get chains of lights on trunk and branches (same random tree, so the chain fits), the others floodlights from below
     import tidy; me = bpy.data.objects['Hero Trees'].data; P, ix, rot, sc = (tidy.get(me, k) for k in ('position', 'idx', 'rot', 'scl')); d = P[:, None, :2] - way[None, :, :2]; r = np.hypot(d[..., 0], d[..., 1]); a = (np.arctan2(d[..., 1], d[..., 0]) - yaw[None] + pi) % (2 * pi) - pi; near = np.where((np.abs(a) < .82) & (r > 5), r, 999.).min(1); near[ix > 4] = 999

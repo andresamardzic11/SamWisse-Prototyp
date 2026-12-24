@@ -10,7 +10,7 @@ DEPTH = -9000.0
 def keep_loaded():
     C = coll('KEEP'); n = 0; libs = set()
     for o in list(bpy.context.scene.objects):
-        if o.type != 'MESH' or o.hide_render and not (o.animation_data and o.animation_data.action): continue
+        if o.get('nokeep') or o.type != 'MESH' or o.hide_render and not (o.animation_data and o.animation_data.action): continue
         gn = [m for m in o.modifiers if m.type == 'NODES']
         for m in gn:
             for nd in m.node_group.nodes:

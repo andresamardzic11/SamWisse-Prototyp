@@ -25,5 +25,21 @@ SF_ANGLE = np.radians(-45.3)        # direction apse -> Glory facade
 POND = np.array([-212.0, 930.0])
 
 # rough 2D line of the flight, used to choose the level of detail around it
+# Avinguda Diagonal: s = metres along the avenue (east-north-east), o = metres to the left of its axis
+DA, DU = np.array([40., 588.]), np.array([.94823, .31758])
+DV = np.array([-DU[1], DU[0]])
+
+
+def diag(s, o):
+    return DA + np.multiply.outer(s, DU) + np.multiply.outer(o, DV)
+
+
+def to_diag(p):
+    d = np.asarray(p) - DA
+    return d @ DU, d @ DV
+
+
+GLORIES = np.array([968.4, 835.2])
+
 PLAN_LINE = [tuple(uv(-2350, 0)), tuple(uv(-330, 0)), tuple(uv(0, 0)), tuple(uv(560, -2)),
-             (-160, 972), tuple(POND), tuple(SF), (-420, 960), (-560, 1090)]
+             (-160, 972), tuple(POND), tuple(SF), (-240, 915), (-76, 720), tuple(diag(90, 0)), tuple(diag(470, 0)), (812, 754), tuple(GLORIES), (1122, 828)]

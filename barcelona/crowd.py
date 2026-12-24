@@ -3,7 +3,7 @@ import math
 import numpy as np, bpy, shapely
 from scipy.spatial import cKDTree
 from kit import *
-import flightplan as fp, camera, people as P, movers, hero
+import flightplan as fp, camera, people as P, movers, hero, alive
 
 pi = math.pi; KERB = .14; FACE = lambda a: a + pi / 2   # yaw that makes a person (built facing -y) look into direction a
 AU = camera.A_ANG
@@ -11,7 +11,7 @@ AU = camera.A_ANG
 
 def clear_of_camera(p, r=1.45, a=None, sp=None, tr=None):
     """where the camera flies at eye level nobody may stand (or walk, if a, sp, tr are given) closer than r"""
-    c = camera.T_(); k = (c['pos'][:, 2] < 2.95) & ((c['t'] > 74.6) | (c['t'] < 57)); t, q = c['t'][k][::2], c['pos'][k][::2, :2]; p = np.atleast_2d(p)[:, :2]; out = np.ones(len(p), bool)
+    c = camera.T_(); k = (c['pos'][:, 2] < 2.95) & ((c['t'] > camera.at(74.6)) | (c['t'] < camera.at(57))); t, q = c['t'][k][::2], c['pos'][k][::2, :2]; p = np.atleast_2d(p)[:, :2]; out = np.ones(len(p), bool)
     for i in range(len(p)): w = p[i] if a is None else p[i] + np.outer((t - tr[i]) * sp[i], (math.cos(a[i]), math.sin(a[i]))); out[i] = np.hypot(*(q - w).T).min() > r
     return out
 
@@ -38,7 +38,7 @@ def walkers(ctx, rng, n_prom=300, n_boul=330, n_sag=230):
     def boul():
         u = rng.uniform(44, 556); s = rng.random() < .5; v = rng.uniform(8.6, 23) if s else rng.uniform(-26, -11.5); return fp.uv(u, v), AU + (0 if rng.random() < .5 else pi) + rng.normal(0, .02), camera.t_at_u(u)
     def zebra(): c = cr[rng.integers(len(cr))]; return c + rng.normal(0, 1.2, 2), rng.uniform(0, 2 * pi), camera.t_at_u(float(np.clip(fp.to_uv(c)[0], 0, 550)))
-    def sag(): r = rng.uniform(20, 165); a = rng.uniform(0, 2 * pi); p = np.array([-262., 900.]) + r * np.array([math.cos(a), math.sin(a)]) * .9; return p, rng.uniform(0, 2 * pi), rng.uniform(75, 88)
+    def sag(): r = rng.uniform(20, 165); a = rng.uniform(0, 2 * pi); p = np.array([-262., 900.]) + r * np.array([math.cos(a), math.sin(a)]) * .9; return p, rng.uniform(0, 2 * pi), rng.uniform(camera.at(75), camera.at(88))
     fill(n_prom, prom, -11, 5); fill(n_boul, boul, -9, 5); fill(n_sag, sag, -9, 9); out = np.array(out); return out[clear_of_camera(out, 1.45, out[:, 3], out[:, 4], out[:, 5])]
 
 
@@ -81,7 +81,7 @@ def seated(rng, hips):
 
 def build(C, ctx, metro=None):
     rng = np.random.default_rng(2024); L, stride, St, names, Si, chars, ms = P.library(); w = walkers(ctx, rng); n = len(w); T = 121.0; tab = movers.table('Walker Table', movers.straight(w[:, :3], w[:, 3], w[:, 4], T, w[:, 5]), C); k = rng.integers(0, len(P.WALKERS), n); amp = stride[k]
-    o = movers.mover('Walkers', L, tab, T, np.arange(n), C, idx=k, stride=amp, ph0=rng.random(n), phases=P.NP, rot0=(0, 0, pi / 2), scale=rng.uniform(.95, 1.05, n), rnd=rng.random(n)); g = groups(ctx, rng); scatter('Standing People', St, g[:, :3], g[:, 4].astype(int), g[:, 3], rng.uniform(.95, 1.05, len(g)), C, rnd=rng.random(len(g))); hips = [np.array(x['hip']) for x in sorted(Si.objects, key=lambda x: x.name)]; s = seated(rng, hips); scatter('Seated People', Si, s[:, :3], s[:, 4].astype(int), s[:, 3], 1.0, C, rnd=rng.random(len(s))); print('people: walking', n, 'standing', len(g), 'seated', len(s)); return dict(walk=L, stride=stride, stand=St, sit=Si, chars=chars, mats=ms, hips=hips, walkers=w, groups=g)
+    o = movers.mover('Walkers', L, tab, T, np.arange(n), C, idx=k, stride=amp, ph0=rng.random(n), phases=P.NP, rot0=(0, 0, pi / 2), scale=rng.uniform(.95, 1.05, n), rnd=rng.random(n)); g = groups(ctx, rng); scatter('Standing People', St, g[:, :3], alive.pick(g[:, 4], alive.NS, 1), g[:, 3], rng.uniform(.95, 1.05, len(g)), C, rnd=rng.random(len(g))); hips = [np.array(x['hip']) for x in sorted(Si.objects, key=lambda x: x.name)][:alive.NC]; s = seated(rng, hips); scatter('Seated People', Si, s[:, :3], alive.pick(s[:, 4], alive.NC, 2), s[:, 3], 1.0, C, rnd=rng.random(len(s))); print('people: walking', n, 'standing', len(g), 'seated', len(s)); return dict(walk=L, stride=stride, stand=St, sit=Si, chars=chars, mats=ms, hips=hips, walkers=w, groups=g)
 
 
 if __name__ == '__main__':

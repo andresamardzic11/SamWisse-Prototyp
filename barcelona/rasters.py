@@ -28,8 +28,15 @@ def load(n):
     # NpzFile decompresses on every access, so keep plain arrays
     if n not in _L:
         with np.load(os.path.join(DATA, n + '.npz')) as z: _L[n] = {k: z[k] for k in z.files}
-        if n == 'buildings': _L[n] = _drop(_L[n], DROP)
+        if n == 'buildings': _L[n] = _drop(_L[n], DROP); _L[n]['dist'] = _dist(_L[n])
     return _L[n]
+
+
+def _dist(b):
+    """distance of every building to the flight path: decides how much detail it gets"""
+    import shapely, flightplan
+    co, ro, po = b['co'], b['ro'], b['po']; first = ro[po[:-1]]; n = ro[po[:-1] + 1] - first; i = np.repeat(np.arange(len(n)), n); j = np.arange(len(i)) - np.repeat(np.r_[0, np.cumsum(n)[:-1]], n) + np.repeat(first, n)
+    d = shapely.distance(shapely.points(co[j].astype(float)), shapely.LineString(flightplan.PLAN_LINE)); out = np.full(len(n), 1e9); np.minimum.at(out, i, d); return out.astype(np.float32)
 
 
 DROP = [(167., -481.)]     # mapped huts that are replaced by modelled street furniture (the news stand at Arc de Triomf)

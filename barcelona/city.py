@@ -221,7 +221,7 @@ def far_trees(C):
     n = len(p); far = dist_to_path(p) > FAR; ix, yw, sc = rng.integers(0, 5, n), rng.uniform(0, 6.28, n), rng.uniform(.75, 1.25, n); Q = np.c_[p, terrain.zeff(p[:, 0], p[:, 1])]
     # the camera sinks through the treetops of the Ciutadella: trees close to it get real branches and leaves
     import camera, street; from scipy.spatial import cKDTree
-    T = camera.T_(); air = (T['t'] < 57) | (T['t'] > 76); mid = cKDTree(T['pos'][air]).query(Q + (0, 0, 6))[0] < 115; L2 = lib_coll('LIB park trees')
+    T = camera.T_(); air = ((T['t'] < camera.at(57)) | (T['t'] > camera.at(76))) & (T['pos'][:, 2] < 400); mid = cKDTree(T['pos'][air]).query(Q + (0, 0, 6))[0] < 115; L2 = lib_coll('LIB park trees')
     for k in range(5): lib_obj(L2, f"parktree{k}", street.plane_tree(60 + k, (9.4, 8.4, 10.2, 8.9, 9.8)[k], (7600, 6400, 8400, 7000, 8000)[k], 1.75), [tr, lf])
     for nm, lb, m in (('City Trees', lib, ~far & ~mid), ('City Trees Far', lib, far), ('Park Trees', L2, mid)): scatter(nm, lb, Q[m], idx=ix[m], yaw=yw[m], scale=sc[m] * (1.2 if lb is L2 else 1), coll_=C)
     print('far trees', n, 'of which far', int(far.sum()), 'close to the camera', int(mid.sum()))

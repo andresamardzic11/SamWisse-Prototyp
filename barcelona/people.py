@@ -229,16 +229,5 @@ def library():
         ac = c.r.get('acc', ()); amp = (1.0, .88, 1.05, .95, .78, .95, 1.0, .9, .72, .95, 1.0, 1.0)[i]; fy = []
         for k in range(NP): m = c.pose(WALK(k / NP, amp, (1, .7, .9, .8, .55, 1, .9, .8, .5, .8, 1, .7)[i], carry='shopping' in ac, phone='phone' in ac)); lib_obj(L, f'w{i:02d}_{k:02d}', m, ms); fy.append(c.joint('LeftFoot')[1])
         fy = np.array(fy); s = np.diff(fy)[3:10].mean(); stride.append(abs(s) * NP)   # ground speed of the planted foot per cycle
-    St = lib_coll('LIB standing'); names = []
-    for n, (i, p) in enumerate([(0, 'idle'), (1, 'talk'), (2, 'pocket'), (3, 'phone'), (4, 'idle'), (5, 'photo'), (6, 'wide'), (7, 'talk'), (9, 'phone'), (10, 'point'), (11, 'up'), (1, 'photo'), (2, 'talk'), (3, 'up'), (8, 'idle'), (0, 'hold')]): lib_obj(St, f's{n:02d}_{p}', chars[i].pose(POSES[p]), ms); names.append(p)
-    Si = lib_coll('LIB sitting')
-    for n, (i, p) in enumerate([(0, 'sit'), (1, 'sittalk'), (2, 'sitback'), (3, 'sitphone'), (4, 'sit'), (6, 'sitback'), (9, 'sitphone'), (10, 'sittalk'), (5, 'sitback'), (8, 'sit')]):
-        m = chars[i].pose(POSES[p]); b = chars[i].joint('Hips'); o = lib_obj(Si, f'c{n:02d}_{p}', m, ms)
-        o['hip'] = [float(x) for x in b]
+    import alive; St, Si = alive.library(chars, ms); names = []
     return L, np.array(stride), St, names, Si, chars, ms
-
-
-if __name__ == '__main__':
-    import time, city; reset(); t = time.time(); L, st, St, names, Si, ch, ms = library(); print('people built', round(time.time() - t, 1), 's strides', st.round(2), 'verts', [sum(len(p[0]) for p in c.rest) for c in ch]); C = coll('TEST'); n = 12
-    scatter('Walk Test', L, [(i * .95 - 5.2, 0, 0) for i in range(n)], [i * NP + (i * 5) % NP for i in range(n)], [.35] * n, 1.0, C, rnd=np.linspace(.03, .97, n)); scatter('Stand Test', St, [(i * .95 - 7, 2.2, 0) for i in range(16)], np.arange(16), [.2] * 16, 1.0, C, rnd=np.linspace(.05, .99, 16)); scatter('Sit Test', Si, [(i * 1.15 - 5.2, -1.6, 0) for i in range(10)], np.arange(10), [.5] * 10, 1.0, C, rnd=np.linspace(.01, .9, 10))
-    g = MB(); g.add(box(60, 60, .1, (0, 0, -.05)), 0); g.obj('g', [mat('Test Ground', color=(.12, .12, .12), rough=.5)], C); light('k', 'AREA', (-4, -7, 6), 900, (1, .82, .62), 2.5, C, (0, 0, 0)); light('f', 'AREA', (7, -5, 4), 350, (.6, .75, 1), 3, C, (0, 0, 0)); [setattr(bpy.data.objects[q], 'rotation_euler', e) for q, e in (('k', (.85, 0, -.5)), ('f', (.95, 0, .95)))]; city.sky(bpy.context.scene); save(f'{CACHE}/people.blend')
