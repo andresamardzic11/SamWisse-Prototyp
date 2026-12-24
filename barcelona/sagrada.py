@@ -40,7 +40,7 @@ def materials():
             mat('SF Glass Cool', glass(cool, 2.0)), mat('SF Glass Warm', glass(warm, 2.0)), mat('SF Mosaic', mosaic), mat('SF White Ceramic', color=(.80, .79, .75), rough=.25, coat=.6), mat('SF Tree', color=(.03, .16, .05), rough=.6),
             mat('SF Gold', color=(.80, .52, .16), rough=.3, metal=1.0), mat('SF Dark', color=(.03, .028, .026), rough=.9), emat('SF Star', (.93, .97, 1.0), 5.0), mat('SF Roof', stone((.42, .36, .29), (.56, .49, .40), .5)),
             mat('SF Fruit', lambda nt: nt.bsdf(nt.ramp(nt.node('ShaderNodeNewGeometry').outputs['Random Per Island'], [(0, (.70, .05, .02)), (.2, (.75, .33, .03)), (.4, (.70, .58, .06)), (.6, (.12, .34, .05)), (.8, (.32, .04, .22))], 'CONSTANT'), .2, coat=.7)),
-            mat('SF Cross', ceramic), emat('SF Slit Light', (1.0, .72, .40), 1.15, False), emat('SF Mary Star', (.93, .97, 1.0), 5.0), mat('SF Lantern', lantern), emat('SF Edge Light', (.80, .91, 1.0), 4.5)]
+            mat('SF Cross', ceramic), emat('SF Slit Light', (1.0, .72, .40), 1.15, False), emat('SF Mary Star', (.93, .97, 1.0), 9.0, False), mat('SF Lantern', lantern), emat('SF Edge Light', (.80, .91, 1.0), 4.5)]
 
 
 def star_poly(n, r0, r1, rot=0.0):
@@ -313,6 +313,7 @@ def towers():
 def lights(C, root):
     """Architectural floodlighting: warm on the old stone, neutral on the new towers."""
     from mathutils import Vector
+    light('Mary Light', 'POINT', (-22.9, -.8, 134.4), 9000, (.80, .90, 1.0), 2.2, C).parent = root      # the star on the tower of the Virgin Mary shines on its neighbours
     def spot(p, tgt, pw, k, ang=.9, size=.5):
         o = light('SF Flood', 'SPOT', p, pw, kelvin(k), size, C, (Vector(tgt) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(), spot_size=ang, spot_blend=.6); o.parent = root
     for x in (-20, -7, 7, 20): spot((x, 60, 1.2), (x * .5, 36, 34), 33000, 2700, 1.15)

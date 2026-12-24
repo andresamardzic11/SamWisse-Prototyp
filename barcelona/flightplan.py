@@ -41,5 +41,27 @@ def to_diag(p):
 
 GLORIES = np.array([968.4, 835.2])
 
+# Gran Via behind Placa de les Glories, where the motorway runs in a trench: s = metres along its axis (north-east), o = metres to the left.  Axis, width and the
+# streets that cross it on bridges come from the map; the trench is deeper than the real one
+GO, _g = np.array([1040.0, 1117.0]), np.radians(44.86)
+GU = np.array([np.cos(_g), np.sin(_g)]); GN = np.array([-GU[1], GU[0]]); GV_ANGLE = float(_g)
+TRENCH = (0.0, 1160.0, 11.0)                                                  # begin, end, half the width of the opening
+BRIDGES = ((251.0, 5.0), (515.0, 9.0), (782.0, 7.0), (919.0, 9.0))            # Rambla del Poblenou, Carrer de Bilbao, Carrer d'Espronceda, Carrer de Bac de Roda: place, half the width
+
+
+def gran(s, o):
+    return GO + np.multiply.outer(s, GU) + np.multiply.outer(o, GN)
+
+
+def to_gran(p):
+    d = np.asarray(p) - GO
+    return d @ GU, d @ GN
+
+
+def trench_holes():
+    """the openings in the ground: the trench without the bridges"""
+    import shapely
+    e = [TRENCH[0]] + [x for c, w in BRIDGES for x in (c - w, c + w)] + [TRENCH[1]]; w = TRENCH[2]; return [shapely.Polygon([gran(a, -w), gran(b, -w), gran(b, w), gran(a, w)]) for a, b in zip(e[::2], e[1::2])]
+
 PLAN_LINE = [tuple(uv(-2350, 0)), tuple(uv(-330, 0)), tuple(uv(0, 0)), tuple(uv(560, -2)),
-             (-160, 972), tuple(POND), tuple(SF), (-240, 915), (-76, 720), tuple(diag(90, 0)), tuple(diag(470, 0)), (812, 754), tuple(GLORIES), (1122, 828)]
+             (-160, 972), tuple(POND), tuple(SF), (-240, 915), (-76, 720), tuple(diag(90, 0)), tuple(diag(470, 0)), (812, 754), tuple(GLORIES), tuple(gran(-40, -40)), tuple(gran(60, 0)), tuple(gran(1120, 0))]

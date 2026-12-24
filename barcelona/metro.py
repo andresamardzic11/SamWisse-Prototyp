@@ -10,7 +10,7 @@ import alive, camera, movers, people as P
 
 pi = math.pi; ZM, ZP, ZT = -4.6, -9.2, -10.3; D = 112.0; YE = -3.15; CARS = [3.65 + 17 * k for k in range(-1, 6)]; DOORS = [2.6, 6.55, 10.45, 14.4]; YC, HW, HT = -4.62, 1.36, 2.24
 TILE, FLOOR, WHITE, DARK, STEEL, LILA, BLUE, LITE, YELL, STEP, AD, RUB, RED, GLAS, SEAT, SIGN, CONC, TUNL, BEAD, LEDT, BLACK, COOL = range(22)
-T_IN, T_OPEN1, T_CLOSE, T_GO, T_STOP, T_OPEN2 = (camera.at(t) for t in (60.9, 61.0, 63.95, 64.35, 69.3, 69.35))      # arrival, doors, departure, arrival, doors
+T_IN, T_OPEN1, T_CLOSE, T_GO, T_STOP, T_OPEN2 = (camera.at(t) for t in (60.7, 60.75, 63.95, 64.35, 69.0, 69.05))      # arrival, doors, departure, arrival, doors
 
 
 def poster(cell, gain):
@@ -166,7 +166,7 @@ def build(C):
     F = camera.FPS; n = camera.FRAMES; fr = np.arange(1, n + 1, dtype=np.float32); t = (fr - 1) / F; ease = lambda a, b: (lambda u: u * u * u * (u * (u * 6 - 15) + 10))(np.clip((t - a) / (b - a), 0, 1)); jump = int(np.argmax(camera.T_()['after'])); aft = t >= camera.T_JUMP
     org = np.where(aft[:, None], camera.B_ORG, camera.A_ORG) - (0, 0, .14); ang = np.where(aft, camera.B_ANG, camera.A_ANG); w = (t > camera.at(54.0)) & (t < camera.at(78.0)); f2 = fr[w]; j2 = int(np.argmax(aft[w])); camera.key(root, 'location', org[w], f2, j2); camera.key(root, 'rotation_euler', np.c_[0 * ang, 0 * ang, ang][w], f2, j2)
     u = np.clip((t - T_GO) / (T_STOP - T_GO), 0, 1); go = u * u * (3 - 2 * u); arr = 1 - np.clip((T_IN - t) / 4.2, 0, 1) ** 2.2; shk = lambda a: .006 * np.sin(t * 31 + a) * (go > 0) * (go < 1); camera.key(strip, 'location', np.c_[-D * go, 0 * t, 0 * t][w], f2); camera.key(tr, 'location', np.c_[-(1 - arr) * 95, shk(0), shk(2)][w], f2)
-    op = (ease(T_OPEN1, T_OPEN1 + .7) - ease(T_CLOSE - .55, T_CLOSE) + ease(T_OPEN2, T_OPEN2 + .65)) * .63; camera.key(dl, 'location', np.c_[-op, 0 * op, 0 * op][w], f2); camera.key(dr, 'location', np.c_[op, 0 * op, 0 * op][w], f2); return dict(root=root, strip=strip, train=tr)
+    op = (ease(T_OPEN1, T_OPEN1 + .5) - ease(T_CLOSE - .45, T_CLOSE) + ease(T_OPEN2, T_OPEN2 + .40)) * .63; camera.key(dl, 'location', np.c_[-op, 0 * op, 0 * op][w], f2); camera.key(dr, 'location', np.c_[op, 0 * op, 0 * op][w], f2); return dict(root=root, strip=strip, train=tr)
 
 
 def passengers(C, set_, lib):
@@ -185,7 +185,8 @@ def passengers(C, set_, lib):
         for x in xs:
             if rng.random() < .55: S_.append((x + off + rng.uniform(-.5, .5), rng.uniform(1.9, 3.1) if rng.random() < .7 else rng.uniform(-2.0, -1.5), ZP, rng.normal(0, .5) + (0 if rng.random() < .7 else pi), int(rng.choice([0, 2, 3, 8, 4, 7, 1]))))
             if rng.random() < .7: S_.append((x + off, rng.uniform(-14.5, -11.9), ZP, pi + rng.normal(0, .5), int(rng.choice([0, 2, 3, 8, 4, 7]))))
-    S_ = np.array([q for q in S_ if not (abs(q[0] - 44.2) < 1.6 and q[1] < 0) and not (abs(q[0] - D - 74.2) < 2.2 and q[1] < 0)]); o2 = scatter('Platform People', lib['stand'], S_[:, :3], alive.pick(S_[:, 4], alive.NS, 3), S_[:, 3], 1.0, C, rnd=rng.random(len(S_)))
+    way, tw = camera.T_()['local'][:, :2], camera.T_()['t']; way = np.concatenate([way[(tw > camera.at(60.6)) & (tw < T_GO)], way[(tw > T_STOP) & (tw < camera.at(73))] + (D, 0)])      # nobody where the camera squeezes through
+    S_ = np.array([q for q in S_ if not (abs(q[0] - 44.2) < 1.6 and q[1] < 0) and not (abs(q[0] - D - 74.2) < 2.2 and q[1] < 0) and np.hypot(*(way - np.array(q[:2])).T).min() > .75]); o2 = scatter('Platform People', lib['stand'], S_[:, :3], alive.pick(S_[:, 4], alive.NS, 3), S_[:, 3], 1.0, C, rnd=rng.random(len(S_)))
     I = []; hip = lib['hips']
     for cx in CARS[2:6]:
         ed = [cx + .15] + [v for d in DOORS for v in (cx + d - .66, cx + d + .66)] + [cx + 16.85]

@@ -5,7 +5,7 @@ import numpy as np
 import flightplan as fp
 
 FILE = os.path.join(os.environ.get('BCN_CACHE', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'cache')), 'obstacles.npz'); CELL = .25
-SOLID = ('CITY', 'ARC', 'LANDMARKS', 'SAGRADA', 'STREET', 'FACADES', 'GAUDI', 'WORKSITE', 'DETAILS')
+SOLID = ('CITY', 'ARC', 'LANDMARKS', 'SAGRADA', 'STREET', 'FACADES', 'GAUDI', 'WORKSITE', 'DETAILS', 'TRENCH')
 _t = None
 
 
@@ -32,7 +32,7 @@ def build(blend='master.blend', only=None, out=FILE):
     python obstacles.py details.blend DETAILS   adds a single part from its small test scene to what is already there"""
     import bpy, shapely, shapely.prepared; from kit import CACHE; t0 = time.time(); bpy.ops.wm.open_mainfile(filepath=f'{CACHE}/{blend}'); s = bpy.context.scene; Z = shapely.unary_union([corridor(), shapely.Point(fp.SF).buffer(110), shapely.Point(fp.GLORIES).buffer(70)]); x0, y0, x1, y1 = Z.bounds
     for c in bpy.context.view_layer.layer_collection.children: c.exclude = c.name not in (only or SOLID)
-    s.frame_set(1); dg = bpy.context.evaluated_depsgraph_get(); sm = {}; rng = np.random.default_rng(1); acc = {}; names = []; o = np.array([x0, y0, -3.0]); n = 0
+    s.frame_set(1); dg = bpy.context.evaluated_depsgraph_get(); sm = {}; rng = np.random.default_rng(1); acc = {}; names = []; o = np.array([x0, y0, -15.0]); n = 0
 
     def sample(ob):
         key = ob.name

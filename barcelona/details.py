@@ -8,7 +8,7 @@ from worksite import particles, spark_mat, flicker
 
 pi = math.pi; KERB = .14; AD = math.atan2(fp.DU[1], fp.DU[0]); T1 = (camera.FRAMES - 1) / camera.FPS; FR2 = np.array([1, camera.FRAMES], np.float32); FACE = lambda a: a + pi / 2
 WHITE, GREEN, DARK, GLASS, RUBBER, LED, SEAT, POLE, FLOOR, HEAD, TAIL, STEEL, SIGN, PANEL = range(14)
-TRACKS = (-11.5, 9.2); TRAMS = [('A', TRACKS[0], 1, 81.62, 207.0, 9.0), ('B', TRACKS[1], -1, 84.55, 338.0, 9.5)]      # name, track, direction, time, metres along the avenue at that time, speed
+TRACKS = (-11.5, 9.2); TRAMS = [('A', TRACKS[0], 1, float(camera.t_at_diag(184.0)), 207.0, 9.0), ('B', TRACKS[1], -1, float(camera.t_at_diag(299.0)), 338.0, 9.5)]      # name, track, direction, time, metres along the avenue at that time, speed
 D3 = lambda s, o, z=0.0: np.c_[fp.diag(np.atleast_1d(s), 0) + np.multiply.outer(np.broadcast_to(np.atleast_1d(o), np.shape(np.atleast_1d(s))), fp.DV), np.broadcast_to(z, np.shape(np.atleast_1d(s)))]
 
 
@@ -79,7 +79,7 @@ def tracks(C):
         [b.add(box(a1 - a0, .068, .05, ((a0 + a1) / 2, o + s * .7175, KERB + .038)), 1, F) for s in (-1, 1)]; b.add(cyl((a0 - 20, o, 5.62), (a1 + 20, o, 5.62), .009, n=5), 4, F); b.add(cyl((a0 - 20, o, 6.35), (a1 + 20, o, 6.35), .007, n=5), 4, F); [b.add(cyl((s, o, 5.62), (s, o, 6.35), .004, n=3), 4, F) for s in np.arange(a0, a1, 6.0)]; w = o + (1.75 if o < 0 else -1.75)
         for s in np.arange(a0 + 12, a1, 31.0):
             if any(abs(s - c) < 10 for c in (156, 290, 367)): s += 11
-            if np.hypot(*(camera.T_()['pos'][(camera.T_()['t'] > 77) & (camera.T_()['t'] < 88), :2] - fp.diag(s, w)).T).min() < 1.3: continue
+            if np.hypot(*(camera.T_()['pos'][(camera.T_()['t'] > 67) & (camera.T_()['t'] < 77.5), :2] - fp.diag(s, w)).T).min() < 1.3: continue
             b.add(cyl((s, w, KERB), (s, w, 7.0), .085, .06, 12), 3, F); b.add(cyl((s, w, 6.62), (s, o - (.25 if o < 0 else -.25), 6.40), .03, n=8), 3, F); b.add(cyl((s, w, 5.90), (s, o - (.25 if o < 0 else -.25), 5.70), .022, n=8), 3, F)
     b.obj('Tram Tracks', M, C)
 
@@ -125,13 +125,13 @@ def chains(name, C, place, stations, o0, o1, top, sag, window, seed, watt, stars
 
 
 def lights_over_the_walk(C):
-    chains('Walk Light Chains', C, lambda s, o: fp.diag(0, 0) + np.outer(s, fp.DU) + np.outer(o, fp.DV), [s for s in np.arange(100, 440, 3.1) if min(abs(s - 156), abs(s - 290), abs(s - 367)) > 5.5], -8.0, 4.6, 6.15, 1.25, (78, 89), 9, 190)
-    g = np.array([math.cos(fp.SF_ANGLE), math.sin(fp.SF_ANGLE)]); nn = np.array([-g[1], g[0]]); chains('Marina Light Chains', C, lambda x, y: fp.SF + np.outer(x, g) + np.outer(y, nn), [x for x in np.arange(104, 345, 7.0) if min(abs(x - 205), abs(x - 325)) > 9], 66.0, 85.0, 9.6, 1.5, (68.5, 77), 19, 420, stars=True)
+    chains('Walk Light Chains', C, lambda s, o: fp.diag(0, 0) + np.outer(s, fp.DU) + np.outer(o, fp.DV), [s for s in np.arange(100, 440, 3.1) if min(abs(s - 156), abs(s - 290), abs(s - 367)) > 5.5], -8.0, 4.6, 6.15, 1.25, (67.6, 78), 9, 190)
+    g = np.array([math.cos(fp.SF_ANGLE), math.sin(fp.SF_ANGLE)]); nn = np.array([-g[1], g[0]]); chains('Marina Light Chains', C, lambda x, y: fp.SF + np.outer(x, g) + np.outer(y, nn), [x for x in np.arange(104, 345, 7.0) if min(abs(x - 205), abs(x - 325)) > 9], 66.0, 85.0, 9.6, 1.5, (59.6, 66.8), 19, 420, stars=True)
 
 
 def crowd(C, lib):
     """who is out on the Diagonal and on Carrer de la Marina: strolling, running, buying, sitting; nobody in the way of the camera"""
-    rng = np.random.default_rng(1212); cam = camera.T_(); r3 = lambda t0, t1: cam['pos'][(cam['t'] > t0) & (cam['t'] < t1)]; fly = r3(77.5, 89); low = fly[fly[:, 2] < 2.75]; tim = cam['t'][(cam['t'] > 77.5) & (cam['t'] < 89)][fly[:, 2] < 2.75]; sc = scatter('Market Stalls', stall_lib(), np.concatenate([D3(s, 3.05, KERB) for s in STALL_S]), np.arange(len(STALL_S)) % 5, AD + pi * 0, 1.0, C); [light(f'Stall Light {i}', 'POINT', D3(s, 2.35, 2.15)[0], 34, kelvin(2600), .25, C) for i, s in enumerate(STALL_S)]
+    rng = np.random.default_rng(1212); cam = camera.T_(); r3 = lambda t0, t1: cam['pos'][(cam['t'] > t0) & (cam['t'] < t1)]; fly = r3(67.6, 77.4); low = fly[fly[:, 2] < 2.75]; tim = cam['t'][(cam['t'] > 67.6) & (cam['t'] < 77.4)][fly[:, 2] < 2.75]; sc = scatter('Market Stalls', stall_lib(), np.concatenate([D3(s, 3.05, KERB) for s in STALL_S]), np.arange(len(STALL_S)) % 5, AD + pi * 0, 1.0, C); [light(f'Stall Light {i}', 'POINT', D3(s, 2.35, 2.15)[0], 34, kelvin(2600), .25, C) for i, s in enumerate(STALL_S)]
     ST_, W = [], []
     for i, s in enumerate(STALL_S):      # sellers behind the table, customers in front of it
         ST_.append((*D3(s + rng.uniform(-.6, .6), 3.05 + .78, KERB)[0], rng.choice([1, 7, 12, 0]), FACE(AD - pi / 2)))
@@ -141,7 +141,7 @@ def crowd(C, lib):
         o = rng.choice([-5.9, -5.2, .2]); n = rng.integers(2, 5); a0 = rng.uniform(0, 2 * pi); kind = rng.random()
         for j in range(n): a = a0 + 2 * pi * j / n; q = D3(s + .62 * math.cos(a), o + .62 * math.sin(a), KERB)[0]; ST_.append((*q, rng.choice([19, 20, 21, 17]) if kind < .22 else rng.choice([1, 2, 7, 12, 18, 8]), FACE(AD + a + pi + rng.normal(0, .15))))
     S = np.array(ST_); ok = np.array([np.hypot(*(low[:, :2] - p[:2]).T).min() > .95 if len(low) else True for p in S]); S = S[ok]; n = len(S); scatter('Diagonal Standing', lib['stand'], S[:, :3], alive.pick(S[:, 3].astype(int), alive.NS, 21), S[:, 4], rng.uniform(.95, 1.05, n), C, rnd=rng.random(n)); still = S[:, :2]
-    ts = np.linspace(-7, 5, 25); T0 = lambda s: float(np.interp(s, fp.to_diag(fly[:, :2])[0], cam['t'][(cam['t'] > 77.5) & (cam['t'] < 89)])); tracks_ = []; tries = 0
+    ts = np.linspace(-7, 5, 25); T0 = lambda s: float(np.interp(s, fp.to_diag(fly[:, :2])[0], cam['t'][(cam['t'] > 67.6) & (cam['t'] < 77.4)])); tracks_ = []; tries = 0
     while len(W) < 150 and tries < 9000:      # walkers and runners under the trees; time is measured from the moment the camera is there
         tries += 1; s = rng.uniform(92, 445); run = rng.random() < .12; o = rng.uniform(-6.4, 1.4); d = rng.choice([-1, 1]); sp = rng.uniform(2.6, 3.4) if run else float(np.clip(rng.normal(1.22, .2), .75, 1.7)); t = T0(s); q = np.c_[s + d * sp * ts, np.full(25, o)]; near = np.abs(ts) < 5
         if any(np.abs(q[near, 0] - c).min() < 4 for c in (156, 290, 367)): continue
@@ -154,8 +154,8 @@ def crowd(C, lib):
             if j and (np.hypot(*(still - p_[:2]).T).min() < .8 or o_ > 1.7): break
             W.append((*p_, AD + (0 if d > 0 else pi), sp, t))
         tracks_.append((p, fp.DU * d * sp, t))
-    n1 = len(W); fly2 = r3(69, 77); s_, y_ = [], []      # pavements of Carrer de la Marina: metres along the plan of the basilica, x towards the sea
-    g = np.array([math.cos(fp.SF_ANGLE), math.sin(fp.SF_ANGLE)]); nn = np.array([-g[1], g[0]]); xs = (fly2[:, :2] - fp.SF) @ g; tt = cam['t'][(cam['t'] > 69) & (cam['t'] < 77)]; am = math.atan2(g[1], g[0])
+    n1 = len(W); fly2 = r3(60, 66.4); s_, y_ = [], []      # pavements of Carrer de la Marina: metres along the plan of the basilica, x towards the sea
+    g = np.array([math.cos(fp.SF_ANGLE), math.sin(fp.SF_ANGLE)]); nn = np.array([-g[1], g[0]]); xs = (fly2[:, :2] - fp.SF) @ g; tt = cam['t'][(cam['t'] > 60) & (cam['t'] < 66.4)]; am = math.atan2(g[1], g[0])
     for _ in range(170):
         x = rng.uniform(96, 330); y = rng.choice([rng.uniform(66.6, 68.4), rng.uniform(82.6, 84.0)]); d = rng.choice([-1, 1]); t = float(np.interp(x, xs, tt))
         if min(abs(x - c) for c in (205, 260 if y > 75 else 205, 325)) < 13 or any(abs(x - a) < 1.1 and abs(y - b) < .62 for a, b in zip(s_, y_)): continue
@@ -186,9 +186,9 @@ PALETTE = [(1.0, .42, .06), (.08, .30, 1.0), (1.0, .04, .025), (.70, .85, 1.0), 
 def bursts():
     """(time, position, colour, size): always just behind the tower as the camera sees it, later around it seen from above"""
     cam = camera.T_(); out = []; r = np.random.default_rng(2026); G = np.array(fp.GLORIES)
-    for i, t in enumerate(np.arange(92.4, 99.9, .46)): k = int((t + .35) * 24); c = cam['pos'][k]; a = cam['yaw'][k] + r.uniform(-.42, .42) * (1 if i % 2 else -1); d = r.uniform(120, 230); p = np.array([*(c[:2] + d * np.array([math.cos(a), math.sin(a)])), 0]); p[2] = np.clip(c[2] + d * math.tan(cam['pitch'][k] + r.uniform(-.05, .24)), 105, 260); out.append((t, p, i % 7, r.uniform(.85, 1.25)))
-    for i, t in enumerate(np.arange(100.1, 104.4, .30)): a = r.uniform(0, 2 * pi); q = r.uniform(75, 260); out.append((t, np.array([G[0] + q * math.cos(a), G[1] + q * math.sin(a), r.uniform(150, 270)]), (i * 3) % 7, r.uniform(1.0, 1.5)))
-    fly = cam['pos'][(cam['t'] > 91) & (cam['t'] < 104)]; return [b for b in out if np.sqrt(((fly - b[1]) ** 2).sum(1)).min() > 38 * b[3]]
+    for i, t in enumerate(np.arange(77.6, 83.6, .44)): k = int((t + .4) * 24); c = cam['pos'][k]; d = r.uniform(230, 420); q = G - c[:2]; a = math.atan2(q[1], q[0]) + r.uniform(.10, .52) * (1 if i % 2 else -1) if t < 81 else cam['yaw'][k] + r.uniform(-.5, .5); p = np.array([*(c[:2] + d * np.array([math.cos(a), math.sin(a)])), 0]); p[2] = np.clip(c[2] + d * math.tan(r.uniform(.16, .40)), 80, 230); out.append((t, p, i % 7, r.uniform(.85, 1.25)))
+    for i, t in enumerate(np.arange(100.4, 105.0, .26)): a = r.uniform(0, 2 * pi); q = r.uniform(40, 300); out.append((t, np.array([G[0] + 60 + q * math.cos(a), G[1] + 120 + q * math.sin(a), r.uniform(130, 260)]), (i * 3) % 7, r.uniform(1.0, 1.5)))
+    fly = cam['pos'][(cam['t'] > 76) & (cam['t'] < 106)]; return [b for b in out if np.sqrt(((fly - b[1]) ** 2).sum(1)).min() > 38 * b[3]]
 
 
 def fireworks(C):

@@ -57,7 +57,7 @@ print(best[0], round(best[1], 2), round(best[1] * price, 2), int(best[2]), int(b
 PY
 fi
 read -r SPP HOURS COST OVER LONG < "$PLAN"; NOTE=""; [ "$OVER" = 1 ] && NOTE="Achtung: teurer als deine Grenze von $BUDGET \$. Zum Anhalten: bash film/barcelona/start.sh stop"
-JOB="$TOP/frames/final_${W}x${H}"; mkdir -p "$JOB"; FMT=PNG; [ -n "$(ls "$JOB" | grep -m1 '\.jpg$')" ] && FMT=JPEG; [ "$(df -Pk "$TOP" | awk 'NR==2{print int($4/1048576)}')" -lt "${BIG:-26}" ] && FMT=JPEG      # wenig Platz: Bilder kleiner speichern
+JOB="$TOP/frames/final_${W}x${H}"; mkdir -p "$JOB"; FMT=PNG; [ -n "$(ls "$JOB" | grep -m1 '\.jpg$')" ] && FMT=JPEG; [ "$(df -Pk "$TOP" | awk 'NR==2{print int($4/1048576)}')" -lt "${BIG:-$((W > 2000 ? 100 : 26))}" ] && FMT=JPEG      # wenig Platz: Bilder kleiner speichern
 
 # ---------------------------------------------------------------- rendern, dabei jede halbe Minute den Stand aufschreiben
 FORMAT=$FMT bash barcelona/gpu/render_all.sh "$W" "$H" "$SPP" > render.log 2>&1 & R=$!; C0=$(ls "$JOB" | grep -c '^[0-9]*\.\(png\|jpg\)$'); S0=$(date +%s)

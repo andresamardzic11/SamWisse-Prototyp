@@ -126,7 +126,7 @@ def bikes(rng):
     for d, o in ((1, .85), (-1, -.85)):
         for u in np.arange(70, 545, 21.0):
             sp = rng.uniform(4.2, 6.6); t = camera.t_at_u(u) + rng.uniform(-.6, .6); ut = u + d * sp * (tt - t); ut = np.clip(ut, 44, 556); xy = path(ut, o + rng.normal(0, .12)); yaw = camera.A_ANG + (0 if d > 0 else pi); seen = d < 0 and camera.at(45) < t - (540 - u) / sp < camera.at(58)   # would pop up in front of the camera
-            seen = seen or np.any((ut > SITE[0] - 12) & (ut < SITE[1] + 14) & (tt > 18) & (tt < 34))      # the night works close the middle lane
+            seen = seen or np.any((ut > SITE[0] - 12) & (ut < SITE[1] + 14) & (tt > 17) & (tt < 32.5))      # the night works close the middle lane
             rows.append(np.c_[xy, np.full(len(tt), .035), np.full(len(tt), yaw), sp * tt, ((ut > 44.5) & (ut < 540) & (not seen)).astype(float)])
     for side, o0, d in ((7.4, 0, 1), (5.4, 0, -1), (-7.0, 0, 1)):
         for u in np.arange(-300, -10, 48.0): sp = rng.uniform(3.6, 5.2); t = camera.t_at_u(u) + rng.uniform(-2, 1); ut = u + d * sp * (tt - t); xy = fp.uv(ut, np.full(len(tt), side)); rows.append(np.c_[xy, np.full(len(tt), .15), np.full(len(tt), camera.A_ANG + (0 if d > 0 else pi)), sp * tt, ((ut > -330) & (ut < 30)).astype(float)])
@@ -135,7 +135,7 @@ def bikes(rng):
 
 def save_fly_bys(trj, nm):
     """(time, signed distance to the camera, kind) of every vehicle that passes close by: used by soundtrack.py"""
-    tr = camera.T_(); out = []; ts = np.arange(trj.shape[1]) * DT; c = np.stack([np.interp(ts, tr['t'], tr['pos'][:, i]) for i in range(3)], 1); yaw = np.interp(ts, tr['t'], np.unwrap(tr['yaw'])); right = np.c_[np.sin(yaw), -np.cos(yaw)]; ok = ((ts > camera.T_ARC - .5) & (ts < camera.T_GATE)) | ((ts > camera.at(75)) & (ts < camera.at(84))) | ((ts > 69.5) & (ts < 90))
+    tr = camera.T_(); out = []; ts = np.arange(trj.shape[1]) * DT; c = np.stack([np.interp(ts, tr['t'], tr['pos'][:, i]) for i in range(3)], 1); yaw = np.interp(ts, tr['t'], np.unwrap(tr['yaw'])); right = np.c_[np.sin(yaw), -np.cos(yaw)]; ok = ((ts > camera.T_ARC - .5) & (ts < camera.T_GATE)) | ((ts > camera.at(75)) & (ts < camera.at(84))) | ((ts > 59.8) & (ts < 77.5))
     for k in range(len(nm)):
         d = trj[k, :, :2] - c[:, :2]; r = np.sqrt((d ** 2).sum(1) + (c[:, 2] - 1.2) ** 2) + 1e3 * (~ok | (trj[k, :, 5] < .5)); i = int(r.argmin())
         if r[i] < 13 and 0 < i < len(ts) - 1: out.append((ts[i], math.copysign(r[i], d[i] @ right[i]), {'m': 1, 'b': 2}.get(nm[k][0], 0)))

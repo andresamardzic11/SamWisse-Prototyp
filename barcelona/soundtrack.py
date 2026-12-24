@@ -4,7 +4,7 @@ import sys, math, wave, functools
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.ndimage import uniform_filter1d
-import camera
+import camera, flightplan as fp
 
 SR = 48000; T = camera.SECONDS; N = SR * T; t = np.arange(N) / SR; rng = np.random.default_rng(12); pi2 = 2 * np.pi
 TR = camera.T_(); FT = TR['t']; A = camera.at; env = lambda pts: np.interp(t, *zip(*pts)).astype(np.float32); midi = lambda m: 440.0 * 2 ** ((m - 69) / 12)
@@ -86,31 +86,31 @@ def riser(d, f0=300, f1=5200):
 # ------------------------------------------------------------------ score
 Dm, C_, Bb, A7, F_, Gm, D_ = (50, 57, 62, 65), (48, 55, 60, 64), (46, 53, 58, 62), (45, 52, 57, 61), (41, 53, 57, 60), (43, 50, 55, 58), (50, 57, 62, 66)
 CH = {}
-for b0, seq in ((0, [Dm] * 4 + [Bb, C_, A7]), (7, [Dm, Dm, Bb, C_, A7, Dm, C_, Bb]), (15, [A7, Dm, Dm, Bb]), (19, [Dm, C_, Bb]), (22, [A7, Dm, Dm, Bb, Bb, Dm, C_]), (29, [C_, F_, C_, Dm, Bb, F_, C_, Dm, Bb]), (38, [A7]), (39, [Dm, C_, Bb, A7, Dm, F_, C_, A7, Bb, A7]), (49, [Bb, C_, Dm, F_, Bb, C_, D_, D_]), (57, [Bb, C_, D_, D_]), (61, [Bb, C_, D_, D_, D_, D_, D_, D_])): CH.update({b0 + i: c for i, c in enumerate(seq)})
-FULL = [(7, 15.5), (18, 22.5), (39, 49), (49, 56)]; inn = lambda b, S=FULL: any(a <= b < c for a, c in S)
+for b0, seq in ((0, [Dm] * 4 + [Bb, C_, A7]), (7, [Dm, Dm, Bb, C_, A7, Dm, C_]), (14, [A7, Dm, Dm]), (17, [Dm, C_, Bb]), (20, [A7, Dm, Bb, Dm, C_]), (25, [C_, F_, C_, Dm, Bb, F_, C_]), (32, [Dm, A7]), (34, [Dm, C_, Bb, A7, Dm, F_, C_, A7, Bb]), (43, [Dm, F_, C_, Bb, A7]), (48, [Bb, C_, Dm, F_, Bb, C_, D_, D_]), (56, [Bb, C_, D_, D_, D_]), (61, [Bb, C_, D_, D_, D_, D_, D_, D_])): CH.update({b0 + i: c for i, c in enumerate(seq)})
+FULL = [(7, 14.5), (17, 20.5), (34, 56)]; inn = lambda b, S=FULL: any(a <= b < c for a, c in S)
 RIFF = (0, 0, 2, 0, 0, 3, 0, 2, 0, 0, 2, 0, 3, 0, 2, 1); ACC = (1, .45, .55, .8, .45, .5, .85, .45, .5, .9, .45, .5, .8, .5, .7, .5)
 
 
 def score():
     duck = np.ones(N, np.float32); kicks = []
     for b in range(0, 68):
-        c = CH[b]; at = bar(b); hard = inn(b); site = 15.5 <= b < 18; under = 22.5 <= b < 29.5; high = 29.5 <= b < 37.5; space = b < 4.2 or b >= 60; root = c[0] if c[0] < 46 else c[0] - 12
+        c = CH[b]; at = bar(b); hard = inn(b); site = 14.5 <= b < 17; under = 20.5 <= b < 25.5; high = 25.5 <= b < 32.5; space = b < 4.2 or b >= 60; root = c[0] if c[0] < 46 else c[0] - 12
         # carpet of strings
         MUS.put(pad(c + (c[1] + 12,), BAR, 1100 if space or under else 1900 if hard or site else 2600), at, .16 if space else .10 if hard else .13, 0, .5)
         # racing strings, sixteenths
-        if 5 <= b < 37.5 or 39 <= b < 58:
+        if 5 <= b < 32.5 or 34 <= b < 58:
             for k in range(16):
-                q = b + k / 16; full = inn(q); g = .30 if full else .24 if 15.5 <= q < 18 else .17 if 22.5 <= q < 29.5 else .13 if 29.5 <= q < 37 else .10 + .05 * (q - 5); v = ACC[k] * (1 if full else .7)
-                if q >= 37: break
+                q = b + k / 16; full = inn(q); g = .30 if full else .10 if 15.5 <= q < 16.4 else .24 if 14.5 <= q < 17 else .17 if 20.5 <= q < 25.5 else .13 if 25.5 <= q < 32 else .10 + .05 * (q - 5); v = ACC[k] * (1 if full else .7)
+                if 32 <= q < 34: break
                 j = RIFF[k]; m = c[j] + (12 if c[j] < 56 else 0); MUS.put(spic(m, round(v, 1)), at + k * S16, g * v, -.45 + .1 * (k % 3), .18); full and MUS.put(spic(m + (12 if k % 4 else 7), round(v * .8, 1)), at + k * S16 + .004, g * v * .55, .5 - .08 * (k % 4), .2)
         # bass
         if hard or site or under:
             for k in ((0, 3, 6, 8, 11, 14) if hard else (0, 6, 12)): MUS.put(bass(root, round(S16 * 2.4, 3)), at + k * S16, .22 if hard else .19)
         elif not space: MUS.put(bass(root, round(BAR * .98, 3)), at, .15)
         # guitar: fast runs in the streets, single notes under ground and in space
-        if (12 <= b < 15.5) or (42 <= b < 49) or (19 <= b < 22.5):
+        if (12 <= b < 14.5) or (37 <= b < 43) or (18 <= b < 20.5):
             for k in range(16):
-                if b + k / 16 >= 22.5 > b: break
+                if b + k / 16 >= 20.5 > b: break
                 m = c[(0, 1, 2, 3, 2, 3, 2, 1, 0, 2, 3, 2, 3, 2, 1, 2)[k]] + 12; MUS.put(pluck(m + (12 if k in (3, 5, 10, 12) else 0)), at + k * S16 + rng.normal(0, .002), .23 * (1.2 if k % 4 == 0 else .8), .25 * math.sin(k * 1.3), .25)
         elif under or b < 4.2 or b >= 61:
             for k in range(0, 16, 2 if under else 4): MUS.put(pluck(c[(0, 2, 3, 1, 2, 3, 2, 1)[k // 2]] + (12 if space else 0), 1.8), at + k * S16, .17, .4 * math.sin(k + b), .7)
@@ -120,27 +120,27 @@ def score():
             for k, d, g in ((0, 0, .55), (3, 1, .34), (6, 1, .40), (10, 2, .30), (11, 2, .34), (14, 1, .42)) if b % 2 == 0 else ((0, 0, .55), (3, 1, .34), (6, 1, .4), (8, 0, .4), (12, 2, .34), (13, 2, .38), (14, 1, .42), (15, 1, .46)): DRM.put(taiko(d), at + k * S16, g, (-.35, .3, .1)[d], .22)
             for k in range(16): DRM.put(hat(int(k % 4 == 2)), at + k * S16, (.10 if k % 4 == 2 else .055) * (1 if b > 8 else .6), .3 - .1 * (k % 3))
             for k in ((4, 7, 12, 15) if b % 2 else (4, 10, 12)): [DRM.put(clap(j), at + k * S16 + .006 * j, .15, (-.5, .1, .55)[j], .25) for j in range(3)]
-        elif site: [kicks.append((at + k * BAR / 4, .5)) for k in (0, 2)]; [DRM.put(taiko(1), at + k * S16, .3, 0, .2) for k in (0, 7, 10)]
+        elif site and b != 15: [kicks.append((at + k * BAR / 4, .5)) for k in (0, 2)]; [DRM.put(taiko(1), at + k * S16, .3, 0, .2) for k in (0, 7, 10)]
         elif under:
-            for k in range(0, 4): (22.5 <= b + k / 4 < 29) and kicks.append((at + k * BAR / 4, .34))
+            for k in range(0, 4): (20.5 <= b + k / 4 < 25) and kicks.append((at + k * BAR / 4, .34))
             for k in range(0, 16, 2): DRM.put(hat(0), at + k * S16, .035, .2)
-        elif high and b >= 30: [DRM.put(taiko(d), at + k * S16, g * (.7 if b < 33 else 1), 0, .5) for k, d, g in ((0, 0, .6), (6, 1, .3), (8, 0, .4), (14, 2, .3))]
+        elif high and b >= 26: [DRM.put(taiko(d), at + k * S16, g * (.7 if b < 29 else 1), 0, .5) for k, d, g in ((0, 0, .6), (6, 1, .3), (8, 0, .4), (14, 2, .3))]
         elif 56 <= b < 60: [DRM.put(taiko(0), at + k * S16, .45, 0, .5) for k in (0, 8)]
         # brass and voices
-        if b in (7, 9, 12, 14, 19, 21, 39, 41, 43, 45, 47): MUS.put(brass((c[0], c[1], c[2], c[2] + 12 if c[2] < 60 else c[2]), .95), at, .24, 0, .4); MUS.put(brass((c[0], c[1], c[2]), .30), at + 10 * S16, .17, 0, .4)
-        if high and b >= 30 or 49 <= b < 60: MUS.put(brass((c[0] - (0 if c[0] < 48 else 0), c[1], c[2], c[3]), BAR * .96, 1900), at, .13 if b < 33 else .17, 0, .45); MUS.put(choir((c[1], c[2], c[3], c[2] + 12, c[3] + 12), BAR), at, .30 if b >= 33 else .20, 0, .6)
+        if b in (7, 9, 12, 17, 19, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54): MUS.put(brass((c[0], c[1], c[2], c[2] + 12 if c[2] < 60 else c[2]), .95), at, .24, 0, .4); MUS.put(brass((c[0], c[1], c[2]), .30), at + 10 * S16, .17, 0, .4)
+        if high and b >= 26 or 48 <= b < 60: MUS.put(brass((c[0] - (0 if c[0] < 48 else 0), c[1], c[2], c[3]), BAR * .96, 1900), at, .13 if b < 29 else .17, 0, .45); MUS.put(choir((c[1], c[2], c[3], c[2] + 12, c[3] + 12), BAR), at, .30 if b >= 29 else .20, 0, .6)
         elif space: MUS.put(choir((c[1], c[2], c[3]), BAR), at, .10 if b < 60 else .16 if b < 64 else .30, 0, .8)
     for k in range(4, 40): MUS.put(glass(midi((74, 81, 77, 86, 81, 89, 86, 93)[k % 8]), 1.8), k * BAR / 8, .035, .6 * math.sin(k * 2.1), .9)      # stars
     for k in range(0, 60): MUS.put(glass(midi((74, 78, 81, 86, 90, 86, 81, 78)[k % 8] + (12 if k % 3 == 0 else 0)), 1.8), bar(60) + k * BAR / 8, .032, .6 * math.sin(k * 2.1), .9)
-    MEL = [(33, 77, 1), (34, 76, .5), (34.5, 79, .5), (35, 81, 1), (36, 82, .5), (36.5, 81, .5), (37, 79, .75), (49, 77, 1), (50, 79, .75), (50.75, 76, .25), (51, 81, 1), (52, 84, 1), (53, 86, .75), (53.75, 82, .25), (54, 84, 1), (55, 86, 2), (57, 86, 1), (58, 88, 1), (59, 90, 1.6), (64.5, 81, 1), (65.5, 86, 2)]      # the tune above the roofs: horns and voices
+    MEL = [(28, 77, 1), (29, 76, .5), (29.5, 79, .5), (30, 81, 1), (31, 82, .5), (31.5, 81, .5), (32, 79, .6), (48, 77, 1), (49, 79, .75), (49.75, 76, .25), (50, 81, 1), (51, 84, 1), (52, 86, .75), (52.75, 82, .25), (53, 84, 1), (54, 86, 2), (56, 86, 1), (57, 88, 1), (58, 90, 1.6), (64.5, 81, 1), (65.5, 86, 2)]      # the tune above the roofs: horns and voices
     for b, m, d in MEL: MUS.put(brass((m - 12, m - 24), round(d * BAR, 2), 3000), bar(b), .19 if b < 60 else .09, -.15, .5); MUS.put(choir((m, m - 12), round(d * BAR, 2)), bar(b), .26, .15, .6)
     # signals for the big moments
-    for at, g in ((bar(7), 1), (bar(12), .7), (bar(18), .8), (bar(22.5), .8), (bar(29.5), .55), (bar(33), .6), (bar(39), 1.1), (bar(49), .9), (bar(56), .7), (bar(60), .9), (bar(64.5), .75)): DRM.put(boom(), at, .62 * g, 0, .25); DRM.put(crash(), at, .11 * g, 0, .4)
-    for a, b, g in ((4.2, 7, .30), (17, 18, .12), (28.3, 29.5, .14), (37, 39, .32), (48, 49, .22), (57.5, 60, .22)): FX.put(riser(bar(b) - bar(a)), bar(a), g, 0, .2)
+    for at, g in ((bar(7), 1), (bar(12), .7), (bar(16.5), 1.0), (bar(20.5), .8), (bar(25.5), .55), (bar(28), .6), (bar(34), 1.1), (bar(43), .7), (bar(48), 1.25), (bar(52), .6), (bar(56), .9), (bar(60), .9), (bar(64.5), .75)): DRM.put(boom(), at, .62 * g, 0, .25); DRM.put(crash(), at, .11 * g, 0, .4)
+    for a, b, g in ((4.2, 7, .30), (15.75, 16.5, .24), (24.3, 25.5, .14), (32, 34, .32), (46, 48, .36), (57.5, 60, .22)): FX.put(riser(bar(b) - bar(a)), bar(a), g, 0, .2)
     for k in range(12): b = 6 + (1 - (1 - k / 12) ** 1.6); DRM.put(taiko(k % 3), bar(b), .18 + .035 * k, 0, .3)      # roll before the first street
-    for k in range(10): DRM.put(taiko(k % 3), bar(38.45 + .055 * k), .15 + .04 * k, 0, .3)
+    for b0 in (33.45, 47.45): [DRM.put(taiko(k % 3), bar(b0 + .055 * k), .15 + .04 * k, 0, .3) for k in range(10)]
     for at, g in kicks: DRM.put(kick(), at, g); i = int(at * SR); n = min(int(.16 * SR), N - i); duck[i:i + n] = np.minimum(duck[i:i + n], 1 - .45 * np.exp(-np.arange(n) / SR / .055))
-    MUS.x *= duck; dark = env([(0, 1), (bar(22.4), 1), (bar(22.9), 0), (bar(28.3), 0), (bar(29.5), 1), (T, 1)])          # the music sinks below ground together with the camera
+    MUS.x *= duck; dark = env([(0, 1), (bar(15.4), 1), (bar(15.65), .12), (bar(16.35), .12), (bar(16.5), 1), (bar(20.4), 1), (bar(20.9), 0), (bar(24.4), 0), (bar(25.5), 1), (T, 1)])          # the music holds its breath while the camera stops at the welder, and sinks below ground together with it
     for B in (MUS, DRM):
         for c in (0, 1): lo = filt(B.x[c], 'low', 480); B.x[c] = B.x[c] * dark + lo * (1 - dark); B.w[c] *= .3 + .7 * dark
     lev = env([(0, .5), (4, .8), (bar(7), 1), (bar(56), 1), (bar(60), .95), (bar(64.5), .95), (118.0, .55), (120, 0)]); MUS.x *= lev; MUS.w *= lev; DRM.x *= lev
@@ -159,14 +159,14 @@ def moving(x, p, near, lo=0.0, hi=T, power=1.0, wet=.1):
 
 def air():
     """wind: speed of the flight, and a hard gust for every quick turn"""
-    v = np.linalg.norm(np.gradient(TR['local'], 1 / camera.FPS, axis=0), axis=1); space = np.interp(FT, [0, 6.2, 8.6, 104, 107, 120], [0, 0, 1, 1, 0, 0]); under = np.interp(FT, [40, 41, 51.6, 52.8], [0, 1, 1, 0]); roll = np.abs(np.gradient(np.unwrap(TR['roll']), 1 / camera.FPS)); yaw = np.gradient(np.unwrap(TR['yaw']), 1 / camera.FPS); sm = lambda x, k: np.convolve(x, np.hanning(k) / np.hanning(k).sum(), 'same')
+    v = np.linalg.norm(np.gradient(TR['local'], 1 / camera.FPS, axis=0), axis=1); space = np.interp(FT, [0, 6.2, 8.6, 98.8, 100.2, 104, 106.5, 120], [0, 0, 1, 1, .32, .32, 0, 0]); under = np.interp(FT, [36.7, 37.7, 45.0, 46.1], [0, 1, 1, 0]); roll = np.abs(np.gradient(np.unwrap(TR['roll']), 1 / camera.FPS)); yaw = np.gradient(np.unwrap(TR['yaw']), 1 / camera.FPS); sm = lambda x, k: np.convolve(x, np.hanning(k) / np.hanning(k).sum(), 'same')
     g1 = np.clip(sm(v, 9) / 60, 0, 1.6) ** 1.1 * space * (1 - .85 * under); g2 = np.clip(sm(roll + .8 * np.abs(yaw), 7) / 2.2, 0, 1.3) ** 1.5 * space * (1 - under); pan = np.interp(t, FT, np.clip(sm(yaw, 13) * .5, -.7, .7))
     for c in (0, 1): FX.x[c] += filt(noise(seed=3 + c), 'band', (160, 1100), 1) * np.interp(t, FT, g1).astype(np.float32) * .10 + filt(noise(seed=23 + c), 'band', (700, 3600), 1) * (np.interp(t, FT, g2) * (1 + (1 if c else -1) * pan)).astype(np.float32) * .085
 
 
 def jet():
-    """the airliner the camera shoots past on the way up"""
-    import extras; q = Q(5.0) - 2.2; near = 1 / (1 + (q * 3.2) ** 2); x = filt(noise(len(q), 91), 'band', (70, 900), 1) * .9 + filt(noise(len(q), 92), 'band', (900, 4200), 1) * .5 + .35 * np.sin(pi2 * np.cumsum(1500 - 420 * np.tanh(q * 3)) / SR); FX.put((x * near).astype(np.float32), extras.AIR_T - 2.2, .17, .5, .3)
+    """the two airliners the camera shoots past"""
+    import extras; q = Q(5.0) - 2.2; near = 1 / (1 + (q * 3.2) ** 2); x = filt(noise(len(q), 91), 'band', (70, 900), 1) * .9 + filt(noise(len(q), 92), 'band', (900, 4200), 1) * .5 + .35 * np.sin(pi2 * np.cumsum(1500 - 420 * np.tanh(q * 3)) / SR); FX.put((x * near).astype(np.float32), extras.AIR_T - 2.2, .20, -.5, .3); FX.put((x * near ** 2.2).astype(np.float32), extras.AIR_2 - 2.2, .15, -.6, .3)
 
 
 def passes():
@@ -176,41 +176,40 @@ def passes():
         import obstacles; k = np.where((FT > 12.4) & (FT < 103))[0]; tt = np.arange(12.4, 103, 1 / 96); P = np.stack([np.interp(tt, FT[k], TR['pos'][k, i]) for i in range(3)], 1); d, _ = obstacles.clearance(P); last = -9
         for i in np.argsort(d):
             if d[i] > 3.2: break
-            if 40.6 < tt[i] < 52.0 or any(abs(tt[i] - q) < .16 for q in got_): continue
+            if 37.2 < tt[i] < 45.6 or any(abs(tt[i] - q) < .16 for q in got_): continue
             got_.append(tt[i]); s = rng.choice([-1, 1]) * rng.uniform(.3, .85); n = int(.6 * SR); q = np.arange(n) / SR - .26; FX.put(filt(noise(n), 'band', (240, 2600), 1) * (1 / (1 + (q * 26) ** 2)).astype(np.float32), tt[i] - .26, .21 * (1.3 - d[i] / 3.4), s, .1)
     for at, side, kind in traffic.fly_bys():
         q = Q(2.0) - 1.0; near = 1 / (1 + (q * 20 / max(abs(side), 2.5)) ** 2); x = filt(noise(len(q)), 'band', (150, 1500) if kind != 'bus' else (80, 700), 1) * near.astype(np.float32) * .13; f0 = {'moto': 96, 'bus': 48}.get(kind, 62); ph = pi2 * np.cumsum(f0 * (1 - .12 * np.tanh(q * 6))) / SR; x = x + (sum(np.sin(ph * h) / h for h in range(1, 9)) * near * (.05 if kind == 'moto' else .06 if kind == 'bus' else .025)).astype(np.float32); FX.put(x, at - 1.0, min(1.0, 5 / max(abs(side), 3.0)), np.sign(side) * .6, .05)
-    for at, f, pan in ((23.1, 415, -.6), (33.7, 370, .6), (37.2, 440, -.4), (71.4, 392, .5), (78.6, 415, -.5), (83.6, 370, .4)): q = Q(.36); FX.put((np.sign(np.sin(pi2 * f * q)) * .5 + np.sign(np.sin(pi2 * f * 1.26 * q)) * .5).astype(np.float32) * adsr(len(q), .01, .02, .9, .06), at, .022, pan, .6)       # horns
+    for at, f, pan in ((22.6, 415, -.6), (31.3, 370, .6), (33.9, 440, -.4), (62.1, 392, .5), (68.3, 415, -.5), (73.4, 370, .4), (88.9, 330, -.5), (94.6, 392, .5)): q = Q(.36); FX.put((np.sign(np.sin(pi2 * f * q)) * .5 + np.sign(np.sin(pi2 * f * 1.26 * q)) * .5).astype(np.float32) * adsr(len(q), .01, .02, .9, .06), at, .022, pan, .6)       # horns
 
 
 got_ = []
 
 
 def voices():
-    """murmur of the people: many short vowel-like bursts, never intelligible; laughter and cheers for the star"""
-    for a, b, dens, g in ((13, 21.6, 26, .034), (22.5, 27.6, 14, .020), (31.8, 40, 14, .024), (41, 51.8, 16, .022), (52.6, 55, 14, .02), (69.5, 76, 9, .018), (79.8, 87.4, 34, .036)):
+    """murmur of the people: many short vowel-like bursts, never intelligible; laughter"""
+    for a, b, dens, g in ((13, 21.3, 26, .034), (22.2, 26.2, 14, .020), (30.6, 36.6, 14, .024), (37.4, 45.2, 16, .022), (45.8, 47.9, 14, .02), (60.6, 65.6, 9, .018), (69.2, 76.3, 34, .036)):
         for _ in range(int((b - a) * dens)):
             f0 = rng.choice([rng.uniform(95, 150), rng.uniform(170, 260)]); d = rng.uniform(.09, .34); q = Q(d); ph = pi2 * np.cumsum(f0 * (1 + rng.uniform(-.12, .12) * q / d)) / SR; F = rng.choice([500, 620, 730, 400]); x = sum(np.sin(ph * h) * math.exp(-((f0 * h - F) / 260) ** 2 / 2) + .35 * np.sin(ph * h) * math.exp(-((f0 * h - F * 2.2) / 330) ** 2 / 2) for h in range(1, 13)).astype(np.float32) * np.hanning(len(q)).astype(np.float32); FX.put(x, rng.uniform(a, b), g * rng.uniform(.3, 1), rng.uniform(-.9, .9), .4)
-    for at in (13.9, 17.6, 36.8, 80.6, 85.4):      # a crowd goes "oooh" when the star shoots over it
-        for k in range(16): q = Q(rng.uniform(.6, .95)); f0 = rng.uniform(150, 330); ph = pi2 * np.cumsum(f0 * (1 + .25 * np.sin(np.pi * q / q[-1]))) / SR; x = sum(np.sin(ph * h) * math.exp(-((f0 * h - 560) / 260) ** 2) for h in range(1, 9)).astype(np.float32) * np.hanning(len(q)).astype(np.float32); FX.put(x, at + rng.uniform(-.12, .22), .017, rng.uniform(-.9, .9), .5)
 
 
-def the_star():
-    """glitter, a hiss and a whistle that follow the shooting star"""
-    s = camera.star(); pan, r = side_of(s['pos']); space = (FT < 9) | (FT > 105); near = np.where(space, .75, 9 / np.maximum(r, 9)); near = np.where(FT < 1.6, np.interp(FT, [0, .4, 1.0, 1.6], [.3, 1.6, 1.6, .75]), near); g = np.interp(t, FT, near * ((FT < T - 4.6))).astype(np.float32); p = np.interp(t, FT, pan); l, r_ = (np.cos((p + 1) * np.pi / 4) * 1.2).astype(np.float32), (np.sin((p + 1) * np.pi / 4) * 1.2).astype(np.float32); hiss = filt(noise(seed=61), 'band', (4200, 9500), 1) * (.6 + .4 * filt(noise(seed=62), 'low', 9, 1) * 40).clip(.1, 1.6) * g * .020; FX.x[0] += hiss * l; FX.x[1] += hiss * r_
-    sc = np.array([74, 77, 81, 84, 86, 89, 93, 96, 98, 101]); at = .5
-    while at < T - 4.8: k = int(at * SR); dark = .35 if 41 < at < 52 else 1.0; FX.put(glass(midi(int(rng.choice(sc)) + 12), .7), at, .034 * float(g[k]) * rng.uniform(.4, 1) * dark, float(p[k]) + rng.uniform(-.2, .2), .7); at += rng.exponential(.075 if at > 12 else .12)
-    q = Q(3.2); f = 2600 * np.exp(-q * .42) + 500; FX.put((np.sin(pi2 * np.cumsum(f) / SR) * np.sin(np.pi * q / 3.2) ** 1.5).astype(np.float32), 5.6, .022, .1, .8)      # it falls
-    for k, m in enumerate((74, 81, 86, 90, 93, 98)): FX.put(glass(midi(m), 4.5), camera.T_MARY + .05 * k, .085, .5 * math.sin(2 * k), 1.0)      # the star of the Virgin Mary begins to shine
-    FX.put(bell(midi(62), 7.0), camera.T_MARY, .10, 0, .9)
+def the_trench():
+    """six lanes of traffic between hard walls, bridges and rings that flash past, the whirr of the drones, steam, the trams"""
+    import trench as R; g = env([(84.6, 0), (86.6, 1), (98.6, 1), (100.4, 0)]); q = (g > 0).astype(np.float32)
+    for c in (0, 1): FX.x[c] += filt(noise(seed=141 + c), 'band', (70, 620), 1) * g * (.12 + .03 * np.sin(pi2 * .9 * t + 2 * c)).astype(np.float32); FX.w[c] += filt(noise(seed=143 + c), 'band', (300, 2400), 1) * g * .03
+    s = fp.to_gran(TR['pos'][:, :2])[0]; k = (FT > 85) & (FT < 100.5); when = lambda x: float(np.interp(x, np.maximum.accumulate(s[k]), FT[k])); hits = [(x, .34) for x, _ in fp.BRIDGES] + [(x, .24) for x in R.GANTRY + R.TRUSS] + [(x, .20) for x in R.RINGS] + [(R.WALK, .16)]
+    for x, v in hits: n = int(.7 * SR); u = np.arange(n) / SR - .30; FX.put(filt(noise(n), 'band', (90, 1500), 1) * (np.exp(-(u / .055) ** 2) + .35 * np.exp(-np.abs(u) * 11)).astype(np.float32), when(x) - .30, v, 0, .35)
+    for i, x in enumerate(R.RINGS): FX.put(glass(midi((86, 90, 93)[i]), 2.2), when(x), .07, (-.5, .5, 0)[i], .9)
+    n = int(1.6 * SR); u = np.arange(n) / SR - .7; FX.put(filt(noise(n), 'band', (1800, 9000), 1) * np.exp(-(u / .30) ** 2).astype(np.float32), when(R.STEAM) - .7, .16, 0, .5)
+    for i, (f0, pan) in enumerate(((410, -.45), (455, .45), (380, .05))): w = f0 * (1 + .05 * np.sin(pi2 * .55 * t + 2 * i) + .02 * np.sin(pi2 * 1.7 * t + i)); ph = pi2 * np.cumsum(w) / SR; a = env([(86.6, 0), (88.2, 1), (97.6, 1), (99.0, 0)]); y = (sum(np.sin(ph * h) / h for h in (1, 2, 3, 4, 6)) * a * .0085).astype(np.float32); FX.x[0] += y * (1 - pan); FX.x[1] += y * (1 + pan)
 
 
 def works():
     """night works on the boulevard: arc welder, grinder, generator, big fans, reversing beeper"""
-    import worksite as WS, flightplan as fp; at = lambda x, y, z: np.array([*fp.uv(262.0 + x, -y), z]); cr = np.random.default_rng(4); arc = np.repeat(cr.random(N // 160 + 1) > .28, 160)[:N].astype(np.float32); buzz = np.sign(np.sin(pi2 * 100 * t)) * .5 + np.sin(pi2 * 200 * t) * .4; x = (filt(noise(seed=71), 'band', (900, 7000), 1) * (1.2 * np.abs(np.sin(pi2 * 50 * t)) + .3) + .35 * filt(buzz.astype(np.float32), 'high', 300, 1)) * filt(arc, 'low', 700, 1); moving(x.astype(np.float32) * .15, at(*WS.WELD), 2.2, 24, 36)
-    y = filt(noise(seed=72), 'band', (2300, 7600), 1) + .5 * np.sin(pi2 * np.cumsum(1480 + 60 * np.sin(pi2 * 1.3 * t) + 25 * filt(noise(seed=73), 'low', 20, 1) * 30) / SR) + .3 * np.sin(pi2 * np.cumsum(2960 + 120 * np.sin(pi2 * 1.3 * t)) / SR); moving(y.astype(np.float32) * .10, at(*WS.GRIND), 2.0, 23, 34)
-    moving((np.sign(np.sin(pi2 * 52 * t)) * .3 + np.sin(pi2 * 104 * t) * .4 + filt(noise(seed=74), 'band', (80, 500), 1) * .5).astype(np.float32) * .10, at(26, -2, 1), 4.0, 22, 38); fan = filt(noise(seed=75), 'band', (110, 900), 1) * (1 + .5 * np.sin(pi2 * 23 * t)); moving((fan * .30).astype(np.float32), at(9, 0, 1.4), 4.0, 24, 36)
-    for k in np.arange(25.0, 33, .52): q = Q(.24); FX.put((np.sin(pi2 * 1240 * q) * np.hanning(len(q)) ** .3).astype(np.float32), k, .018, .5, .3)
+    import worksite as WS, flightplan as fp; at = lambda x, y, z: np.array([*fp.uv(262.0 + x, -y), z]); cr = np.random.default_rng(4); arc = np.repeat(cr.random(N // 160 + 1) > .28, 160)[:N].astype(np.float32); buzz = np.sign(np.sin(pi2 * 100 * t)) * .5 + np.sin(pi2 * 200 * t) * .4; x = (filt(noise(seed=71), 'band', (900, 7000), 1) * (1.2 * np.abs(np.sin(pi2 * 50 * t)) + .3) + .35 * filt(buzz.astype(np.float32), 'high', 300, 1)) * filt(arc, 'low', 700, 1); moving(x.astype(np.float32) * .15, at(*WS.WELD), 2.2, 22.5, 34)
+    y = filt(noise(seed=72), 'band', (2300, 7600), 1) + .5 * np.sin(pi2 * np.cumsum(1480 + 60 * np.sin(pi2 * 1.3 * t) + 25 * filt(noise(seed=73), 'low', 20, 1) * 30) / SR) + .3 * np.sin(pi2 * np.cumsum(2960 + 120 * np.sin(pi2 * 1.3 * t)) / SR); moving(y.astype(np.float32) * .10, at(*WS.GRIND), 2.0, 21.5, 32.5)
+    moving((np.sign(np.sin(pi2 * 52 * t)) * .3 + np.sin(pi2 * 104 * t) * .4 + filt(noise(seed=74), 'band', (80, 500), 1) * .5).astype(np.float32) * .10, at(26, -2, 1), 4.0, 20.5, 36); fan = filt(noise(seed=75), 'band', (110, 900), 1) * (1 + .5 * np.sin(pi2 * 23 * t)); moving((fan * .30).astype(np.float32), at(9, 0, 1.4), 4.0, 22.5, 34)
+    for k in np.arange(23.4, 31.4, .52): q = Q(.24); FX.put((np.sin(pi2 * 1240 * q) * np.hanning(len(q)) ** .3).astype(np.float32), k, .018, .5, .3)
     q = Q(.5); FX.put(filt(noise(len(q)), 'band', (90, 1300), 1) * (np.exp(-((q - .24) / .07) ** 2)).astype(np.float32), float(camera.t_at_u(299.3)) - .24, .42, 0, .2)      # under the pipe bridge
 
 
@@ -236,8 +235,8 @@ def under_ground():
 
 
 def basilica():
-    for k, f in enumerate((146.8, 220.0, 174.6, 196.0, 146.8, 220.0, 174.6)): FX.put(bell(f, 6.0), 53.6 + k * BAR, .085, -.3 + .1 * k, .9)
-    q = Q(4.0); FX.put(filt(noise(len(q)), 'band', (500, 5000), 1) * (np.exp(-((q - 1.6) / .8) ** 2)).astype(np.float32), 51.6, .05, 0, .3)      # the pond
+    for k, f in enumerate((146.8, 220.0, 174.6, 196.0, 146.8, 220.0, 174.6)): FX.put(bell(f, 6.0), 46.5 + k * BAR, .085, -.3 + .1 * k, .9)
+    q = Q(4.0); FX.put(filt(noise(len(q)), 'band', (500, 5000), 1) * (np.exp(-((q - 1.6) / .8) ** 2)).astype(np.float32), 44.6, .05, 0, .3)      # the pond
 
 
 def fireworks():
@@ -262,7 +261,7 @@ if __name__ == '__main__':
     import multiprocessing as mp
     out = sys.argv[1] if len(sys.argv) > 1 else 'soundtrack.wav'; rm = lambda x: float(np.sqrt((x ** 2).mean()))
     with mp.get_context('fork').Pool(3) as pool:
-        for r in pool.imap(part, [('score',), ('air', 'jet', 'passes', 'voices', 'fireworks'), ('the_star', 'works', 'tram', 'under_ground', 'basilica')]):
+        for r in pool.imap(part, [('score',), ('air', 'jet', 'passes', 'voices', 'fireworks'), ('the_trench', 'works', 'tram', 'under_ground', 'basilica')]):
             for B, x, w in zip((MUS, DRM, FX), r[:3], r[3:]):
                 if x is not None: B.x += x
                 if w is not None: B.w += w

@@ -1,8 +1,8 @@
-# Barcelona bei Nacht: Jagd auf eine Sternschnuppe
+# Barcelona bei Nacht
 
-![Torre Glòries mit Feuerwerk](vorschau/bild_7_Torre_Glories.jpg)
+![Gran Via als Graben](vorschau/bild_8_Gran_Via.jpg)
 
-Zwei Minuten, eine einzige Kamerafahrt ohne Schnitt. Eine Sternschnuppe fällt aus dem All auf Barcelona, und die Kamera jagt ihr hinterher: in Schwüngen über die Promenade, an Balkonen entlang, durch einen Funkenregen, in die Metro, senkrecht an der Sagrada Família hoch, kopfüber wieder hinunter, neben einer Straßenbahn her, um die Torre Glòries herum und zurück ins All.
+Zwei Minuten, eine einzige Kamerafahrt ohne Schnitt, gebaut nach dem Ablauf der Todesstern‑Vorlage: ein ruhiger Blick aus dem All, Sturz auf die Stadt, tief und rasend schnell durch die Straßen, Vollbremsung an Rohren, Lüftern und Funken, durch die Metro, an der Sagrada Família hoch und kopfüber wieder hinunter, über die Kante in den Graben der Gran Via mit Brücken, Lichtringen und Dampf, dicht am Flugzeug vorbei und zurück ins All.
 
 Alles ist echte 3D‑Geometrie, gebaut aus Karten‑ und Höhendaten. Es gibt kein Bild‑ oder Videomaterial von Dritten, und über dem Bild liegt keine Schrift.
 
@@ -29,7 +29,7 @@ Du brauchst zwei Dateien: **`barcelona-render-kit.zip`** und **`START.ipynb`**. 
 2. Auf das **Hochladen‑Symbol** (Pfeil nach oben) tippen und `barcelona-render-kit.zip` auswählen. Fragt Jupyter wegen der Größe nach („Large file size warning“), auf **Upload** tippen. Danach genauso `START.ipynb` hochladen.
 3. **START.ipynb** öffnen: antippen, dann oben auf **Open**. In manchen Versionen öffnet sie sich nach dem Hochladen von selbst.
 4. Ist links die Dateiliste im Weg, ganz links auf das **Ordner‑Symbol** tippen, dann klappt sie zu.
-5. In das graue Feld tippen und bei `PREIS` den Stundenpreis deiner Maschine eintragen. Dann oben auf **▶**.
+5. In das graue Feld tippen und bei `PREIS` den Stundenpreis deiner Maschine eintragen. Für 4K bei `SCHAERFE` `'4K'` hinschreiben und die `GRENZE` auf 10 setzen. Dann oben auf **▶**.
 
 Das war's. Die Maschine richtet sich ein, rechnet ein paar Testbilder, bestimmt daraus Zeit und Kosten, wählt die beste Qualität, die in deine Grenze passt (voreingestellt höchstens 6 $ und 11 Stunden), und rendert los. Du kannst den Browser schließen.
 
@@ -61,7 +61,7 @@ Schätzung für **eine RTX 4090 zu 0,45 $ pro Stunde** (Preisstand Dezember 2026
 | Full HD, 64 Samples (etwas weicher) | 2 – 6 h | 1 – 3 $ |
 | 4K, 96 Samples | 7 – 18 h | 3 – 8 $ |
 
-4K geht über das Terminal: `W=3840 H=2160 MAXH=20 bash film/barcelona/start.sh 0.45 9`, und dazu 120 GB Festplatte mieten.
+4K stellst du in `START.ipynb` bei `SCHAERFE` ein. Mit 60 GB Festplatte speichert die Maschine die Bilder platzsparend, mit 120 GB in voller Qualität. Im Terminal geht es so: `W=3840 H=2160 MAXH=24 bash film/barcelona/start.sh 0.45 10`.
 
 ---
 
@@ -69,20 +69,21 @@ Schätzung für **eine RTX 4090 zu 0,45 $ pro Stunde** (Preisstand Dezember 2026
 
 | Zeit | Was passiert |
 |---|---|
-| 0:00 | Im All über der Erde bei Nacht, die Sternschnuppe schießt am Objektiv vorbei |
-| 0:07 | Sturz durch die Wolken auf Barcelona |
-| 0:13 | Promenade Lluís Companys: dicht über den Köpfen, hoch über die Laternen, durch den Arc de Triomf |
-| 0:23 | Passeig de Sant Joan: gekippt an den Balkonen entlang |
-| 0:27 | Nachtbaustelle: großes Rohr, Schweißer, Funkenregen, riesige Lüfter, unter der Rohrbrücke durch |
-| 0:33 | Über die Baumkronen, durch die Lichterbögen, kopfüber die Metrotreppe hinunter |
-| 0:41 | Metro: Bahnhof, Fahrt mit der L2, Rolltreppe |
-| 0:52 | Über den Teich, senkrecht an der Sagrada Família hoch, zwischen den Türmen durch |
-| 1:02 | Die Sternschnuppe zündet den Stern auf dem Marienturm an |
-| 1:06 | Kopfsprung hinunter in den Carrer de la Marina, unter Lichterketten und Leuchtsternen |
-| 1:20 | Avinguda Diagonal: Nachtmarkt, Überholmanöver neben der Straßenbahn, wieder unter die Bäume |
-| 1:27 | Torre Glòries: im Korkenzieher um den Turm, Feuerwerk |
-| 1:40 | Zurück ins All, an einem Flugzeug vorbei |
-| 1:55 | Die Sternschnuppe verschwindet hinter der Erde, die Sonne geht auf |
+| 0:00 | Ruhiger Blick auf Europa bei Nacht, eine Raumstation zieht vorbei |
+| 0:05 | Sturz durch die Wolken auf Barcelona, dicht an einem Flugzeug vorbei |
+| 0:13 | Promenade Lluís Companys: knapp über den Köpfen, an den Laternen entlang, durch den Arc de Triomf |
+| 0:22 | Passeig de Sant Joan: an den Balkonen entlang |
+| 0:27 | Nachtbaustelle: Vollbremsung an Rohr, Lüftern und Schweißfunken, dann Vollgas unter der Rohrbrücke durch |
+| 0:32 | Tief über den Boulevard, durch die Lichterbögen, die Metrotreppe hinunter |
+| 0:37 | Metro: Bahnhof, Fahrt mit der L2, Rolltreppe |
+| 0:46 | Über den Teich, senkrecht an der Sagrada Família hoch, zwischen den Türmen durch, um das Kreuz herum |
+| 0:58 | Kopfsprung hinunter in den Carrer de la Marina, unter Lichterketten und Leuchtsternen |
+| 1:07 | Avinguda Diagonal: Nachtmarkt, neben der Straßenbahn her, wieder unter die Bäume |
+| 1:17 | Zwischen den Häusern auf die Torre Glòries zu, Feuerwerk, eng um den Turm |
+| 1:25 | Über die Kante in den Graben der Gran Via: Brücken, Schienen, tausende Lichter, drei Lichtringe, Dampfwolke |
+| 1:39 | Aus dem Graben heraus, unter einem Flugzeug durch und daran vorbei |
+| 1:42 | Zurück ins All |
+| 1:54 | Hinter der Erde geht die Sonne auf |
 
 ---
 
@@ -95,7 +96,8 @@ Nach jeder Änderung `python build.py` (etwa zwei Minuten). Sind schon Bilder ge
 | Wunsch | Datei | Stelle |
 |---|---|---|
 | Kamerafahrt, Tempo, Neigung, Helligkeit | `camera.py` | `WAY` (Zeit, Position, Brennweite, Belichtung), `LEAN`, `SPIN`, `LOOK` |
-| Sternschnuppe: Weg, Schweif, Glitzer | `camera.py`, `star.py` | `LEAD`, `WIND`, `DART`, `STAR`; `TAIL`, `GLITTER` |
+| Graben der Gran Via: Wände, Brücken, Ringe, Dampf, Drohnen | `trench.py` | `RINGS`, `GANTRY`, `TRUSS`, `STEAM`, `DRONES` |
+| Raumstation, Flugzeuge | `station.py`, `extras.py` | `T0`, `T1`; `AIR_2`, in `camera.py` `airliner` |
 | Baustelle, Schweißer, Funken | `worksite.py` | `WELD`, `GRIND`, `particles` |
 | Straßenbahn, Nachtmarkt, Lichterketten, Kran, Feuerwerk | `details.py` | `TRAMS`, `STALL_S`, `chains`, `crane`, `bursts` |
 | Erde, Wolken, Sonnenaufgang | `orbit.py` | |
@@ -114,4 +116,4 @@ Diese Angaben gehören beim Veröffentlichen in die **Videobeschreibung** (im Fi
 
 > Map data © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Terrain: Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. City lights: GeoNames (CC BY 4.0), Natural Earth. Human base mesh: MakeHuman (CC0). Made with Blender.
 
-Die Sagrada Família ist mit Jesus‑Turm und Kreuz gezeigt, die Fassadendetails sind frei interpretiert. Baustelle, Nachtmarkt, Lichterbögen, Leuchtsterne, Laternen auf dem Teich, Feuerwerk und die Werbung in Metro und Haltestellen sind erfunden.
+Die Sagrada Família ist mit Jesus‑Turm und Kreuz gezeigt, die Fassadendetails sind frei interpretiert. Baustelle, Nachtmarkt, Lichterbögen, Leuchtsterne, Laternen auf dem Teich, Feuerwerk und die Werbung in Metro und Haltestellen sind erfunden. Der Graben der Gran Via liegt an der echten Stelle, mit den echten Brücken, ist aber tiefer als in Wirklichkeit und frei ausgestattet.

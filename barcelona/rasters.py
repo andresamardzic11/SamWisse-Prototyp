@@ -16,7 +16,7 @@ def put(im, kind, tag):
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, 'data')
 CACHE = os.environ.get('BCN_CACHE', os.path.join(os.path.dirname(HERE), 'cache')); os.makedirs(CACHE, exist_ok=True)
 Image.MAX_IMAGE_PIXELS = None
-INNER = (-1750., -2250., 2050., 1550., 7168)     # x0, y0, x1, y1, pixels wide
+INNER = (-1750., -2250., 2250., 2150., 7168)     # x0, y0, x1, y1, pixels wide
 OUTER = (-8600., -5200., 7000., 6500., 6240)
 LIGHT_MAX = 6.0
 

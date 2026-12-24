@@ -81,7 +81,7 @@ def ground(C):
     # docks and lakes are holes with their own water surface
     a = rasters.load('areas'); W = [shapely.Polygon(r[0]).buffer(0) for i, r in rasters.polys(a) if a['kind'][i] == 7 and terrain.zeff(*r[0].mean(0)) < .5]; W = shapely.unary_union([w for w in W if w.area > 30]); near = shapely.box(*rasters.OUTER[:4])
     import camera
-    tri(land.difference(W).difference(shapely.unary_union(camera.openings())), 0.0, 0)
+    tri(land.difference(W).difference(shapely.unary_union(camera.openings() + fp.trench_holes())), 0.0, 0)
     # sloping shore so the land does not end in a knife edge
     for q in (land.geoms if hasattr(land, 'geoms') else [land]):
         for ring in [q.exterior] + list(q.interiors):
@@ -94,7 +94,7 @@ def ground(C):
     # hills
     gx, gy, z = terrain.grid_xyz(); ny, nx = z.shape; V = np.c_[gx.ravel(), gy.ravel(), z.ravel() + np.where(z.ravel() > .02, 0, -.6)]; i, j = np.meshgrid(np.arange(ny - 1), np.arange(nx - 1), indexing='ij'); F = np.stack([i * nx + j, i * nx + j + 1, (i + 1) * nx + j + 1, (i + 1) * nx + j], -1).reshape(-1, 4)
     F = F[(z.ravel()[F] > .02).any(1)]; hm = MB(); hm.add((V, F), 0, smooth=True); hm.obj('Hills', [L['hill']], C)
-    wm = MB(); R_ = 45000; sq = shapely.box(-R_, -R_, R_, R_).difference(shapely.box(-900, -500, 900, 1500)); tri(sq, -1.3, 0, wm); wm.obj('Sea', [L['sea']], C)
+    wm = MB(); R_ = 45000; sq = shapely.box(-R_, -R_, R_, R_).difference(shapely.unary_union([shapely.box(-900, -500, 900, 1500), shapely.LineString([fp.gran(fp.TRENCH[0] - 90, 0), fp.gran(fp.TRENCH[1] + 90, 0)]).buffer(30, cap_style='flat')])); tri(sq, -1.3, 0, wm); wm.obj('Sea', [L['sea']], C)
 
 
 FAR = 380.0      # metres from the flight path
@@ -115,7 +115,7 @@ def glint_group():
 
 
 def lamps(C):
-    L = np.load(f'{rasters.CACHE}/lamps.npy'); d = dist_to_path(L); hz = shapely.unary_union(hero.ZONES).buffer(-14); keep = ~shapely.contains_xy(hz, L[:, 0], L[:, 1]) & (L[:, 5] > 0); L = L[keep]; d = d[keep]; rng = np.random.default_rng(2)
+    L = np.load(f'{rasters.CACHE}/lamps.npy'); d = dist_to_path(L); hz = shapely.unary_union(hero.ZONES).buffer(-14); gs, go = fp.to_gran(L[:, :2]); keep = ~shapely.contains_xy(hz, L[:, 0], L[:, 1]) & (L[:, 5] > 0) & ~((np.abs(go) < fp.TRENCH[2] + .6) & (gs > fp.TRENCH[0] - 3) & (gs < fp.TRENCH[1] + 3)); L = L[keep]; d = d[keep]; rng = np.random.default_rng(2)
     f = (d < 4200) | (rng.random(len(d)) < .6); L = L[f]; z = terrain.zeff(L[:, 0], L[:, 1]) + L[:, 2]
     tint = nt_kelvin_vec(L[:, 4])
 
@@ -218,10 +218,12 @@ def far_trees(C):
         if g.area < 900 or shapely.LineString(fp.PLAN_LINE).distance(shapely.Point(c)) > 2300: continue
         x0, y0, x1, y1 = g.bounds; n = int(min((x1 - x0) * (y1 - y0) / (95 if a['kind'][i] == 2 else 210), 6000)); q = rng.uniform((x0, y0), (x1, y1), (n, 2)); q = q[shapely.contains_xy(g, q[:, 0], q[:, 1])]; ex += [w for w in q if (int(w[0] // 9), int(w[1] // 9)) not in cell]
     if ex: ex = np.array(ex); ex = ex[~shapely.contains_xy(hz, ex[:, 0], ex[:, 1])]; p = np.concatenate([p, ex])
+    gs, go = fp.to_gran(p); p = p[~((np.abs(go) < fp.TRENCH[2] + 3.4) & (gs > fp.TRENCH[0] - 6) & (gs < fp.TRENCH[1] + 6))]      # none in the trench of the Gran Via
+    import camera, street; from scipy.spatial import cKDTree
+    T = camera.T_(); way = T['pos'][(T['t'] > 76.4) & (T['t'] < 103) & (T['pos'][:, 2] < 40)]; low = way[way[:, 2] < 19]; p = p[cKDTree(low[:, :2]).query(p)[0] > 5.5]      # and none that the camera would hit on its way to the tower
     n = len(p); far = dist_to_path(p) > FAR; ix, yw, sc = rng.integers(0, 5, n), rng.uniform(0, 6.28, n), rng.uniform(.75, 1.25, n); Q = np.c_[p, terrain.zeff(p[:, 0], p[:, 1])]
     # the camera sinks through the treetops of the Ciutadella: trees close to it get real branches and leaves
-    import camera, street; from scipy.spatial import cKDTree
-    T = camera.T_(); air = ((T['t'] < camera.at(57)) | (T['t'] > camera.at(76))) & (T['pos'][:, 2] < 400); mid = cKDTree(T['pos'][air]).query(Q + (0, 0, 6))[0] < 115; L2 = lib_coll('LIB park trees')
+    air = ((T['t'] < camera.at(57)) | (T['t'] > camera.at(76))) & (T['pos'][:, 2] < 400); mid = cKDTree(T['pos'][air]).query(Q + (0, 0, 6))[0] < 115; L2 = lib_coll('LIB park trees')
     for k in range(5): lib_obj(L2, f"parktree{k}", street.plane_tree(60 + k, (9.4, 8.4, 10.2, 8.9, 9.8)[k], (7600, 6400, 8400, 7000, 8000)[k], 1.75), [tr, lf])
     for nm, lb, m in (('City Trees', lib, ~far & ~mid), ('City Trees Far', lib, far), ('Park Trees', L2, mid)): scatter(nm, lb, Q[m], idx=ix[m], yaw=yw[m], scale=sc[m] * (1.2 if lb is L2 else 1), coll_=C)
     print('far trees', n, 'of which far', int(far.sum()), 'close to the camera', int(mid.sum()))

@@ -1,13 +1,13 @@
 """Does the camera fly through anything?   python check_hits.py [near]        lists every surface it crosses or passes closer than `near` metres (.45)
-Exact, against the real triangles: first everything that stands still (20 seconds), then people, cars, bikes and trains frame by frame (4 minutes; STILL=1 leaves that out)."""
+Exact, against the real triangles: first everything that stands still (20 seconds), then people, cars, bikes and trains frame by frame (7 minutes; STILL=1 leaves that out, FROM=900 TO=1100 checks only these frames)."""
 import os, sys, time, numpy as np, bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from scipy.spatial import cKDTree
 import camera
-NEAR = float(sys.argv[1]) if len(sys.argv) > 1 else .45; F0, F1 = 181, 2552; HERE = os.path.dirname(os.path.abspath(__file__)); t0 = time.time()
+NEAR = float(sys.argv[1]) if len(sys.argv) > 1 else .45; F0, F1 = int(os.environ.get('FROM', 181)), int(os.environ.get('TO', 2552)); HERE = os.path.dirname(os.path.abspath(__file__)); t0 = time.time()
 bpy.ops.wm.open_mainfile(filepath=HERE + '/../cache/master.blend'); s = bpy.context.scene; s.render.use_simplify = True; s.render.simplify_subdivision = 0; T = camera.T_(); P = T['pos']; J = int(np.argmax(T['after']))      # J: the hidden jump in the tunnel
-OK = ('Star Tail', 'Star Glitter', 'Star Glow', 'Clouds')      # the shooting star's own trail, and the clouds on the way down
+OK = ('Clouds', 'Trench Steam', 'Trench Beams')      # the clouds on the way down, the steam, the light on the road
 
 
 def triangles(ob):
@@ -41,7 +41,7 @@ def note(hit, k, m, f):
     if m < NEAR and (k not in hit or m < hit[k][0]): hit[k] = (m, f)
 
 
-def moves(o): return any(m.type == 'NODES' and m.node_group and m.node_group.name.startswith(('Mover', 'Loop')) for m in o.modifiers) or any(k in o.name for k in ('People', 'Standing', 'Seated', 'Train', 'Tram', 'Doors', 'Crew'))
+def moves(o): return any(m.type == 'NODES' and m.node_group and m.node_group.name.startswith(('Mover', 'Loop')) for m in o.modifiers) or any(k in o.name for k in ('People', 'Standing', 'Seated', 'Train', 'Tram', 'Doors', 'Crew', 'Station', 'Tunnel', 'Drone', 'Airliner'))
 
 
 def meshes(): return ((i.object, i.matrix_world.copy(), i.parent.name if i.is_instance and i.parent else i.object.name) for i in bpy.context.evaluated_depsgraph_get().object_instances if i.object.type == 'MESH' and i.object.data and len(i.object.data.polygons))

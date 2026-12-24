@@ -22,15 +22,15 @@ def conflicts(ME, T, R=60., near=25.):
     """-> {(a, b): (gap, time, distance to the camera)}   a, b = (what, number)"""
     cam = camera.T_(); hit = {}; ix = {'car': get(ME['Hero Traffic'], 'idx'), 'ring': get(ME['Ring Traffic'], 'idx')}; ST = [(get(ME[n], 'position')[:, :2], n) for n in STILL if n in ME]
     def note(a, b, g, t, d): k = (a, b); hit[k] = min(hit.get(k, (9., 0., 0.)), (float(g), float(t), float(d)))
-    for t in np.arange(12.5, 97, .125):
-        if camera.T_GATE + .6 < t < 51.8 or 55.0 < t < 68.6: continue
+    for t in np.arange(12.5, 78, .125):
+        if camera.T_GATE + .6 < t < 45.2 or 48.2 < t < 59.4: continue
         c = cam['pos'][int(t * 24)][:2]; veh, pts = [], []
         for w, (A, dt) in T.items():
             q = at(A, dt, t); d = np.hypot(*(q[:, :2] - c).T)
             for i in np.where((q[:, 3] > .5) & (d < R + 5))[0]:
                 if 'walker' in w: pts.append((*q[i, :2], (w, int(i))))
                 else: k = ix[w][i] if w in ix else 0; veh.append((*q[i, :3], *((1.7, .5) if w == 'bike' else (LEN[k], WID[k])), (w, int(i))))
-        if 74 < t < 92: import details; veh += [q for q in details.tram_at(t) if math.hypot(q[0] - c[0], q[1] - c[1]) < R + 40]
+        if 64 < t < 78: import details; veh += [q for q in details.tram_at(t) if math.hypot(q[0] - c[0], q[1] - c[1]) < R + 40]
         for P, n in ST: pts += [(*P[i], (n, int(i))) for i in np.where(np.hypot(*(P - c).T) < R + 5)[0]]
         P = np.array([p[:2] for p in pts]).reshape(-1, 2)
         for x, y, a, L, W, nm in veh:
