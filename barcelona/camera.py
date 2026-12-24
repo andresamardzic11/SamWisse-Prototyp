@@ -14,6 +14,7 @@ import flightplan as fp
 FPS, SECONDS = 24, 120
 FRAMES = FPS * SECONDS
 T_JUMP = 65.5          # the invisible cut, in the middle of the tunnel
+T_SPLINE = 83.2        # from here on nothing is in the way
 
 # ---- metro set frames: local x = travel direction, y = left, z = up, origin = top of the entrance stairs
 A_ORG = np.array([*fp.uv(552.0, -2.0), .14]); A_ANG = math.atan2(fp.U[1], fp.U[0])
@@ -105,7 +106,10 @@ def track(sway=1.0):
     """-> dict with per-frame arrays: local/world position, rotation matrices, lens, exposure"""
     tk = np.array([w[0] for w in WAY]); P = np.array([w[1] for w in WAY]); L = np.array([w[2] for w in WAY]); t = np.arange(-FPS * 2, FRAMES + FPS * 2) / FPS
     # centripetal feel without overshoot: monotone interpolation in time, then smoothing keeps the acceleration gentle
-    def curve(Y, s): y = np.stack([PchipInterpolator(tk, Y[:, i], extrapolate=True)(np.clip(t, 0, SECONDS)) for i in range(Y.shape[1])], 1); return smooth(y, s)
+    # in the open air around the towers a real spline flies rounder circles; it takes over between T_SPLINE and the next point
+    def curve(Y, s):
+        u = np.clip(t, 0, SECONDS); y = PchipInterpolator(tk, Y)(u); k = tk >= T_SPLINE - 3.5; w = np.clip((u - T_SPLINE) / 3.0, 0, 1)[:, None]; w = w * w * (3 - 2 * w)
+        return smooth(y * (1 - w) + CubicSpline(tk[k], Y[k], bc_type='natural')(np.maximum(u, tk[k][0])) * w, s)
     tight = np.interp(t, [0, 54, 57, 75, 79, 86, 120], [15, 11, 5.5, 5.5, 9, 16, 26])      # smoothing radius in frames, small in the narrow metro
     def smooth(y, s): lv = [6, 10, 16, 26]; ys = np.stack([gaussian_filter1d(y, k * s, axis=0, mode='nearest') for k in lv]); w = np.clip(tight, lv[0], lv[-1]); i = np.clip(np.searchsorted(lv, w, side='right') - 1, 0, len(lv) - 2); f = ((w - np.array(lv)[i]) / (np.array(lv)[i + 1] - np.array(lv)[i]))[:, None]; k = np.arange(len(t)); return ys[i, k] * (1 - f) + ys[i + 1, k] * f
     p = curve(P, 1.0); q = curve(L, 1.15); ln = gaussian_filter1d(PchipInterpolator(tk, [w[3] for w in WAY])(np.clip(t, 0, SECONDS)), 14); ex = gaussian_filter1d(PchipInterpolator(tk, [w[4] for w in WAY])(np.clip(t, 0, SECONDS)), 10)
