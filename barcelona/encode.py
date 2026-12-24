@@ -1,7 +1,8 @@
 """Frames -> finished film: sound, title, credits.
 
 python encode.py ../frames/final ../output/barcelona.mp4 [--fps 24] [--step 1] [--crf 16] [--no-title] [--audio soundtrack.wav]
---step 2 when only every second frame was rendered (the missing ones are interpolated)."""
+--step 2     only every second frame was rendered, the missing ones are interpolated
+--start 960 --count 120     only a piece of the film, with the right piece of sound"""
 import argparse, os, subprocess, sys, tempfile, glob
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -43,6 +44,6 @@ if not a.no_title and dur > 100:
     for fn, t0, t1 in cards:
         cmd += ['-loop', '1', '-t', f'{dur:.3f}', '-i', fn]; flt.append(f'[{n}:v]format=rgba,fade=in:st={t0}:d=1.1:alpha=1,fade=out:st={t1 - 1.2}:d=1.2:alpha=1[c{n}]'); flt.append(f'[{v}][c{n}]overlay=0:0:shortest=1[v{n}]'); v = f'v{n}'; n += 1
     flt.append(f'[{v}]fade=in:st=0:d=1.2,fade=out:st={dur - 1.6}:d=1.6[vf]'); v = 'vf'
-if a.audio: cmd += ['-i', a.audio]
+if a.audio: cmd += ['-ss', f'{(a.start - 1) / a.fps:.3f}', '-i', a.audio]          # a piece from the middle gets the matching piece of sound
 cmd += ['-filter_complex', ';'.join(flt), '-map', f'[{v}]'] + (['-map', f'{n}:a', '-c:a', 'aac', '-b:a', '256k', '-shortest'] if a.audio else []) + ['-c:v', 'libx264', '-preset', a.preset, '-crf', str(a.crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-r', str(a.fps), a.out]
 os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True); subprocess.run(cmd, check=True); print('written', a.out, f'{os.path.getsize(a.out) / 1e6:.1f} MB, {dur:.1f} s, {W}x{H}')

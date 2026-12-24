@@ -55,14 +55,22 @@ bash barcelona/gpu/benchmark.sh 0.45
 
 `0.45` durch den Stundenpreis deiner Maschine ersetzen. Nach ein paar Minuten steht da, wie viele Stunden und Dollar der ganze Film auf genau dieser Maschine kostet.
 
-### 4. Rendern
+### 4. Probestück ansehen (5 Sekunden Film, wenige Cent)
+
+```bash
+START=960 END=1080 bash barcelona/gpu/render_all.sh
+```
+
+Danach liegt `output/piece_960-1080_1920x1080.mp4` bereit, mit Ton. So siehst du die echte Endqualität, bevor du den ganzen Film bezahlst. Die Bilder werden später nicht noch einmal gerechnet.
+
+### 5. Ganzen Film rendern
 
 ```bash
 nohup bash barcelona/gpu/render_all.sh > render.log 2>&1 &
 tail -f render.log
 ```
 
-Das Browserfenster darf danach zu. Bricht etwas ab, einfach denselben Befehl nochmal starten: fertige Bilder bleiben erhalten. Am Ende liegt der Film mit Ton in `output/barcelona_1920x1080.mp4`.
+Das Browserfenster darf danach zu. Bricht etwas ab, einfach denselben Befehl nochmal starten: fertige Bilder bleiben erhalten. Am Ende glättet das Skript das restliche Flimmern (`smooth.py`), setzt Titel, Abspann und Ton dazu und legt den Film in `output/barcelona_1920x1080.mp4`.
 
 **Herunterladen und danach die Maschine löschen („Destroy“, nicht nur „Stop“)** – sonst läuft die Uhr weiter.
 
@@ -73,7 +81,7 @@ Schätzung für **eine RTX 4090 zu 0,45 $ pro Stunde** (Preisstand Dezember 2026
 | Qualität | Rechenzeit | Kosten |
 |---|---|---|
 | Full HD, 128 Samples (**Empfehlung**) | 3 – 7 h | 1,50 – 3,50 $ |
-| Full HD, 64 Samples (schneller, flimmert eher) | 2 – 5 h | 1 – 2,50 $ |
+| Full HD, 64 Samples (`render_all.sh 1920 1080 64`, etwas weicher) | 2 – 5 h | 1 – 2,50 $ |
 | 4K, 96 Samples | 7 – 16 h | 3 – 7,50 $ |
 
 Eine RTX 5090 ist etwa 40 % schneller, kostet aber meist mehr. Auch eine RTX 3090 funktioniert, der Benchmark zeigt, was günstiger kommt. Bei Karten ab 20 GB laufen automatisch zwei Bilder gleichzeitig, das spart Geld.
@@ -103,7 +111,7 @@ Nach jeder Änderung `python build.py` (etwa eine Minute). Ein einzelnes Bild zu
 | Lichterketten, Laternen, Terrassen, Bäume | `street.py` | `garlands`, `street_lights`, `TERR`, `trees` |
 | Beleuchtung der Sagrada Família | `sagrada.py` | `lights` |
 | Himmel, Dunst, Farblook | `city.py` `sky`, `mats.py` `fog_group`, `look.py` | |
-| Musik und Geräusche | `soundtrack.py` | oder beim Zusammensetzen eine eigene Datei: `encode.py … --audio meine_musik.wav` |
+| Musik und Geräusche | `soundtrack.py` | oder eigene Musik (120 Sekunden) als `output/soundtrack.wav` ablegen, bevor der Film gerendert wird |
 | Titel und Abspann | `encode.py` | `cards`, ganz weglassen mit `--no-title` |
 
 `check_path.py` und `check_hits.py` prüfen, ob die Kamera irgendwo durch ein Haus, ein Auto oder einen Menschen fliegt.

@@ -17,4 +17,8 @@ done
 alive() { for p in "${PIDS[@]}"; do kill -0 "$p" 2>/dev/null && return 0; done; return 1; }
 while alive; do sleep "${EVERY:-30}"; echo "$(date +%H:%M)  $(count) of $TOTAL frames   $(grep -h '^frame' "$OUT"/worker0.log | tail -n 1)"; done
 wait; C=$(count); echo "$C of $TOTAL frames finished"
-if [ "$C" -ge 2880 ]; then bash gpu/finish.sh "$W" "$H"; elif [ "$C" -lt "$TOTAL" ]; then echo "not complete: start the same command again, or look into $OUT/worker0.log"; fi
+if [ "$C" -ge 2880 ]; then bash gpu/finish.sh "$W" "$H"; elif [ "$C" -lt "$TOTAL" ]; then echo "not complete: start the same command again, or look into $OUT/worker0.log"
+else        # only a piece was asked for
+  mkdir -p ../output; [ -f ../output/soundtrack.wav ] || ../.venv/bin/python soundtrack.py ../output/soundtrack.wav > /dev/null
+  ../.venv/bin/python encode.py "$OUT" "../output/piece_${START}-${END}_${W}x${H}.mp4" --start "$START" --count "$TOTAL" --audio ../output/soundtrack.wav --no-title --crf 15 2> /dev/null
+fi
