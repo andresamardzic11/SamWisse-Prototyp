@@ -1,5 +1,6 @@
-"""Placa de Tetuan, the last second before the metro: a tunnel of light arches over the bike lane, trees wrapped in fairy lights, people who stop to look.
-Has its own random numbers and its own objects, so changes here leave the rest of the film as it is."""
+"""The two squares with special lights. build(): Placa de Tetuan, the last second before the metro: a tunnel of light arches over the bike lane, trees wrapped in fairy lights, people who stop to look.
+gaudi(): Placa de Gaudi in front of the basilica: lanterns floating on the pond, trees with fairy lights and floodlights, glowing globes in the grass.
+Both have their own random numbers and their own objects, so changes here leave the rest of the film as it is."""
 import math
 import numpy as np, bpy, shapely
 from kit import *
@@ -90,3 +91,44 @@ def build(C, ctx, lib):
     W = np.array(W); n = len(W); k = rng.integers(0, 12, n); tab = movers.table('Plaza Table', movers.straight(W[:, :3], W[:, 3], W[:, 4], 121.0, W[:, 5]), C)
     import people as P
     movers.mover('Plaza Walkers', lib['walk'], tab, 121.0, np.arange(n), C, idx=k, stride=np.asarray(lib['stride'])[k], ph0=rng.random(n), phases=P.NP, rot0=(0, 0, pi / 2), scale=rng.uniform(.95, 1.05, n), rnd=rng.random(n)); print('plaza: standing', len(S), 'walking', n)
+
+
+# ---------------------------------------------------------------------------------------------------- Placa de Gaudi
+WATER = -.16; DARK, PAPER, LENS = range(3)
+
+
+def spread(rng, inside, n, gap, clear, tries=9000):
+    """up to n points inside a polygon, at least `gap` apart (a little more here, a little less there) and away from the discs `clear` = (x, y, r)"""
+    x0, y0, x1, y1 = inside.bounds; out = []; clear = np.asarray(clear, float).reshape(-1, 3)
+    for _ in range(tries):
+        if len(out) >= n: break
+        q = rng.uniform((x0, y0), (x1, y1)); g = gap * rng.choice([.55, 1.0, 1.7])
+        if shapely.contains_xy(inside, *q) and (np.hypot(*(clear[:, :2] - q).T) > clear[:, 2]).all() and all(np.hypot(*(q - o)) > g for o in out): out.append(q)
+    return np.array(out).reshape(-1, 2)
+
+
+def gaudi(C, ctx):
+    rng = np.random.default_rng(1852); cam = camera.T_(); f = np.arange(1790, 1996, 5); way = cam['pos'][f]; yaw = cam['yaw'][f]
+    # lanterns on the water: a wooden tray with a paper shade, they drift a little during the shot
+    glow = lambda name, a, b, h, e: mat(name, lambda nt: nt.emission(nt.mix(nt.maprange(nt.sep(nt.node('ShaderNodeTexCoord').outputs['Object'])[2], 0, h, 0, 1), nt.mix(nt.attr('rnd', 'Fac', 'INSTANCER'), a, (1.0, .42, .20)), b), e))
+    paper = glow('Lantern Paper', (1.0, .47, .13), (.80, .20, .04), .30, 4.4); paper.cycles.emission_sampling = 'NONE'; LN = lib_coll('LIB lanterns')
+    for k, (r, h) in enumerate(((.13, .24), (.11, .30), (.15, .20))): m = MB(); m.add(box(.34, .34, .035, (0, 0, .015)), DARK); m.add(lathe([(r, .035), (r * 1.10, h * .55), (r * .92, h + .035)], 12), PAPER, smooth=True); m.add(lathe([(r * .92, h + .035), (r * .93, h + .05), (r * .70, h + .05)], 12), DARK); lib_obj(LN, f'n{k}', m, [mat('Furn Wood'), paper])
+    w = ctx['water']; pond = min((g for g in (w.geoms if hasattr(w, 'geoms') else [w])), key=lambda g: g.distance(shapely.Point(fp.POND))); q = spread(rng, pond.buffer(-1.3), 120, 1.9, [(*p[:2], 1.25) for p in cam['pos'][1850:1970:4]]); n = len(q); ob = scatter('Floating Lanterns', LN, np.c_[q, np.full(n, WATER)], rng.integers(0, 3, n), rng.uniform(0, 6.28, n), rng.uniform(.85, 1.2, n), C, rnd=rng.random(n))
+    for fr, d in ((1700, (-.25, -.10, 0)), (2060, (.25, .16, 0))): ob.location = d; ob.keyframe_insert('location', frame=fr)
+    for k, i in enumerate(rng.choice(n, min(n, 14), replace=False)): light(f'Lantern Light {k}', 'POINT', (*q[i], WATER + .42), 14, kelvin(2100), .12, C)
+    # trees that frame the basilica: the near ones get chains of lights on trunk and branches (same random tree, so the chain fits), the others floodlights from below
+    import tidy; me = bpy.data.objects['Hero Trees'].data; P, ix, rot, sc = (tidy.get(me, k) for k in ('position', 'idx', 'rot', 'scl')); d = P[:, None, :2] - way[None, :, :2]; r = np.hypot(d[..., 0], d[..., 1]); a = (np.arctan2(d[..., 1], d[..., 0]) - yaw[None] + pi) % (2 * pi) - pi; near = np.where((np.abs(a) < .82) & (r > 5), r, 999.).min(1); near[ix > 4] = 999
+    A = np.where(near < 37)[0]; B = np.where((near >= 37) & (near < 74))[0]; LC = lib_coll('LIB light chains'); fm = [emat('Chain Bulb', (1.0, .50, .16), 9.5, False)] * 3; ball = sphere(.021, 5, 3)
+    for k in range(5): limbs = []; ST.plane_tree(20 + k, (11.5, 12.5, 10.5, 13.0, 9.0)[k], 50, limbs=limbs); m = MB(); wrap(m, limbs, ball); lib_obj(LC, f'c{k}', m, fm)
+    scatter('Light Chains', LC, P[A], ix[A], rot[A, 2], sc[A], C); mid = np.array(fp.POND); print('Placa de Gaudi: lanterns', n, 'trees with light chains', len(A), 'with floodlights', len(B))
+    for k, i in enumerate(A): light(f'Chain Light {k}', 'POINT', P[i] + (0, 0, 5.0 * sc[i, 2]), 130, kelvin(2350), .6, C)
+    LF = lib_coll('LIB floodlight'); m = MB(); m.add(cyl((0, 0, 0), (0, 0, .14), .13, n=12), DARK); m.add(cyl((0, 0, .14), (0, 0, .15), .10, n=12), LENS); lib_obj(LF, 'f0', m, [mat('Furn Metal'), paper, emat('Flood Lens', (1.0, .62, .28), 30, False)]); at_ = []
+    from mathutils import Vector
+    for k, i in enumerate(B): e = mid - P[i, :2]; e = e / np.hypot(*e); p = P[i] + (*(e * 1.5), .16); at_.append(p - (0, 0, .15)); top = P[i] + (0, 0, 7.0); light(f'Flood {k}', 'SPOT', p + (0, 0, .03), 520, kelvin(2500), .08, C, Vector(top - p).to_track_quat('-Z', 'Y').to_euler(), spot_size=1.9, spot_blend=.7)
+    scatter('Flood Fixtures', LF, at_, 0, 0.0, 1.0, C)
+    # glowing globes in the grass on both sides of the way
+    G = lib_coll('LIB globes'); gm = emat('Globe', (1.0, .56, .22), 2.4, False)
+    for k, r in enumerate((.17, .25, .34)): m = MB(); m.add(sphere(r, 20, 14, (0, 0, r * .92)), 0, smooth=True); lib_obj(G, f'g{k}', m, [gm])
+    lawn = ctx['raised'].intersection(shapely.LineString(way[way[:, 0] > -200][:, :2]).buffer(19)).difference(pond.buffer(1.6)).difference(ctx['car'].buffer(1.5)); st = np.concatenate([tidy.get(bpy.data.objects['Standing People'].data, 'position')[:, :2], P[:, :2], tidy.get(bpy.data.objects['Street Furniture'].data, 'position')[:, :2], tidy.get(bpy.data.objects['Street Lamps'].data, 'position')[:, :2]]); st = st[np.hypot(*(st - way[14, :2]).T) < 60]
+    q = spread(rng, lawn, 26, 2.6, [(*p, 1.0) for p in st] + [(*p[:2], 2.6) for p in way]); k = rng.integers(0, 3, len(q)); ob = scatter('Globes', G, np.c_[q, np.full(len(q), KERB)], k, 0.0, 1.0, C); ob.visible_shadow = False; print('globes', len(q))
+    for j, (x, y) in enumerate(q): light(f'Globe Light {j}', 'POINT', (x, y, KERB + (.17, .25, .34)[k[j]]), (9, 16, 26)[k[j]], kelvin(2300), (.15, .22, .30)[k[j]], C)
