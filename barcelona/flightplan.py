@@ -49,6 +49,8 @@ GU = np.array([np.cos(_g), np.sin(_g)]); GN = np.array([-GU[1], GU[0]]); GV_ANGL
 TRENCH = (0.0, 1160.0, 11.0)                                                  # begin, end, half the width of the opening
 BRIDGES = ((251.0, 5.0), (515.0, 9.0), (782.0, 7.0), (919.0, 9.0))            # Rambla del Poblenou, Carrer de Bilbao, Carrer d'Espronceda, Carrer de Bac de Roda: place, half the width
 
+ROOFS = ((4, -79), (-52, -33), (-82, -136), (83, -48), (-74, -130))          # large flat roofs beside its begin that the camera skims over (trench.py puts machines and solar panels on them)
+
 
 def gran(s, o):
     return GO + np.multiply.outer(s, GU) + np.multiply.outer(o, GN)

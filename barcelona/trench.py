@@ -261,6 +261,39 @@ def fans(C):
     return m.mesh('Trench Rotor', [bpy.data.materials['Trench Steel'], bpy.data.materials['Trench Dark']])
 
 
+def roof_tiles():
+    """pieces of 13 x 9 metres: solar panels, skylights, machines with fans, ducts, cooling towers"""
+    out = []; SOL = STRIPE + 7
+    def solar(m, x, y, n=6):
+        a = .24; [m.add(box(1.04, 1.86, .035, (0, 0, 0)), SOL, T(x + (i - (n - 1) / 2) * 1.09, y, .62) @ R('x', a)) for i in range(n)]; [m.add(box(n * 1.09, .05, .05, (x, y + q * math.cos(a), .58 + q * math.sin(a))), STEEL) for q in (-.62, .62)]; [m.add(box(.05, .05, h, (x + s * n * .5, y + q, h / 2)), STEEL) for s in (-1, 0, 1) for q, h in ((-.62, .42), (.62, .72))]
+    def unit(m, x, y):
+        m.add(box(3.4, 2.1, 1.75, (x, y, 1.1)), WHITE); m.add(box(3.5, 2.2, .14, (x, y, .16)), DARK); [m.add(box(3.0, .03, .05, (x, y + s * 1.065, .5 + .13 * i)), DARK) for i in range(9) for s in (-1, 1)]
+        for dx in (-.85, .85): m.add(lathe([(.66, 0), (.72, .22), (.62, .24)], 24), DARK, T(x + dx, y, 1.98), smooth=True); [m.add(box(1.15, .16, .02), STEEL, T(x + dx, y, 2.08) @ R('z', a) @ R('x', .4)) for a in np.arange(3) * pi / 3]; [m.add(tube([(x + dx + math.cos(a) * r, y + math.sin(a) * r, 2.22) for a in np.arange(20) * pi / 10], .010, 4, close=True), STEEL) for r in (.2, .4, .6)]
+        m.add(box(.10, .02, .10, (x + 1.3, y - 1.075, 1.6)), GREEN); m.add(box(.08, .02, .08, (x + 1.1, y - 1.075, 1.6)), REDL)
+    def duct(m, pts, w=.75, h=.55): [m.add(box(abs(b[0] - a[0]) + w, abs(b[1] - a[1]) + w, h, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .75)), STEEL) for a, b in zip(pts[:-1], pts[1:])]; [m.add(box(w + .12 if abs(b[1] - a[1]) > .1 else .06, .06 if abs(b[1] - a[1]) > .1 else w + .12, h + .12, (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, .75)), PIPE) for a, b in zip(pts[:-1], pts[1:]) for f in np.linspace(0, 1, 6)]; [m.add(box(.08, w, .5, (a[0], a[1], .25)), DARK) for a in pts]
+    def lamp(m, x, y): m.add(cyl((x, y, 0), (x, y, .85), .05, n=8), DARK); m.add(cyl((x, y, .85), (x, y, .97), .07, n=10), WARM)
+    m = MB(); [solar(m, x, y) for x in (-3.3, 3.3) for y in (-3.2, -.5, 2.2)]; lamp(m, -6.3, 4.1); out.append(m)
+    m = MB(); [solar(m, x, y) for x in (-3.3, 3.3) for y in (-3.4, -.8)]; duct(m, [(-6, 2.6), (3.0, 2.6), (3.0, 4.2)]); lamp(m, 6.2, 3.8); out.append(m)
+    m = MB(); [m.add((np.array([(-5.6, y - 1.0, .35), (5.6, y - 1.0, .35), (5.6, y, 1.25), (-5.6, y, 1.25), (5.6, y + 1.0, .35), (-5.6, y + 1.0, .35)]), np.array([[0, 1, 2, 3], [3, 2, 4, 5]])), HALL) for y in (-2.4, 2.4)]
+    for y in (-2.4, 2.4): [m.add(cyl((x, y + s * 1.0, .37), (x, y, 1.27), .045, n=5), DARK) for x in np.arange(-5.6, 5.7, 1.12) for s in (-1, 1)]; m.add(box(11.4, 2.2, .36, (0, y, .18)), WHITE); m.add(cyl((-5.6, y, 1.27), (5.6, y, 1.27), .06, n=6), DARK)
+    lamp(m, 0, 0); out.append(m)
+    m = MB(); [unit(m, x, y) for x, y in ((-4.0, -2.2), (.4, -2.2), (4.4, 2.3))]; duct(m, [(-4.0, -.9), (-4.0, 2.4), (2.4, 2.4)]); lamp(m, 5.8, -3.8); out.append(m)
+    m = MB()
+    for x in (-3.4, 1.6): m.add(lathe([(1.55, .2), (1.5, 2.4), (1.2, 2.8), (1.25, 3.0)], 28), WHITE, T(x, -1.2, 0), smooth=True); m.add(cyl((x, -1.2, 2.82), (x, -1.2, 2.86), 1.1, n=24), DARK); [m.add(box(2.0, .22, .02), STEEL, T(x, -1.2, 2.93) @ R('z', a) @ R('x', .4)) for a in np.arange(3) * pi / 3]; [m.add(cyl((x + s * .5, .3, .6), (x + s * .5, 4.2, .6), .14, n=12), (RED, PIPE)[s > 0], smooth=True) for s in (-1, 1)]
+    m.add(cyl((-6.2, 3.2, .6), (6.2, 3.2, .6), .20, n=14), PIPE, smooth=True); m.add(cyl((5.2, -2.6, 0), (5.2, -2.6, 9.0), .09, .04, 8), STEEL); [m.add(box(1.3, .05, .05, (5.2, -2.6, z)), STEEL) for z in (6.0, 7.0, 8.0)]; m.add(sphere(.16, 10, 8, (5.2, -2.6, 9.1)), REDL, smooth=True); m.add(lathe([(.1, .0), (.6, .16), (.85, .45)], 20), WHITE, T(5.2, -2.9, 5.0) @ R('x', 1.2), smooth=True); lamp(m, -6.0, -3.8); out.append(m); return out
+
+
+def roofs(C, M):
+    import rasters, shapely; b = rasters.load('buildings'); co, ro, po = b['co'].astype(float), b['ro'], b['po']; r = np.random.default_rng(61); sol = mat('Solar Cells', lambda nt: (lambda p: nt.bsdf(nt.mix(nt.math('MAXIMUM', nt.gt(nt.fract(nt.mul(p[0], 6.0)), .94), nt.gt(nt.fract(nt.mul(p[1], 6.0)), .94)), (.006, .012, .040), (.20, .22, .26)), .09, spec=.8, emit=(.010, .020, .055), estr=.5))(nt.sep(nt.node('ShaderNodeTexCoord').outputs['Object']))); LR = lib_coll('LIB roof tiles'); [lib_obj(LR, f'r{i}', m, M + [sol]) for i, m in enumerate(roof_tiles())]; near = np.where(b['dist'] < 200)[0]; G = {int(i): shapely.Polygon(co[ro[po[i]]:ro[po[i] + 1]]).buffer(0) for i in near}; pos, idx, yaw = [], [], []; e = MB()
+    for q in fp.ROOFS:
+        i = min(G, key=lambda k: G[k].distance(shapely.Point(fp.gran(*q)))); g = G[i]; z = float(b['top'][i]) + .02; P_ = np.asarray(g.exterior.coords)[:-1]; s, o = fp.to_gran(P_); L_ = shapely.Polygon(np.c_[s, o]).buffer(0); inn = L_.buffer(-1.2); x0, y0, x1, y1 = L_.bounds
+        for x in np.arange(x0 + 7.5, x1 - 5, 14.0):
+            for y in np.arange(y0 + 5.5, y1 - 4, 10.0):
+                if inn.contains(shapely.box(x - 6.6, y - 4.6, x + 6.6, y + 4.6)): pos.append((x, y, z)); idx.append(int(r.choice(5, p=[.34, .20, .20, .15, .11]))); yaw.append(0.0 if r.random() < .5 else pi)
+        for ring_, h, mt, rr in ((L_.buffer(-.25), .95, STEEL, .03), (L_.buffer(-.30), .30, TUBE, .025)): c = np.asarray(shapely.segmentize(ring_.exterior if ring_.geom_type == 'Polygon' else max(ring_.geoms, key=lambda a: a.area).exterior, 8.0).coords)[:-1]; e.add(tube(np.c_[c, np.full(len(c), z + h)], rr, 4, close=True), mt); mt == STEEL and [e.add(cyl((x, y, z), (x, y, z + .95), .022, n=4), STEEL) for x, y in c]
+    put(scatter('Trench Roof Tiles', LR, pos, idx, yaw, 1.0, C)); put(e.obj('Trench Roof Edges', M, C)); print('roof tiles', len(pos))
+
+
 def build(C, lib=None):
     M = materials(); r = np.random.default_rng(19); LW = lib_coll('LIB trench walls'); kinds = ['doors', 'boxes', 'fans', 'hall', 'rooms', 'doors', 'boxes']; faces = 0
     for i, k in enumerate(kinds): b = bay(k, 100 + i); faces += b.faces; lib_obj(LW, f'w{i}_{k}', b, M)
@@ -288,7 +321,7 @@ def build(C, lib=None):
     for i, x in enumerate(RINGS): [light(f'Trench Ring Light {i}{k}', 'POINT', world([(x, math.cos(a) * (RING_R - .5), math.sin(a) * (RING_R - .5) + RING_Z)])[0], 240, c, .6, C) for k, (a, c) in enumerate(((0.6, (1.0, .60, .24)), (2.5, (.12, .32, 1.0)), (4.2, (1.0, .60, .24)), (5.4, (.12, .32, 1.0))))]
     for s in (-1, 1): light(f'Trench Gate Light {s}', 'POINT', world([(5.5, s * 10.6, 3.0)])[0], 900, kelvin(2900), .8, C)
     [light(f'Trench Steam Light {i}', 'POINT', world([(x, y, z)])[0], 420, c, 1.0, C) for i, (x, y, z, c) in enumerate(((STEAM, 8, -11.5, (1.0, .6, .28)), (STEAM + 6, -9, -10, (.3, .55, 1.0))))]
-    steam(C); drones(C); cars = traffic(C); trams(C)
+    steam(C); drones(C); cars = traffic(C); trams(C); roofs(C, M)
     if lib:      # people on the footbridge and on the galleries
         import alive; q = np.array([(WALK + r.uniform(-.7, .7), y + r.normal(0, .3), -9.85, r.uniform(0, 6.28)) for y in np.arange(-12, 12.1, 2.1)] + [(x + r.uniform(-3, 3), s * (WALL - .62), -7.28, r.uniform(0, 6.28)) for x in np.arange(60, 940, 21.0) for s in (-1, 1) if r.random() < .55]); m = len(q); put(scatter('Trench People', lib['stand'], q[:, :3], alive.pick(r.choice([0, 1, 2, 3, 7, 12, 14, 15, 18], m), alive.NS, 31), q[:, 3], r.uniform(.95, 1.05, m), C, rnd=r.random(m)))
     print('trench', len(C.all_objects), 'objects', faces, 'faces in the walls', 2 * n, 'pieces', cars, 'cars'); return C

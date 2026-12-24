@@ -48,7 +48,7 @@ def roof_clutter(C, b, gz, rs):
     rng = np.random.default_rng(5); co, ro, po = b['co'].astype(float), b['ro'], b['po']; H = MB(); L = mats.lib(); hut, ac, chim, ant, tank = [], [], [], [], []
     for i in np.where((b['dist'] < 1100) & (b['top'] > 9))[0]:
         p = co[ro[po[i]]:ro[po[i] + 1]]; pg = shapely.Polygon(p, [co[ro[k]:ro[k + 1]] for k in range(po[i] + 1, po[i + 1])]); A = pg.area
-        if A < 45: continue
+        if A < 45 or A > 900 and any(pg.contains(shapely.Point(fp.gran(*w))) for w in fp.ROOFS): continue
         inn = pg.buffer(-1.6)
         if inn.is_empty: continue
         x0, y0, x1, y1 = inn.bounds; z = b['top'][i] + gz[i] - .95; e = p[1] - p[0]; yaw = np.arctan2(e[1], e[0]); k = int(min(A / 70, 6) + min(max(A - 900, 0) / 110, 34)) + 1; q = rng.uniform((x0, y0), (x1, y1), (k * 5, 2)); q = q[shapely.contains_xy(inn, q[:, 0], q[:, 1])][:k + 2]
