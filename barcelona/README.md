@@ -26,27 +26,28 @@ Du brauchst zwei Dateien: **`barcelona-render-kit.zip`** und **`START.ipynb`**. 
 ### 2. Hochladen und starten
 
 1. Bei der Maschine auf **Open** oder **Jupyter** tippen. Warnt der Browser vor dem Zertifikat, ist das hier normal: trotzdem fortfahren.
-2. Beide Dateien hochladen (Pfeil‑nach‑oben‑Symbol, auf „Upload“ tippen).
-3. **START.ipynb** öffnen. Oben im grauen Feld bei `PREIS` den Stundenpreis deiner Maschine eintragen.
-4. In das graue Feld tippen und dann auf **▶**.
+2. Auf das **Hochladen‑Symbol** (Pfeil nach oben) tippen und `barcelona-render-kit.zip` auswählen. Fragt Jupyter wegen der Größe nach („Large file size warning“), auf **Upload** tippen. Danach genauso `START.ipynb` hochladen.
+3. **START.ipynb** öffnen: antippen, dann oben auf **Open**. In manchen Versionen öffnet sie sich nach dem Hochladen von selbst.
+4. Ist links die Dateiliste im Weg, ganz links auf das **Ordner‑Symbol** tippen, dann klappt sie zu.
+5. In das graue Feld tippen und bei `PREIS` den Stundenpreis deiner Maschine eintragen. Dann oben auf **▶**.
 
 Das war's. Die Maschine richtet sich ein, rechnet ein paar Testbilder, bestimmt daraus Zeit und Kosten, wählt die beste Qualität, die in deine Grenze passt (voreingestellt höchstens 6 $ und 11 Stunden), und rendert los. Du kannst den Browser schließen.
 
-**Nachsehen:** START.ipynb wieder öffnen und noch einmal auf ▶ tippen. Oder im Ordner `film` die Dateien `STATUS.txt` und `LETZTES_BILD.jpg` antippen.
+**Nachsehen:** START.ipynb wieder öffnen, in das graue Feld tippen und noch einmal auf ▶. Darunter stehen dann Fortschritt, Restzeit, Kosten und das zuletzt gerechnete Bild. Das stört das Rendern nicht.
 
 ### 3. Film holen, Maschine löschen
 
-Steht dort **FERTIG!**, erscheinen darunter zwei Links: der Film in bester Qualität (`film/FERTIG_barcelona.mp4`) und eine kleine Fassung zum Verschicken (`film/FERTIG_klein.mp4`). Antippen, herunterladen, kurz ansehen, und danach bei vast.ai die Maschine **löschen („Destroy“)**. „Stop“ reicht nicht, dann kostet der Speicher weiter.
+Steht dort **FERTIG!**, erscheinen zwei Knöpfe: der Film in bester Qualität und eine kleine Fassung zum Verschicken. Antippen, herunterladen, kurz ansehen, und danach bei vast.ai die Maschine **löschen („Destroy“)**. „Stop“ reicht nicht, dann kostet der Speicher weiter.
 
 ### Falls ▶ nicht geht
 
-In Jupyter ein **Terminal** öffnen und diese Zeile einfügen. Sie macht genau dasselbe, und man darf sie jederzeit wieder einfügen:
+In Jupyter ein **Terminal** öffnen und diese Zeile einfügen. Sie macht genau dasselbe, und man darf sie jederzeit wieder einfügen, auch zum Nachsehen:
 
 ```bash
 cd "$(dirname "$(find / -name 'barcelona-render-kit*.zip' 2>/dev/null | head -n 1)")"; [ -d film ] || python3 -m zipfile -e barcelona-render-kit*.zip film; bash film/barcelona/start.sh 0.45 6
 ```
 
-`0.45` ist der Preis pro Stunde, `6` die Obergrenze in Dollar. Anhalten: `bash film/barcelona/start.sh stop`.
+`0.45` ist der Preis pro Stunde, `6` die Obergrenze in Dollar. Anhalten: `bash film/barcelona/start.sh stop`. Der Stand steht auch in `film/STATUS.txt`, der fertige Film heißt `film/FERTIG_barcelona.mp4`.
 
 ### Was kostet das?
 
