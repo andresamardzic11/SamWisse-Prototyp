@@ -1,6 +1,6 @@
 """Street traffic in the zones where the camera is close: car following model (IDM), traffic lights with a green wave for the camera, queues in the side streets."""
 import math
-import numpy as np, bpy, shapely
+import numpy as np, bpy, shapely, shapely.ops
 from kit import *
 import hero, rasters, flightplan as fp, camera, vehicles as V, people as P, movers
 
@@ -53,14 +53,28 @@ def ring_lanes(LN):
     out = []
     for L in LN:
         if not L.get('ring'): continue
-        s = L['path'].project(shapely.Point(fp.uv(547.5, -7.0))); out.append(dict(L, stops=[(s - .3, 33.0, 61.0, True)], kind='ring', gap=17))
+        s = L['path'].project(shapely.Point(fp.uv(547.5, -7.0))); out.append(dict(L, path=shapely.ops.substring(L['path'], s - 18.5, L['path'].length), stops=[(18.2, 33.0, 61.0, True)], kind='ring', gap=17))
     return out
+
+
+def near_camera(p, r):
+    """-> function of time: is the camera at street level closer than r to the point p?"""
+    tr = camera.T_(); d = np.hypot(*(tr['pos'][:, :2] - np.asarray(p)).T); on = (d < r) & (tr['pos'][:, 2] < 25) & ((tr['t'] < 58.8) | (tr['t'] > 74.5)); return lambda t: bool(on[int(np.clip(t * camera.FPS, 0, len(on) - 1))]) if t > 0 else False
+
+
+def give_way(LN):
+    """side streets stop where they meet the boulevard while the camera is around"""
+    B = shapely.unary_union([L['path'] for L in LN if L['kind'] in ('up', 'down')]).buffer(3.0)
+    for L in LN:
+        if L['kind'] in ('up', 'down') or L['stops']: continue
+        q = L['path']; s = next((x for x in np.arange(0, q.length, .5) if B.contains(q.interpolate(x))), None)
+        if s is not None and s > 9: p = np.array(q.interpolate(s).coords[0]); L['yield_'] = (s - 1.2, near_camera(p, 120))
 
 
 def simulate(LN, rng):
     t0, h = -70.0, .125; nst = int((T1 - t0) / h); tout = np.arange(0, T1, DT); veh = []
     for L in LN:
-        ln = L['path'].length; xy = np.asarray(L['path'].coords); cs = np.r_[0, np.cumsum(np.hypot(*np.diff(xy, axis=0).T))]; at = lambda s: np.c_[np.interp(s, cs, xy[:, 0]), np.interp(s, cs, xy[:, 1])]; pick = lambda: str(rng.choice(NAMES, p=[.20, .15, .17, .12, .06, .06, .0, .0, .07, .06, .06, .05])); act = []; done = []; nxt = t0; cnt = rng.integers(0, 6)
+        ln = L['path'].length; xy = np.asarray(L['path'].coords); cs = np.r_[0, np.cumsum(np.hypot(*np.diff(xy, axis=0).T))]; at = lambda s: np.c_[np.interp(s, cs, xy[:, 0]), np.interp(s, cs, xy[:, 1])]; pick = lambda: str(rng.choice(NAMES, p=[.20, .15, .17, .12, .06, .06, .0, .0, .07, .06, .06, .05])); act = []; done = []; nxt = t0; cnt = rng.integers(0, 6); shy = near_camera(xy[0], 105) if L['kind'] in ('cross', 'side') else lambda t: False; yl = L.get('yield_')
         def new(s):
             nonlocal cnt
             cnt += 1; n = pick()
@@ -69,14 +83,14 @@ def simulate(LN, rng):
         s = ln
         while s > 0: s -= L['gap'] * rng.uniform(.45, 1.6); act.append(new(max(s, 0))) if s > 0 else None
         for k in range(nst):
-            t = t0 + k * h; stop = [q for q, tg, tr, inv in L['stops'] if ((tg - 4 < t < tr + 3) if inv else not (tg < t < tr))]
+            t = t0 + k * h; stop = [q for q, tg, tr, inv in L['stops'] if ((tg - 4 < t < tr + 3) if inv else not (tg < t < tr))]; stop += [yl[0]] if yl and yl[1](t) else []
             if act:
                 S_ = np.array([a['s'] for a in act]); v = np.array([a['v'] for a in act]); l = np.array([a['L'] for a in act]); v0 = np.array([a['v0'] for a in act]); gap = np.full(len(act), 1e3); dv = np.zeros(len(act)); gap[1:] = S_[:-1] - S_[1:] - (l[:-1] + l[1:]) / 2; dv[1:] = v[1:] - v[:-1]
                 for q in stop:
                     d = q - (S_ + l / 2); m = (d > -1.0) & (d < gap) & (d > v * v / 9.0 - 1.5); gap[m] = np.maximum(d[m], .05); dv[m] = v[m]
                 ss = 1.9 + np.maximum(0, v * 1.1 + v * dv / (2 * math.sqrt(2.1 * 2.6))); a = np.clip(2.1 * (1 - (v / v0) ** 4 - (ss / np.maximum(gap, .1)) ** 2), -7, 2.1); v = np.maximum(v + a * h, 0); S_ = S_ + v * h
                 for i, q in enumerate(act): q['s'], q['v'] = S_[i], v[i]
-            if t >= nxt and (not act or act[-1]['s'] - act[-1]['L'] / 2 > 9): act.append(new(0.0)); nxt = t + rng.exponential(L['gap'] / L['v0']) + .8
+            if t >= nxt and (not act or act[-1]['s'] - act[-1]['L'] / 2 > 9) and not shy(t): act.append(new(0.0)); nxt = t + rng.exponential(L['gap'] / L['v0']) + .8
             if t >= -1e-6 and abs((t / DT) - round(t / DT)) < 1e-6: j = int(round(t / DT)); [q['hist'].append((j, q['s'])) for q in act]
             while act and act[0]['s'] > ln - 1: done.append(act.pop(0))
         for q in act + done:
@@ -108,7 +122,8 @@ def bikes(rng):
     rows = []; cu = np.array([-40, 41, 94, 200, 322, 454, 505, 559.]); cv = np.array([-2.0, -1.0, -1.2, -1.2, -1.5, -1.9, -2.1, -2.2]); tt = np.arange(0, T1, DT); path = lambda u, o: fp.uv(u, 0) + np.multiply.outer(np.interp(u, cu, cv) + o, fp.V)
     for d, o in ((1, .85), (-1, -.85)):
         for u in np.arange(70, 545, 21.0):
-            sp = rng.uniform(4.2, 6.6); t = camera.t_at_u(u) + rng.uniform(-.6, .6); ut = u + d * sp * (tt - t); ut = np.clip(ut, 44, 556); xy = path(ut, o + rng.normal(0, .12)); yaw = camera.A_ANG + (0 if d > 0 else pi); rows.append(np.c_[xy, np.full(len(tt), .035), np.full(len(tt), yaw), sp * tt, ((ut > 44.5) & (ut < 540)).astype(float)])
+            sp = rng.uniform(4.2, 6.6); t = camera.t_at_u(u) + rng.uniform(-.6, .6); ut = u + d * sp * (tt - t); ut = np.clip(ut, 44, 556); xy = path(ut, o + rng.normal(0, .12)); yaw = camera.A_ANG + (0 if d > 0 else pi); seen = d < 0 and 45 < t - (540 - u) / sp < 58   # would pop up in front of the camera
+            rows.append(np.c_[xy, np.full(len(tt), .035), np.full(len(tt), yaw), sp * tt, ((ut > 44.5) & (ut < 540) & (not seen)).astype(float)])
     for side, o0, d in ((7.4, 0, 1), (5.4, 0, -1), (-7.0, 0, 1)):
         for u in np.arange(-300, -10, 48.0): sp = rng.uniform(3.6, 5.2); t = camera.t_at_u(u) + rng.uniform(-2, 1); ut = u + d * sp * (tt - t); xy = fp.uv(ut, np.full(len(tt), side)); rows.append(np.c_[xy, np.full(len(tt), .15), np.full(len(tt), camera.A_ANG + (0 if d > 0 else pi)), sp * tt, ((ut > -330) & (ut < 30)).astype(float)])
     return np.array(rows)
@@ -148,7 +163,7 @@ def build(C, chars=None):
         lib_obj(LB, f'v{i:02d}_{n}', b, VM + PM)
     park = [V.moped(c) for c in (V.PAINT, V.WHITE, V.BLACK, V.RED)]; [lib_obj(LB, f'v{12 + i:02d}_parked', m, VM) for i, m in enumerate(park)]; [lib_obj(LW, f'w{i}', V.wheel(r, w, s), VM) for i, (r, w, s) in enumerate(((.32, .21, 5), (.345, .23, 6), (.48, .28, 8)))]
     hl = bpy.data.lights.new('Headlight Beam', 'SPOT'); hl.energy = 260; hl.color = kelvin(5000); hl.spot_size = 1.05; hl.spot_blend = .8; hl.shadow_soft_size = .08; ho = bpy.data.objects.new('Headlight Beam', hl); LH.objects.link(ho)
-    LN = lanes(); veh = simulate(LN, rng); trj = np.array([v[2] for v in veh]); trj[[v[3] is not None for v in veh], :, 5] = 0; nm = [v[0] for v in veh]; ring(C, LN, LB, LW, LH, ax); beam = np.where([v[1] != 'side' for v in veh])[0]; tab = movers.table('Traffic Table', trj, C); n = len(nm); movers.mover('Hero Traffic', LB, tab, DT, np.arange(n), C, idx=[NAMES.index(x) for x in nm], rnd=rng.random(n)); wv, wo, wi, wr = wheels(nm, ax)
+    LN = lanes(); give_way(LN); veh = simulate(LN, rng); trj = np.array([v[2] for v in veh]); trj[[v[3] is not None for v in veh], :, 5] = 0; nm = [v[0] for v in veh]; ring(C, LN, LB, LW, LH, ax); beam = np.where([v[1] != 'side' for v in veh])[0]; tab = movers.table('Traffic Table', trj, C); n = len(nm); movers.mover('Hero Traffic', LB, tab, DT, np.arange(n), C, idx=[NAMES.index(x) for x in nm], rnd=rng.random(n), kind=np.array([('up', 'down', 'cross', 'side').index(v[1]) for v in veh], np.int32)); wv, wo, wi, wr = wheels(nm, ax)
     movers.mover('Hero Wheels', LW, tab, DT, wv, C, idx=wi, offs=wo, roll=wr); movers.mover('Hero Headlights', LH, tab, DT, beam, C, offs=[(LEN[nm[i]] / 2 + .12, 0, .68 if not nm[i].startswith('moto') else .82) for i in beam], rot0=(0, -math.radians(84), 0))
     pk = parked(rng); m = len(pk); scatter('Parked', LB, [(*p, .02) for _, p, _ in pk], [NAMES.index(x) if not x.startswith('moto') else 12 + int(x[-1]) for x, *_ in pk], [y for *_, y in pk], 1.0, C, rnd=rng.random(m)); pw = [(p, y, x) for x, p, y in pk if x in ax]; R2 = lambda y: np.array([[math.cos(y), -math.sin(y)], [math.sin(y), math.cos(y)]]); q = [(*(p + R2(y) @ (xx, s * .78)), .02 + ax[x][1]) for p, y, x in pw for xx in ax[x][0] for s in (1, -1)]; scatter('Parked Wheels', LW, q, [1 if ax[x][1] > .33 else 0 for p, y, x in pw for _ in range(4)], [y for p, y, x in pw for _ in range(4)], 1.0, C)
     LC = lib_coll('LIB cyclists'); ks = [k for k in rd if k.startswith('bike')]; [lib_obj(LC, 'a_' + k, rd[k], VM + PM) for k in ks]; LK = lib_coll('LIB kick'); [lib_obj(LK, k, rd[k], VM + PM) for k in rd if k.startswith('kick')]; bt = bikes(rng); tb = movers.table('Bike Table', bt, C); nb = len(bt); kick = rng.random(nb) < .28; ib = np.where(~kick)[0]; ik = np.where(kick)[0]; movers.mover('Cyclists', LC, tb, DT, ib, C, idx=rng.integers(0, 3, len(ib)), stride=5.2, ph0=rng.random(len(ib)), phases=12, rnd=rng.random(len(ib))); movers.mover('Kick Scooters', LK, tb, DT, ik, C, idx=rng.integers(0, 2, len(ik)), rnd=rng.random(len(ik)))

@@ -10,7 +10,7 @@ pi = math.pi
 rng = np.random.default_rng(1992)
 UVW = lambda u, v, z=0.0: np.array([*fp.uv(u, v), z])
 YAW_U = math.atan2(fp.U[1], fp.U[0]); YAW_V = math.atan2(fp.V[1], fp.V[0])
-KERB = .14
+KERB = .14; LAMP_SHIFT = 3.4
 
 
 # ---------------------------------------------------------------------------------------------------- paving
@@ -204,6 +204,7 @@ def street_lights(C, car):
         for v, s, du in ((8.05, 1, 0), (-11.0, -1, 13.5)):
             u_ = u + du
             if any(abs(u_ - c) < 7.5 for c in CROSS_U) or u_ > 541: continue
+            if s < 0 and u_ < 80: v = v - LAMP_SHIFT     # the lane bends to the left here
             P = UVW(u_, v, KERB); pos.append(P); idx.append(0); yaw.append(YAW_V + (pi if s > 0 else 0)); spot(UVW(u_, v - s * 2.25, 9.3), 2500, 3600); glow(UVW(u_, v + s * 1.35, 4.95), 800, 3000)
     for u in np.arange(-312, 24, 24.0):  # promenade
         for v in (-11.2, 11.8): P = UVW(u + (0 if v < 0 else 12), v, KERB); pos.append(P); idx.append(1); yaw.append(YAW_U + pi / 4); glow(P + (0, 0, 5.35), 1100, 2750)
@@ -320,7 +321,7 @@ def furniture(C, car, bike_, raised, tree_xy, crossings, lamps_xy, lines):
 
 def garlands(C):
     """Festa Major light strings zigzagging between the lamp masts of the boulevard"""
-    m = MB(); masts = [(u, 8.05) for u in np.arange(62, 540, 27.0)] + [(u + 13.5, -11.0) for u in np.arange(62, 540, 27.0)]; masts = sorted(q for q in masts if not any(abs(q[0] - c) < 7.5 for c in CROSS_U) and q[0] < 541); r = np.random.default_rng(3)
+    m = MB(); masts = [(u, 8.05) for u in np.arange(62, 540, 27.0)] + [(u + 13.5, -11.0 - (LAMP_SHIFT if u < 63 else 0)) for u in np.arange(62, 540, 27.0)]; masts = sorted(q for q in masts if not any(abs(q[0] - c) < 7.5 for c in CROSS_U) and q[0] < 541); r = np.random.default_rng(3)
     for a, b in zip(masts[:-1], masts[1:]):
         if a[1] == b[1] or b[0] - a[0] > 30: continue
         p, q = UVW(*a, 8.75), UVW(*b, 8.75); t = np.linspace(0, 1, 41); c = p + np.outer(t, q - p); c[:, 2] -= 1.15 * (1 - (2 * t - 1) ** 2); m.add(tube(c, .008, 4, caps=False), FPL)
