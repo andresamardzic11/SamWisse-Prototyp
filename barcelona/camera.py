@@ -17,7 +17,7 @@ T_JUMP = 65.5          # the invisible cut, in the middle of the tunnel
 
 # ---- metro set frames: local x = travel direction, y = left, z = up, origin = top of the entrance stairs
 A_ORG = np.array([*fp.uv(552.0, -2.0), .14]); A_ANG = math.atan2(fp.U[1], fp.U[0])
-EXIT_LOCAL = np.array([104.0, .4, 0.0]); B_EXIT = np.array([-160.0, 972.0, .14]); B_ANG = math.atan2(-.657, -.754)
+EXIT_LOCAL = np.array([104.0, .4, 0.0]); B_EXIT = np.array([-176.4, 957.8, .14]); B_ANG = math.atan2(-.657, -.754)
 
 
 def rot(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
@@ -80,12 +80,12 @@ WAY = [   # t, position, look at, lens, exposure
     (63.8, M(46.6, -4.55, -7.62), M(62, -4.6, -7.85),   18, 0.45),
     (66.4, M(56.5, -4.6, -7.60),  M(74, -4.6, -7.85),   18, 0.45),
     (68.9, M(67.2, -4.55, -7.62), M(77, -4.0, -7.8),    18, 0.45),
-    (70.4, M(74.2, -3.30, -7.70), M(81, .1, -7.3),      18, 0.45),
-    (71.8, M(80.8, .1, -7.35),    M(93, .4, -3.4),      19, 0.45),
-    (73.6, M(92.6, .4, -3.9),     M(105, .4, 4.2),      19, 0.60),
+    (70.4, M(74.2, -3.30, -7.70), M(81, -.3, -7.3),      18, 0.45),
+    (71.8, M(80.8, -.35, -7.35),  M(93, -.42, -3.4),      19, 0.45),
+    (73.6, M(92.6, -.42, -3.9),   M(105, -.35, 4.2),      19, 0.60),
     # E - Sagrada Familia
-    (75.2, M(103.6, .4, 1.9),     W(-262, 884, 34),     19, 0.70),
-    (77.4, W(-181, 957, 1.9),     W(-272, 876, 44),     19, 0.62),
+    (75.2, M(103.6, -.35, 1.9),     W(-262, 884, 34),     19, 0.70),
+    (77.6, W(-187.5, 948.2, 1.9), W(-272, 876, 44),     19, 0.62),
     (80.2, W(-213, 926, 1.25),    W(-276, 872, 48),     19, 0.55),
     (83.2, W(-243, 898, 5.5),     W(-280, 868, 40),     20, 0.50),
     (86.2, sf(4, 62, 22),         sf(0, 26, 40),        21, 0.45),
@@ -148,7 +148,9 @@ def key(ob, path, val, fr, jump=None, single=False, interp='LINEAR'):
     if ob.animation_data is None: ob.animation_data_create()
     ad = ob.animation_data
     if ad.action is None: ad.action = bpy.data.actions.new(f'{ob.name} {path}'); ad.action_slot = ad.action.slots.new(ob.id_type, ob.name)
-    bag = anim_utils.action_ensure_channelbag_for_slot(ad.action, ad.action_slot); val = np.asarray(val, float).reshape(len(fr), -1); it = bpy.types.Keyframe.bl_rna.properties['interpolation'].enum_items
+    bag = anim_utils.action_ensure_channelbag_for_slot(ad.action, ad.action_slot); val = np.asarray(val, float).reshape(len(fr), -1)
+    if jump: fr = np.insert(np.asarray(fr, float), jump, fr[jump] - .5); val = np.insert(val, jump, val[jump] - .5 * (val[jump + 1] - val[jump]), axis=0)     # step half-way between two frames, outside of every shutter interval
+    it = bpy.types.Keyframe.bl_rna.properties['interpolation'].enum_items
     for i in range(val.shape[1]):
         c = bag.fcurves.new(path, index=0 if single else i); c.keyframe_points.add(len(fr)); co = np.empty(2 * len(fr), np.float32); co[0::2] = fr; co[1::2] = val[:, i]; c.keyframe_points.foreach_set('co', co); c.keyframe_points.foreach_set('interpolation', np.full(len(fr), it[interp].value, np.int32))
         if jump: c.keyframe_points[jump - 1].interpolation = 'CONSTANT'

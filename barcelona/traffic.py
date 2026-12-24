@@ -105,6 +105,18 @@ def bikes(rng):
     return np.array(rows)
 
 
+def save_fly_bys(trj, nm):
+    """(time, signed distance to the camera, kind) of every vehicle that passes close by: used by soundtrack.py"""
+    tr = camera.T_(); out = []; ts = np.arange(trj.shape[1]) * DT; c = np.stack([np.interp(ts, tr['t'], tr['pos'][:, i]) for i in range(3)], 1); yaw = np.interp(ts, tr['t'], np.unwrap(tr['yaw'])); right = np.c_[np.sin(yaw), -np.cos(yaw)]; ok = ((ts > 29.5) & (ts < 56.5)) | ((ts > 75) & (ts < 84))
+    for k in range(len(nm)):
+        d = trj[k, :, :2] - c[:, :2]; r = np.hypot(*d.T) + 1e3 * (~ok | (trj[k, :, 5] < .5)); i = int(r.argmin())
+        if r[i] < 13 and 0 < i < len(ts) - 1: out.append((ts[i], math.copysign(r[i], d[i] @ right[i]), {'m': 1, 'b': 2}.get(nm[k][0], 0)))
+    np.save(f'{CACHE}/flybys.npy', np.array(sorted(out))); return out
+
+
+def fly_bys(): return [(t, s, ('car', 'moto', 'bus')[int(k)]) for t, s, k in np.load(f'{CACHE}/flybys.npy')]
+
+
 def build(C, chars=None):
     rng = np.random.default_rng(77); VM = V.mats(); PM = P.mats(); LB = lib_coll('LIB vehicles'); LW = lib_coll('LIB wheels'); LH = lib_coll('LIB headlights'); ax = {}; bodies = dict(V.cars()); bodies['bus12'] = V.bus(12.0, 'H12', 'Gornal'); bodies['bus18'] = V.bus(18, 'V19', 'Pl. Alfons Comín', True); ch = [P.Char({**P.WALKERS[i], 'hair': 'short' if P.WALKERS[i]['hair'] != 'long' else 'long', 'acc': ('helmet',)}) for i in range(len(P.WALKERS))]; rd = V.riders(ch)
     for i, n in enumerate(NAMES):
@@ -121,7 +133,7 @@ def build(C, chars=None):
     movers.mover('Hero Wheels', LW, tab, DT, wv, C, idx=wi, offs=np.array(wo), roll=wr); movers.mover('Hero Headlights', LH, tab, DT, beam, C, offs=[(LEN[nm[i]] / 2 + .12, 0, .68 if not nm[i].startswith('moto') else .82) for i in beam], rot0=(0, -math.radians(84), 0))
     pk = parked(rng); m = len(pk); scatter('Parked', LB, [(*p, .02) for _, p, _ in pk], [NAMES.index(x) if not x.startswith('moto') else 12 + int(x[-1]) for x, *_ in pk], [y for *_, y in pk], 1.0, C, rnd=rng.random(m)); pw = [(p, y, x) for x, p, y in pk if x in ax]; R2 = lambda y: np.array([[math.cos(y), -math.sin(y)], [math.sin(y), math.cos(y)]]); q = [(*(p + R2(y) @ (xx, s * .78)), .02 + ax[x][1]) for p, y, x in pw for xx in ax[x][0] for s in (1, -1)]; scatter('Parked Wheels', LW, q, [1 if ax[x][1] > .33 else 0 for p, y, x in pw for _ in range(4)], [y for p, y, x in pw for _ in range(4)], 1.0, C)
     LC = lib_coll('LIB cyclists'); ks = [k for k in rd if k.startswith('bike')]; [lib_obj(LC, 'a_' + k, rd[k], VM + PM) for k in ks]; LK = lib_coll('LIB kick'); [lib_obj(LK, k, rd[k], VM + PM) for k in rd if k.startswith('kick')]; bt = bikes(rng); tb = movers.table('Bike Table', bt, C); nb = len(bt); kick = rng.random(nb) < .28; ib = np.where(~kick)[0]; ik = np.where(kick)[0]; movers.mover('Cyclists', LC, tb, DT, ib, C, idx=rng.integers(0, 3, len(ib)), stride=5.2, ph0=rng.random(len(ib)), phases=12, rnd=rng.random(len(ib))); movers.mover('Kick Scooters', LK, tb, DT, ik, C, idx=rng.integers(0, 2, len(ik)), rnd=rng.random(len(ik)))
-    from collections import Counter; print('hero traffic', n, dict(Counter(nm)), 'lanes', len(LN), 'parked', m, 'cyclists', nb); return trj, nm
+    from collections import Counter; print('hero traffic', n, dict(Counter(nm)), 'lanes', len(LN), 'parked', m, 'cyclists', nb); print('fly-bys', len(save_fly_bys(trj, nm))); return trj, nm
 
 
 if __name__ == '__main__':

@@ -207,6 +207,12 @@ def street_lights(C, car):
         kept.append(q); low = q[2] < 7; pos.append((q[0], q[1], KERB)); idx.append(2 if low else 0); g = np.array([q[0], q[1]]); near = shapely.ops.nearest_points(car, shapely.Point(g))[0]; d = np.array([near.x, near.y]) - g; a_ = math.atan2(d[1], d[0]); yaw.append(a_); e = np.array([math.cos(a_), math.sin(a_)])
         if low: glow(np.array([q[0], q[1], 4.05]), 480, 2850)
         else: spot(np.array([*(g + e * 2.25), 9.3]), 2000, 3200 if q[4] > 2600 else 2700); glow(np.array([*(g - e * 1.35), 4.95]), 520, 3000)
+    # lanterns around the pond of Placa de Gaudi and along the way from the metro
+    w = max((shapely.Polygon(q[0]).buffer(0) for i, q in rasters.polys(rasters.load('areas')) if rasters.load('areas')['kind'][i] == 7 and np.hypot(q[0][0][0] - fp.POND[0], q[0][0][1] - fp.POND[1]) < 60), key=lambda g: g.area); ring = w.buffer(5.2).simplify(.5).exterior; import camera; tr = camera.T_(); lowp = tr['pos'][(tr['t'] > 75) & (tr['t'] < 84), :2]
+    for d in np.arange(6, ring.length, 15.5):
+        p = np.array(ring.interpolate(d).coords[0]); mv = np.hypot(*(lowp - p).T).min()
+        if mv < 2.0 or any(np.hypot(p[0] - k[0], p[1] - k[1]) < 7 for k in kept) or shapely.contains_xy(car, *p): continue
+        kept.append((p[0], p[1])); pos.append((p[0], p[1], KERB)); idx.append(2); yaw.append(0.0); glow(np.array([p[0], p[1], 4.05]), 620, 2750)
     scatter('Street Lamps', lib, pos, np.array(idx), np.array(yaw), 1.0, C)
     for k, (p, pw, kv, ang) in enumerate(LK): light(f'Lamp Light {k:03d}', 'SPOT', p, pw, kelvin(kv), .16, C, (0, 0, 0), spot_size=ang, spot_blend=.55) if ang else light(f'Lamp Glow {k:03d}', 'POINT', p, pw, kelvin(kv), .22, C)
     print('street lamps', len(pos), 'lights', len(LK)); return np.array([p[:2] for p in pos])
@@ -259,8 +265,10 @@ def furniture_lib():
 
 def furniture(C, car, bike_, raised, tree_xy, crossings, lamps_xy, lines):
     lib, names = furniture_lib(); I = {n: i for i, n in enumerate(names)}; pos, idx, yaw, seats, taken = [], [], [], [], [tuple(t) for t in tree_xy] + [tuple(t) for t in lamps_xy]; blocked = shapely.unary_union([car.buffer(.35), bike_.buffer(.4)])
+    import camera; tr = camera.T_(); lowp = tr['pos'][(tr['pos'][:, 2] < 5) & ((tr['t'] < 57.5) | (tr['t'] > 74.5))][::3, :2]; exits = shapely.unary_union([o.buffer(1.6) for o in camera.openings()])
     def put(n, p, a, rad=.8, force=False):
         p = np.asarray(p, float)
+        if n != 'string' and (np.hypot(*(lowp - p).T).min() < 1.3 + (rad if rad > 1 else 0) or shapely.contains_xy(exits, *p)): return False     # keep the flight path and the metro exits clear
         if not force and (shapely.contains_xy(blocked, *p) or any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < (rad + .35) ** 2 for q in taken)): return False
         pos.append((*p, KERB)); idx.append(I[n]); yaw.append(a); taken.append(tuple(p)) if rad else None; return True
     X = CROSS_U; free = lambda u: all(abs(u - c) > 17 for c in X)

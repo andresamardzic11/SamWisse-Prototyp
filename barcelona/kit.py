@@ -405,6 +405,7 @@ def emat(name, color, strength, sample=True):
 def points_mesh(name, pos, **attrs):
     """Vertices carrying attributes: ints -> INT, (N,3) -> vector, else FLOAT."""
     pos = np.asarray(pos, np.float32).reshape(-1, 3); me = bpy.data.meshes.new(name); me.vertices.add(len(pos)); me.vertices.foreach_set('co', pos.ravel())
+    if 'id' not in attrs: attrs['id'] = np.arange(len(pos))      # stable identity of every instance, needed for motion blur
     for k, a in attrs.items():
         a = np.asarray(a)
         if a.ndim == 0: a = np.full(len(pos), a)

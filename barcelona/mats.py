@@ -131,3 +131,13 @@ def sea(nt):
 
 def lib():
     return dict(wall=mat('City Wall', city_wall), roof=mat('City Roof', city_roof), ground=mat('City Ground', ground), hill=mat('Hills', hill), sea=mat('Sea', sea))
+
+
+# only these glowing surfaces are sampled as light sources; everything else that glows is simply visible (the real light comes from lamps)
+SAMPLED = {'Taillight', 'Shop Panel', 'Metro Light', 'Tunnel Lamp', 'Cabin Light', 'Ad Panel', 'Metro Red', 'Neon Green'}
+
+
+def limit_light_sampling():
+    """The haze group contains an emission, so without this Cycles would treat every triangle of the city as a lamp."""
+    for m in bpy.data.materials:
+        m.cycles.emission_sampling = 'AUTO' if m.name in SAMPLED else 'NONE'

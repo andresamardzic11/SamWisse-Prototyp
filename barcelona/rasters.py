@@ -22,7 +22,18 @@ def load(n):
     # NpzFile decompresses on every access, so keep plain arrays
     if n not in _L:
         with np.load(os.path.join(DATA, n + '.npz')) as z: _L[n] = {k: z[k] for k in z.files}
+        if n == 'buildings': _L[n] = _drop(_L[n], DROP)
     return _L[n]
+
+
+DROP = [(167., -481.)]     # mapped huts that are replaced by modelled street furniture (the news stand at Arc de Triomf)
+
+
+def _drop(b, pts):
+    co, ro, po = b['co'], b['ro'], b['po']; f = ro[po[:-1]]; keep = np.ones(len(po) - 1, bool)
+    for p in pts: d = np.hypot(*(co[f] - p).T); c = np.where((d < 9) & (b['top'] < 7))[0]; keep[c] = False
+    rk = np.repeat(keep, np.diff(po)); ck = np.repeat(rk, np.diff(ro)); r = {k: v[keep] for k, v in b.items() if k not in ('co', 'ro', 'po')}
+    r.update(co=co[ck], ro=np.r_[0, np.cumsum(np.diff(ro)[rk])].astype(ro.dtype), po=np.r_[0, np.cumsum(np.diff(po)[keep])].astype(po.dtype)); return r
 
 
 def kelvin_rgb(t):
@@ -61,8 +72,36 @@ def road_lamps():
     L = np.concatenate(out)
     q = load('points')['street_lamp'].astype(float); L2 = np.c_[q, np.full(len(q), 6.), np.full(len(q), .7) * rng.uniform(.7, 1.2, len(q)), rng.choice([2200, 2700, 3000, 3500], len(q))]
     t = shapely.STRtree(shapely.points(L[:, :2])); near = t.query(shapely.points(L2[:, :2]), 'dwithin', 13.0)[0]
-    keep = np.ones(len(L2), bool); keep[near] = False
-    return np.concatenate([L, L2[keep]])
+    keep = np.ones(len(L2), bool); keep[near] = False; A = np.concatenate([L, L2[keep]]); A = np.concatenate([np.c_[A, np.ones(len(A))], park_lamps(r, cn, A), floodlights()]); return A
+
+
+def park_lamps(r, cn, have, step=27.0):
+    """Warm lanterns along the paths of the parks.  Last column: 1 = the lamp itself is visible, 0 = only its light (floodlights)."""
+    a = load('areas'); P = [shapely.Polygon(q[0]).buffer(0) for i, q in polys(a) if a['kind'][i] in (1, 3)]; P = [g for g in P if g.area > 3000 and abs(g.centroid.x - 150) < 1900 and abs(g.centroid.y + 350) < 1900]; T = shapely.STRtree(P); rng = np.random.default_rng(17); out = []; cell = {(int(x // 12), int(y // 12)) for x, y in have[:, :2]}
+    for i in range(len(r['cls'])):
+        if cn[r['cls'][i]] not in ('footway', 'path', 'pedestrian', 'track'): continue
+        p = r['co'][r['off'][i]:r['off'][i + 1]].astype(float)
+        if len(p) < 2 or abs(p[0, 0] - 150) > 2200 or abs(p[0, 1] + 350) > 2200 or not len(T.query(shapely.Point(p[len(p) // 2]), 'intersects')): continue
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+        for t in np.arange(min(step / 2, s[-1] / 2), s[-1], step):
+            q = np.array([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])]) + rng.normal(0, .8, 2); c = (int(q[0] // 12), int(q[1] // 12))
+            if any((c[0] + dx, c[1] + dy) in cell for dx in (-1, 0, 1) for dy in (-1, 0, 1)): continue
+            cell.add(c); out.append((*q, 6., .62 * rng.uniform(.75, 1.25), rng.choice([2400, 2700, 3000]), 1.0))
+    print('park lamps', len(out)); return np.array(out)
+
+
+# buildings with architectural lighting: centre, search radius, strength, kelvin (Parlament, Cascada, natural history museum, Born market, Estacio de Franca)
+LIT = [((933, -883), 62, 1.5, 2700), ((724, -698), 30, 1.9, 3000), ((640, -850), 34, 1.3, 2700), ((484, -1145), 70, 1.1, 2400), ((643, -1301), 90, 1.2, 2700)]
+
+
+def floodlights():
+    b = load('buildings'); co, ro, po = b['co'].astype(float), b['ro'], b['po']; f = co[ro[po[:-1]]]; out = []
+    for c, R, I, k in LIT:
+        g = shapely.unary_union([shapely.Polygon(co[ro[po[i]]:ro[po[i] + 1]]).buffer(1.2) for i in np.where(np.hypot(*(f - c).T) < R)[0]])
+        for e in (g.geoms if hasattr(g, 'geoms') else [g]):
+            if e.area < 60: continue
+            l = e.buffer(2.6).exterior; out += [(*l.interpolate(t).coords[0], 6., I, k, 0.0) for t in np.arange(0, l.length, 6.5)]
+    print('floodlights', len(out)); return np.array(out)
 
 
 def polys(z):

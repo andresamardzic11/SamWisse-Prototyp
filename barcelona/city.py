@@ -97,6 +97,9 @@ def ground(C):
     wm = MB(); R_ = 45000; sq = shapely.box(-R_, -R_, R_, R_).difference(shapely.box(-900, -500, 900, 1500)); tri(sq, -1.3, 0, wm); wm.obj('Sea', [L['sea']], C)
 
 
+FAR = 380.0      # metres from the flight path
+
+
 def dist_to_path(p):
     return shapely.distance(shapely.points(p[:, 0], p[:, 1]), shapely.LineString(fp.PLAN_LINE))
 
@@ -106,18 +109,18 @@ def glint_group():
     g = bpy.data.node_groups.new('Glints', 'GeometryNodeTree'); g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
     nt = NT(g); gi = nt.node('NodeGroupInput'); go = nt.node('NodeGroupOutput'); cam = nt.node('GeometryNodeInputActiveCamera'); oi = nt.node('GeometryNodeObjectInfo', transform_space='RELATIVE'); nt.L.new(cam.outputs[0], oi.inputs[0])
     d = nt.vmath('DISTANCE', nt.node('GeometryNodeInputPosition').outputs[0], oi.outputs['Location']); r = nt.math('MAXIMUM', nt.mul(d, .00042), gn_named(nt, 'rad'))
-    ico = nt.node('GeometryNodeMeshIcoSphere'); ico.inputs['Radius'].default_value = 1.0; ico.inputs['Subdivisions'].default_value = 1; sm = nt.node('GeometryNodeSetMaterial'); nt.L.new(ico.outputs[0], sm.inputs[0]); sm.inputs['Material'].default_value = bpy.data.materials['Lamp Glint']
+    sm = nt.node('GeometryNodeSetMaterial'); sm.inputs['Material'].default_value = bpy.data.materials['Lamp Glint']
     sa = nt.node('GeometryNodeStoreNamedAttribute', data_type='FLOAT', domain='POINT'); nt.L.new(gi.outputs[0], sa.inputs['Geometry']); sa.inputs['Name'].default_value = 'dim'; q = nt.div(gn_named(nt, 'rad'), r); nt.L.new(nt.mul(q, q), sa.inputs['Value'])
-    ip = nt.node('GeometryNodeInstanceOnPoints'); nt.L.new(sa.outputs[0], ip.inputs['Points']); nt.L.new(sm.outputs[0], ip.inputs['Instance']); nt.L.new(r, ip.inputs['Scale']); nt.L.new(ip.outputs[0], go.inputs[0]); return g
+    mp = nt.node('GeometryNodeMeshToPoints'); nt.L.new(sa.outputs[0], mp.inputs['Mesh']); nt.L.new(r, mp.inputs['Radius']); nt.L.new(mp.outputs[0], sm.inputs[0]); nt.L.new(sm.outputs[0], go.inputs[0]); return g     # one point cloud instead of 85,000 objects
 
 
 def lamps(C):
-    L = np.load(f'{rasters.CACHE}/lamps.npy'); d = dist_to_path(L); hz = shapely.unary_union(hero.ZONES).buffer(-14); keep = ~shapely.contains_xy(hz, L[:, 0], L[:, 1]); L = L[keep]; d = d[keep]; rng = np.random.default_rng(2)
+    L = np.load(f'{rasters.CACHE}/lamps.npy'); d = dist_to_path(L); hz = shapely.unary_union(hero.ZONES).buffer(-14); keep = ~shapely.contains_xy(hz, L[:, 0], L[:, 1]) & (L[:, 5] > 0); L = L[keep]; d = d[keep]; rng = np.random.default_rng(2)
     f = (d < 4200) | (rng.random(len(d)) < .6); L = L[f]; z = terrain.zeff(L[:, 0], L[:, 1]) + L[:, 2]
     tint = nt_kelvin_vec(L[:, 4])
 
     def sh(nt):
-        return nt.emission(nt.attr('tint', 'Vector', 'INSTANCER'), nt.mul(nt.mul(nt.attr('dim', 'Fac', 'INSTANCER'), nt.attr('pw', 'Fac', 'INSTANCER')), 130.0))
+        return nt.emission(nt.attr('tint', 'Vector'), nt.mul(nt.mul(nt.attr('dim'), nt.attr('pw')), 130.0))
     m = mat('Lamp Glint', sh); m.cycles.emission_sampling = 'NONE'
     me = points_mesh('Lamp Points', np.c_[L[:, :2], z], rad=np.full(len(L), .19), pw=L[:, 3], tint=tint); o = bpy.data.objects.new('City Lamps', me); C.objects.link(o); md = o.modifiers.new('g', 'NODES'); md.node_group = glint_group(); print('lamp glints', len(L))
 
@@ -136,7 +139,16 @@ def far_car_lib():
         lib_obj(lib, f'farcar{i:02d}', mb, [mat(f'Far Paint {i}', color=c, rough=.3, spec=.6), gl, hl, tl, pool])
     b = MB(); b.add(box2(-6, -1.27, .35, 6, 1.27, 3.1)); b.add(box2(-5.9, -1.29, 1.3, 5.9, 1.29, 2.5), 1)
     for y in (-.9, .9): b.add(box2(5.98, y - .2, .6, 6.06, y + .2, .85), 2); b.add(box2(-6.06, y - .15, .7, -5.98, y + .15, 1.0), 3)
-    lib_obj(lib, 'farcar99', b, [mat('Far Bus', color=(.5, .03, .03), rough=.4), emat('Far Bus Window', (1.0, .9, .72), 1.6, False), hl, tl]); return lib
+    lib_obj(lib, 'farcar99', b, [mat('Far Bus', color=(.5, .03, .03), rough=.4), emat('Far Bus Window', (1.0, .9, .72), 1.6, False), hl, tl])
+    # low-floor tram, five short modules that follow the curved track one by one
+    tm = [mat('Tram White', color=(.72, .74, .72), rough=.3, coat=.5), mat('Tram Green', color=(.02, .30, .16), rough=.35), emat('Tram Window', (1.0, .95, .84), 3.4, False), hl, tl]
+    for j, (a, c) in enumerate(((-3.2, 3.9), (-3.2, 3.2), (-3.9, 3.2))):
+        m = MB(); m.add(box2(a, -1.32, .30, c, 1.32, 1.05)); m.add(box2(a, -1.30, 1.05, c, 1.30, 2.55), 2); m.add(box2(a, -1.32, 2.55, c, 1.32, 3.25), 1); m.add(box2(a + .4, -.9, 3.25, c - .4, .9, 3.6))
+        for x in np.arange(a + .1, c, 1.42): [m.add(box2(x, s_ * 1.31 - .02, 1.05, x + .16, s_ * 1.31 + .02, 2.55), 1) for s_ in (-1, 1)]
+        if j == 0: [m.add(box2(c, y - .2, .75, c + .06, y + .2, .95), 3) for y in (-.85, .85)]; m.add(box2(c - .02, -1.0, 2.62, c + .05, 1.0, 2.95), 2)
+        if j == 2: [m.add(box2(a - .06, y - .15, .75, a, y + .15, 1.0), 4) for y in (-.95, .95)]
+        lib_obj(lib, f'fartram{j}', m, tm)
+    return lib
 
 
 def traffic(C):
@@ -159,17 +171,28 @@ def traffic(C):
             back = (not ow) and rng.random() < .5; v = spd[c] * rng.uniform(.75, 1.15)
             ln_ = rng.integers(lanes); off = (ln_ - (lanes - 1) / 2) * 3.0 if ow else -(1.6 + 3.0 * (ln_ % max(1, lanes - 1))) * (-1 if back else 1)
             ci.append(k); s0.append(rng.uniform(0, q.length)); sp.append(-v if back else v); lat.append(off); ln.append(q.length)
-    n = len(ci); hc = bpy.data.hair_curves.new('Street Curves'); hc.add_curves([len(c) for c in cur]); P = np.concatenate(cur); hc.attributes['position'].data.foreach_set('vector', np.c_[P, terrain.zeff(P[:, 0], P[:, 1]) + .05].astype(np.float32).ravel()); cob = bpy.data.objects.new('Street Curves', hc); C.objects.link(cob); cob.hide_render = True
-    idx = np.where(rng.random(n) < .03, 6, rng.integers(0, 6, n)); me = points_mesh('Traffic Points', np.zeros((n, 3)), ci=np.array(ci), s0=np.array(s0), sp=np.array(sp), lat=np.array(lat), ln=np.array(ln), idx=idx); o = bpy.data.objects.new('City Traffic', me); C.objects.link(o)
+    tram = {}; k0 = len(cur)     # tram lines T4, T5, T6 on their real tracks
+    for i in np.where(r['cls'] == cn.index('tram'))[0]:
+        q = r['co'][r['off'][i]:r['off'][i + 1]].astype(float); g = shapely.LineString(q)
+        if g.length < 700 or g.distance(P0) > 5200: continue
+        g = max(getattr(g.difference(hz), 'geoms', [g.difference(hz)]), key=lambda e: e.length); k = len(cur); cur.append(np.asarray(shapely.segmentize(g, 12.0).coords)); v = rng.uniform(8, 10.5)
+        for s_ in np.arange(rng.uniform(40, 200), g.length - 60, 520.0):
+            for j in range(5): ci.append(k); s0.append(s_ - 6.45 * j); sp.append(v); lat.append(0.0); ln.append(g.length); tram[len(ci) - 1] = 7 + (0 if j == 0 else 2 if j == 4 else 1)
+    print('trams', len(tram) // 5, 'on', len(cur) - k0, 'tracks'); n = len(ci); hc = bpy.data.hair_curves.new('Street Curves'); hc.add_curves([len(c) for c in cur]); P = np.concatenate(cur); hc.attributes['position'].data.foreach_set('vector', np.c_[P, terrain.zeff(P[:, 0], P[:, 1]) + .05].astype(np.float32).ravel()); cob = bpy.data.objects.new('Street Curves', hc); C.objects.link(cob); cob.hide_render = True
+    idx = np.where(rng.random(n) < .03, 6, rng.integers(0, 6, n)); idx[list(tram)] = list(tram.values()); far = np.array([shapely.LineString(c).distance(P0) > FAR for c in cur])[np.array(ci)]; obs = []
+    for nm, m in (('City Traffic', ~far), ('City Traffic Far', far)): me = points_mesh(nm + ' Points', np.zeros((int(m.sum()), 3)), ci=np.array(ci)[m], s0=np.array(s0)[m], sp=np.array(sp)[m], lat=np.array(lat)[m], ln=np.array(ln)[m], idx=idx[m]); o = bpy.data.objects.new(nm, me); C.objects.link(o); obs.append(o)
     lib = far_car_lib(); g = bpy.data.node_groups.new('Traffic', 'GeometryNodeTree'); g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
     nt = NT(g); gi = nt.node('NodeGroupInput'); go = nt.node('NodeGroupOutput'); oi = nt.node('GeometryNodeObjectInfo'); oi.inputs[0].default_value = cob; t = nt.node('GeometryNodeInputSceneTime').outputs['Seconds']
     s = nt.math('FLOORED_MODULO', nt.add(gn_named(nt, 's0'), nt.mul(gn_named(nt, 'sp'), t)), gn_named(nt, 'ln')); sc = nt.node('GeometryNodeSampleCurve', mode='LENGTH', use_all_curves=False)
     nt.L.new(oi.outputs['Geometry'], sc.inputs['Curves']); nt.L.new(s, sc.inputs['Length']); nt.L.new(gn_named(nt, 'ci', 'INT'), sc.inputs['Curve Index']); tg = sc.outputs['Tangent']; side = nt.vmath('NORMALIZE', nt.vmath('CROSS_PRODUCT', tg, (0, 0, 1)))
     pos = nt.vmath('ADD', sc.outputs['Position'], nt.vmath('SCALE', side, scale=nt.mul(gn_named(nt, 'lat'), -1.0))); sp_ = nt.node('GeometryNodeSetPosition'); nt.L.new(gi.outputs[0], sp_.inputs['Geometry']); nt.L.new(pos, sp_.inputs['Position'])
+    # a car that starts again at the beginning of its street gets a new identity, otherwise motion blur would draw it across the whole city
+    sid = nt.node('GeometryNodeSetID'); lap = nt.math('FLOOR', nt.div(nt.add(gn_named(nt, 's0'), nt.mul(gn_named(nt, 'sp'), t)), gn_named(nt, 'ln'))); nt.L.new(sp_.outputs[0], sid.inputs['Geometry']); nt.L.new(nt.add(nt.node('GeometryNodeInputIndex').outputs[0], nt.mul(lap, float(n))), sid.inputs['ID'])
     al = nt.node('FunctionNodeAlignRotationToVector', axis='X'); nt.L.new(nt.vmath('SCALE', tg, scale=nt.math('SIGN', gn_named(nt, 'sp'))), al.inputs['Vector']); cinf = nt.node('GeometryNodeCollectionInfo'); cinf.inputs['Collection'].default_value = lib; cinf.inputs['Separate Children'].default_value = True; cinf.inputs['Reset Children'].default_value = True
     # rotation has to be stored before the points move, instances read it afterwards
-    ip = nt.node('GeometryNodeInstanceOnPoints'); nt.L.new(sp_.outputs[0], ip.inputs['Points']); nt.L.new(cinf.outputs[0], ip.inputs['Instance']); ip.inputs['Pick Instance'].default_value = True; nt.L.new(gn_named(nt, 'idx', 'INT'), ip.inputs['Instance Index']); nt.L.new(al.outputs[0], ip.inputs['Rotation']); nt.L.new(ip.outputs[0], go.inputs[0])
-    o.modifiers.new('t', 'NODES').node_group = g; print('traffic', n, 'cars on', len(cur), 'streets')
+    ip = nt.node('GeometryNodeInstanceOnPoints'); nt.L.new(sid.outputs[0], ip.inputs['Points']); nt.L.new(cinf.outputs[0], ip.inputs['Instance']); ip.inputs['Pick Instance'].default_value = True; nt.L.new(gn_named(nt, 'idx', 'INT'), ip.inputs['Instance Index']); nt.L.new(al.outputs[0], ip.inputs['Rotation']); nt.L.new(ip.outputs[0], go.inputs[0])
+    for o in obs: o.modifiers.new('t', 'NODES').node_group = g
+    print('traffic', n, 'cars on', len(cur), 'streets')
 
 
 def far_trees(C):
@@ -193,7 +216,9 @@ def far_trees(C):
         if g.area < 900 or shapely.LineString(fp.PLAN_LINE).distance(shapely.Point(c)) > 2300: continue
         x0, y0, x1, y1 = g.bounds; n = int(min((x1 - x0) * (y1 - y0) / (95 if a['kind'][i] == 2 else 210), 6000)); q = rng.uniform((x0, y0), (x1, y1), (n, 2)); q = q[shapely.contains_xy(g, q[:, 0], q[:, 1])]; ex += [w for w in q if (int(w[0] // 9), int(w[1] // 9)) not in cell]
     if ex: ex = np.array(ex); ex = ex[~shapely.contains_xy(hz, ex[:, 0], ex[:, 1])]; p = np.concatenate([p, ex])
-    n = len(p); scatter('City Trees', lib, np.c_[p, terrain.zeff(p[:, 0], p[:, 1])], idx=rng.integers(0, 5, n), yaw=rng.uniform(0, 6.28, n), scale=rng.uniform(.75, 1.25, n), coll_=C); print('far trees', n)
+    n = len(p); far = dist_to_path(p) > FAR; ix, yw, sc = rng.integers(0, 5, n), rng.uniform(0, 6.28, n), rng.uniform(.75, 1.25, n); Q = np.c_[p, terrain.zeff(p[:, 0], p[:, 1])]
+    for nm, m in (('City Trees', ~far), ('City Trees Far', far)): scatter(nm, lib, Q[m], idx=ix[m], yaw=yw[m], scale=sc[m], coll_=C)
+    print('far trees', n, 'of which far', int(far.sum()))
 
 
 def sky(scene):

@@ -9,6 +9,13 @@ pi = math.pi; KERB = .14; FACE = lambda a: a + pi / 2   # yaw that makes a perso
 AU = camera.A_ANG
 
 
+def clear_of_camera(p, r=1.45, a=None, sp=None, tr=None):
+    """where the camera flies at eye level nobody may stand (or walk, if a, sp, tr are given) closer than r"""
+    c = camera.T_(); k = (c['pos'][:, 2] < 2.95) & ((c['t'] > 74.6) | (c['t'] < 57)); t, q = c['t'][k][::2], c['pos'][k][::2, :2]; p = np.atleast_2d(p)[:, :2]; out = np.ones(len(p), bool)
+    for i in range(len(p)): w = p[i] if a is None else p[i] + np.outer((t - tr[i]) * sp[i], (math.cos(a[i]), math.sin(a[i]))); out[i] = np.hypot(*(q - w).T).min() > r
+    return out
+
+
 def walkers(ctx, rng, n_prom=300, n_boul=330, n_sag=230):
     ob = ctx['obstacles']; tree = cKDTree(ob[:, :2]); rmax = ob[:, 2].max(); cr = np.load(f'{CACHE}/crossings.npy'); walk = shapely.unary_union([ctx['raised'].buffer(-.3)] + [shapely.Point(c).buffer(5.5) for c in cr]).difference(ctx['water'].buffer(1.1)); shapely.prepare(walk); b = np.load(f'{CACHE}/hero_edges.pkl', allow_pickle=True); Bt = shapely.STRtree([shapely.LineString([p, q]) for p, q in zip(b['p0'], b['p1'])]); out = []
     def ok(p, a, sp, t0, t1):
@@ -32,7 +39,7 @@ def walkers(ctx, rng, n_prom=300, n_boul=330, n_sag=230):
         u = rng.uniform(44, 556); s = rng.random() < .5; v = rng.uniform(8.6, 23) if s else rng.uniform(-26, -11.5); return fp.uv(u, v), AU + (0 if rng.random() < .5 else pi) + rng.normal(0, .02), camera.t_at_u(u)
     def zebra(): c = cr[rng.integers(len(cr))]; return c + rng.normal(0, 1.2, 2), rng.uniform(0, 2 * pi), camera.t_at_u(float(np.clip(fp.to_uv(c)[0], 0, 550)))
     def sag(): r = rng.uniform(20, 165); a = rng.uniform(0, 2 * pi); p = np.array([-262., 900.]) + r * np.array([math.cos(a), math.sin(a)]) * .9; return p, rng.uniform(0, 2 * pi), rng.uniform(75, 88)
-    fill(n_prom, prom, -11, 5); fill(n_boul, boul, -9, 5); fill(n_sag, sag, -9, 9); return np.array(out)
+    fill(n_prom, prom, -11, 5); fill(n_boul, boul, -9, 5); fill(n_sag, sag, -9, 9); out = np.array(out); return out[clear_of_camera(out, 1.45, out[:, 3], out[:, 4], out[:, 5])]
 
 
 def groups(ctx, rng):
@@ -51,11 +58,11 @@ def groups(ctx, rng):
     sf = fp.SF; w = ctx['water']; pond = min((g for g in (w.geoms if hasattr(w, 'geoms') else [w])), key=lambda g: g.distance(shapely.Point(fp.POND))); ring = pond.buffer(1.9).exterior
     for s in np.arange(0, ring.length, 1.5):   # tourists around the pond
         p = np.array(ring.interpolate(s + rng.normal(0, .3)).coords[0]); d = sf - p; a = math.atan2(d[1], d[0])
-        if rng.random() < .52 and free(p, .2) and abs(np.cross(np.r_[d / np.hypot(*d), 0], np.r_[p - [-160, 972], 0])[2]) > 2.2: out.append((*p, KERB, FACE(a + rng.normal(0, .3)), int(rng.choice([5, 10, 11, 13, 9, 7, 4, 8, 1]))))
+        if rng.random() < .52 and free(p, .2) and abs(np.cross(np.r_[d / np.hypot(*d), 0], np.r_[p - camera.B_EXIT[:2], 0])[2]) > 2.2: out.append((*p, KERB, FACE(a + rng.normal(0, .3)), int(rng.choice([5, 10, 11, 13, 9, 7, 4, 8, 1]))))
     for _ in range(170):
         p = np.array([-262., 900.]) + rng.normal(0, 52, 2); d = sf - p; a = math.atan2(d[1], d[0])
-        if free(p) and np.hypot(*d) > 46 and abs(np.cross(np.r_[(sf - [-160, 972]) / np.hypot(*(sf - [-160, 972])), 0], np.r_[p - [-160, 972], 0])[2]) > 2.4: out.append((*p, KERB, FACE(a + rng.normal(0, .5)), int(rng.choice([5, 10, 11, 13, 9, 7, 0, 4, 8, 6]))))
-    return np.array(out)
+        if free(p) and np.hypot(*d) > 46 and abs(np.cross(np.r_[(sf - camera.B_EXIT[:2]) / np.hypot(*(sf - camera.B_EXIT[:2])), 0], np.r_[p - camera.B_EXIT[:2], 0])[2]) > 2.4: out.append((*p, KERB, FACE(a + rng.normal(0, .5)), int(rng.choice([5, 10, 11, 13, 9, 7, 0, 4, 8, 6]))))
+    out = np.array(out); return out[clear_of_camera(out)]
 
 
 def seated(rng, hips):
@@ -69,7 +76,7 @@ def seated(rng, hips):
     for x, y, a in np.load(f'{CACHE}/benches.npy'):
         for o in (-.52, .1, .62):
             if rng.random() < .30: seat(np.array([x, y]) + o * np.array([math.cos(a), math.sin(a)]) + .06 * np.array([-math.sin(a), math.cos(a)]), a + pi / 2, KERB + .44)
-    return np.array(out)
+    out = np.array(out); return out[clear_of_camera(out)]
 
 
 def build(C, ctx, metro=None):
