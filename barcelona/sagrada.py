@@ -8,7 +8,7 @@ import flightplan as fp
 
 rng = np.random.default_rng(1882)
 pi = math.pi
-ST_OLD, ST_NEW, GLOW, GL_COOL, GL_WARM, MOSAIC, WHITE, TREE, GOLD, DARK, STAR, ROOF, FRUIT, CROSS, WINL, MARY = range(16)
+ST_OLD, ST_NEW, GLOW, GL_COOL, GL_WARM, MOSAIC, WHITE, TREE, GOLD, DARK, STAR, ROOF, FRUIT, CROSS, WINL, MARY, LANTERN, EDGE = range(18)
 
 
 def materials():
@@ -28,14 +28,19 @@ def materials():
     def mosaic(nt):
         p = nt.node('ShaderNodeNewGeometry').outputs['Position']; v = nt.sep(nt.voronoi(p, 7.0, out='Color')); c = nt.ramp(v[0], [(0, (.62, .40, .07)), (.32, (.75, .72, .66)), (.55, (.55, .05, .03)), (.72, (.60, .42, .10)), (.88, (.08, .25, .12))], 'CONSTANT'); return nt.bsdf(c, nt.maprange(v[1], 0, 1, .12, .45), coat=.6, spec=.6)
 
-    def cross(nt):
-        p = nt.node('ShaderNodeNewGeometry').outputs['Position']; e = nt.voronoi(p, 1.35, 'DISTANCE_TO_EDGE'); l = nt.maprange(e, .02, .09); return nt.bsdf((.85, .85, .83), .25, emit=nt.mix(l, (1.0, .96, .86), (.92, .97, 1.0)), estr=nt.mixf(l, .35, 2.1), coat=.5)
+    def ceramic(nt):      # broken white tiles, lit from below by their own projectors
+        geo = nt.node('ShaderNodeNewGeometry'); p = geo.outputs['Position']; tone = nt.sep(nt.voronoi(p, 3.2, out='Color'))[0]; seam = nt.maprange(nt.voronoi(p, 3.2, 'DISTANCE_TO_EDGE'), .012, .04); up = nt.maprange(nt.sep(geo.outputs['Normal'])[2], .95, -.95, .04, .46)
+        return nt.bsdf(nt.mix(seam, (.26, .23, .19), nt.mix(tone, (.74, .72, .67), (.88, .87, .84))), nt.maprange(tone, 0, 1, .12, .34), emit=(1.0, .90, .76), estr=nt.mul(nt.mul(up, nt.maprange(tone, 0, 1, .72, 1.0)), nt.mixf(seam, .35, 1.0)), coat=.6, normal=nt.bump(seam, .5, .02))
+
+    def lantern(nt):      # glass with the light behind it, every pane a little different
+        r = nt.node('ShaderNodeNewGeometry').outputs['Random Per Island']; return nt.bsdf((.03, .03, .03), .08, emit=nt.mix(r, (1.0, .60, .24), (1.0, .88, .66)), estr=nt.maprange(r, 0, 1, 1.5, 3.4), coat=1.0)
+
     cool = [(.02, .10, .85), (.0, .42, .75), (.02, .60, .32), (.22, .75, .15), (.75, .85, .30)]; warm = [(.85, .03, .015), (.95, .16, .01), (1.0, .42, .03), (1.0, .70, .16), (.75, .02, .10)]
     return [mat('SF Stone Old', stone((.30, .21, .13), (.47, .35, .23), 1.4)), mat('SF Stone New', stone((.50, .42, .32), (.66, .58, .46), .8)), emat('SF Tower Glow', (1.0, .60, .24), 1.5, False),
             mat('SF Glass Cool', glass(cool, 2.0)), mat('SF Glass Warm', glass(warm, 2.0)), mat('SF Mosaic', mosaic), mat('SF White Ceramic', color=(.80, .79, .75), rough=.25, coat=.6), mat('SF Tree', color=(.03, .16, .05), rough=.6),
             mat('SF Gold', color=(.80, .52, .16), rough=.3, metal=1.0), mat('SF Dark', color=(.03, .028, .026), rough=.9), emat('SF Star', (.93, .97, 1.0), 5.0), mat('SF Roof', stone((.42, .36, .29), (.56, .49, .40), .5)),
             mat('SF Fruit', lambda nt: nt.bsdf(nt.ramp(nt.node('ShaderNodeNewGeometry').outputs['Random Per Island'], [(0, (.70, .05, .02)), (.2, (.75, .33, .03)), (.4, (.70, .58, .06)), (.6, (.12, .34, .05)), (.8, (.32, .04, .22))], 'CONSTANT'), .2, coat=.7)),
-            mat('SF Cross', cross), emat('SF Slit Light', (1.0, .72, .40), 1.15, False), emat('SF Mary Star', (.93, .97, 1.0), 5.0)]
+            mat('SF Cross', ceramic), emat('SF Slit Light', (1.0, .72, .40), 1.15, False), emat('SF Mary Star', (.93, .97, 1.0), 5.0), mat('SF Lantern', lantern), emat('SF Edge Light', (.80, .91, 1.0), 4.5)]
 
 
 def star_poly(n, r0, r1, rot=0.0):
@@ -232,27 +237,76 @@ def passion():
     return mb
 
 
+def panel(mb, c, axis, glass):
+    """one field between the ribs of the cross (c: its corners, axis: a point behind it): a glass pane set back in a ceramic frame, or a ceramic diamond"""
+    m = c.mean(0); n = np.cross(c[1] - c[0], c[3] - c[0]); n /= np.linalg.norm(n) + 1e-9
+    if n @ (m - axis) < 0: c, n = c[::-1], -n
+    i = m + (c - m) * (.74 if glass else .80) - n * (.11 if glass else 0); mb.add((np.r_[c, i], np.array([[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])), CROSS)
+    mb.add((np.r_[i, [m - n * .04 if glass else m + n * .17]], np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]])), LANTERN if glass else CROSS)
+
+
+def cross_arm(mb, p, q, w0, w1, n):
+    """arm of the cross: a twisting eight-sided shaft with ceramic ribs, glass panes, lines of light and a glass star at its end"""
+    p, q = np.array(p, float), np.array(q, float); d = (q - p) / np.linalg.norm(q - p); u = np.array([0, 0, 1.0]) if abs(d[2]) < .5 else np.array([1.0, 0, 0]); v = np.cross(d, u); ts = np.linspace(0, 1, n + 1); fine = np.linspace(0, 1, 3 * n + 1)
+    def ring(t, g=0.0): w = w0 + (w1 - w0) * abs(2 * t - .7) ** 1.6 + g; a = np.arange(8) * pi / 4 + pi / 8 + t * pi / 4; return p + (q - p) * t + np.outer(np.cos(a), u) * w + np.outer(np.sin(a), v) * w
+    R_ = [ring(t) for t in ts]; ribs, lines = np.array([ring(t, .02) for t in fine]), np.array([ring(t, .12) for t in fine])
+    for i in range(n):
+        for j in range(8): k = (j + 1) % 8; panel(mb, np.array([R_[i][j], R_[i][k], R_[i + 1][k], R_[i + 1][j]]), p + (q - p) * (ts[i] + ts[i + 1]) / 2, (i + j) % 2 == 0)
+        if i: mb.add(tube(R_[i], .05, 5, close=True), CROSS, smooth=True)
+    for j in range(8):
+        mb.add(tube(ribs[:, j], .085, 6), CROSS, smooth=True)
+        if j % 2 == 0: mb.add(tube(lines[:, j], .026, 5), EDGE, smooth=True)
+    e = R_[-1]; c = q + d * .45; mid = q + d * .20 + (e + np.roll(e, -1, 0) - 2 * q) * .27; mb.add(tube(ring(1, .05), .14, 8, close=True), GOLD, smooth=True)
+    for j in range(8):      # the star: eight glass kites between gold bars, ceramic corners
+        k, i = (j + 1) % 8, (j - 1) % 8; mb.add((np.array([e[j], mid[j], c, mid[i]]), np.array([[0, 1, 2, 3]])), LANTERN); mb.add((np.array([e[j], e[k], mid[j]]), np.array([[0, 1, 2]])), CROSS); mb.add(cyl(e[j], c, .04, n=5), GOLD); mb.add(cyl(mid[j], mid[k], .022, n=5), EDGE)
+    mb.add(sphere(.20, 10, 7, c), GOLD, smooth=True)
+
+
+def symbol(k):
+    """the winged symbols of the four evangelists in white ceramic: angel, lion, ox and eagle, each with a glowing book"""
+    mb = MB(); th = np.arange(32) * pi / 16; S_ = []; at = lambda y=0, z=0, **q: dict(y=y, z=z, **q)
+    for r, z, f in ((.45, 126.6, .10), (1.10, 126.8, .10), (1.20, 127.9, .09), (.98, 129.1, .06), (1.10, 130.1, .03), (.84, 130.8, 0), (.40, 131.25, 0)): w = r * (1 + f * np.cos(th * 9 + z)); S_.append(np.c_[np.cos(th) * w, np.sin(th) * w * .86, np.full(32, z)])
+    mb.add(loft(S_), CROSS, smooth=True); h = np.array([0, .22, 131.75])
+    leaf = lambda L, w: grid(2, 6, lambda p, q: np.stack([(p - .5) * 2 * w * np.sin((q * .93 + .07) * pi).clip(0) ** .55, .28 * w * (1 - np.abs(2 * p - 1)) + .06 * L * q ** 2, -L * q], -1))      # a feather: a leaf with a raised quill, hanging down
+    for s in (-1, 1):
+        way = lambda t: np.array([s * (.55 + 3.1 * t), -.45 - .8 * math.sin(2.2 * t), 130.0 + 3.0 * math.sin(1.9 * t)]); mb.add(tube([way(t) for t in np.linspace(0, 1, 12)], np.linspace(.36, .10, 12), 8), CROSS, smooth=True)
+        for n, a, b, w, y in ((14, 1.6, 3.1, .25, 0), (12, 1.0, 1.7, .23, .10), (10, .55, .85, .20, .19)):
+            for t in np.linspace(0, 1, n): mb.add(leaf(a + (b - a) * t, w * (1 + .3 * t)), CROSS, T(*(way(t) + (0, y, 0))) @ R('y', -s * (.12 + 1.95 * t ** 1.2)))
+        mb.add(tube([(s * .85, .1, 130.4), (s * 1.15, .55, 129.6), (s * .55, 1.12, 129.35)], [.27, .22, .15], 8), CROSS, smooth=True); mb.add(box(.60, .09, .84), CROSS, T(s * .29, 1.26, 129.62) @ R('z', s * .30) @ R('x', .25)); mb.add(box(.50, .03, .72), LANTERN, T(s * .29, 1.32, 129.64) @ R('z', s * .30) @ R('x', .25))
+    if k == 0:      # angel with a halo
+        mb.add(sphere(.46, 14, 10, h, 1.15), CROSS, smooth=True); mb.add(sphere(.53, 14, 10, h + (0, -.12, .08), 1.1), CROSS, smooth=True); a = np.arange(28) * pi / 14; mb.add(tube(np.c_[np.cos(a) * .92, np.full(28, -.12), h[2] + .12 + np.sin(a) * .92], .055, 6, close=True), GOLD, smooth=True)
+        for q in a[::2]: mb.add(cyl((math.cos(q) * .98, -.12, h[2] + .12 + math.sin(q) * .98), (math.cos(q) * 1.28, -.12, h[2] + .12 + math.sin(q) * 1.28), .035, .008, 5), EDGE)
+    elif k == 1:      # lion with its mane
+        mb.add(sphere(.54, 14, 10, h), CROSS, smooth=True); mb.add(sphere(.30, 10, 8, h + (0, .52, -.14), .85), CROSS, smooth=True); mb.add(sphere(.09, 8, 6, h + (0, .82, -.06)), GOLD, smooth=True)
+        for n, r, L, y in ((15, .50, .62, .10), (17, .52, .78, -.12), (15, .42, .85, -.34)):
+            for q in np.arange(n) * 2 * pi / n + y: e = np.array([math.cos(q), 0, math.sin(q)]); mb.add(cyl(h + e * r + (0, y, 0), h + e * (r + L) + (0, y - .28, -.10), .15, .02, 6), CROSS)
+    elif k == 2:      # ox with its horns
+        mb.add(sphere(.50, 14, 10, h, 1.12), CROSS, smooth=True); mb.add(sphere(.36, 12, 8, h + (0, .56, -.30), .85), CROSS, smooth=True)
+        for s in (-1, 1): mb.add(tube([h + q for q in ((s * .34, 0, .34), (s * .82, .05, .46), (s * 1.08, .16, .80), (s * 1.05, .26, 1.18))], [.15, .12, .08, .02], 8), GOLD, smooth=True); mb.add(leaf(.62, .16), CROSS, T(*(h + (s * .44, 0, .12))) @ R('y', -s * 1.35)); mb.add(sphere(.07, 7, 5, h + (s * .17, .88, -.24)), DARK, smooth=True)
+    else:      # eagle with its beak
+        mb.add(sphere(.46, 14, 10, h, 1.05), CROSS, smooth=True); mb.add(tube([h + q for q in ((0, .34, .02), (0, .72, -.02), (0, .94, -.18), (0, .96, -.36))], [.22, .17, .10, .02], 8), GOLD, smooth=True); [mb.add(sphere(.075, 8, 6, h + (s * .25, .36, .12)), EDGE, smooth=True) for s in (-1, 1)]
+        for n, r, z in ((9, .92, 130.95), (10, 1.08, 130.35), (11, 1.10, 129.7), (12, 1.08, 129.0)): [mb.add(leaf(.95, .27), CROSS, T(math.cos(q) * r, math.sin(q) * r * .86, z) @ R('z', q - pi / 2) @ R('x', .10)) for q in np.arange(n) * 2 * pi / n]
+    return mb
+
+
 def towers():
     mb = MB()
     for x, y, h, r in ((15.6, 34.1, 98, 3.7), (8.3, 33.8, 107, 3.7), (-7.1, 33.4, 107, 3.7), (-14.6, 33.8, 98, 3.7)): mb.merge(bell_tower(h, r, ST_OLD, 'n'), T(x, y, 0))
     for x, y, h, r in ((-13.3, -37.1, 107, 4.0), (-6.1, -37.0, 112, 4.0), (8.0, -36.3, 112, 4.0), (15.2, -36.1, 107, 4.0)): mb.merge(bell_tower(h, r, ST_NEW, 'p'), T(x, y, 0))
     # evangelists with their winged, illuminated symbols
     for k, (x, y) in enumerate(((11.3, 11.0), (-10.8, 11.0), (-10.8, -11.4), (11.3, -11.4))):
-        M = T(x, y, 0); mb.merge(facet_tower([(4.6, 45), (4.3, 70), (3.7, 95), (2.7, 112), (1.7, 121)], 8, 22), M); mb.merge(pinnacle(9, 1.9), M @ T(0, 0, 120)); mb.add(sphere(1.25, 12, 9, (0, 0, 129.6), 1.35), CROSS, M, smooth=True); mb.add(sphere(.72, 10, 8, (0, .55, 131.7)), CROSS, M, smooth=True)
-        for s in (-1, 1): mb.add(grid(9, 5, lambda p, q: np.stack([s * (.7 + 4.3 * p), -.5 - 1.1 * np.sin(p * 2.2) + .25 * q, 129.8 + 4.6 * np.sin(p * 1.75) - q * (3.4 - 2.2 * p)], -1)), CROSS, M @ R('z', math.atan2(y, x) - pi / 2), smooth=True)
-        [mb.add(sphere(.45, 8, 6, (math.cos(a) * 1.9, math.sin(a) * 1.9, 126.5)), STAR, M) for a in np.arange(4) * pi / 2]
+        M = T(x, y, 0); mb.merge(facet_tower([(4.6, 45), (4.3, 70), (3.7, 95), (2.7, 112), (1.7, 121)], 8, 22), M); mb.merge(pinnacle(9, 1.9), M @ T(0, 0, 120)); mb.merge(symbol(k), M @ R('z', math.atan2(y, x) - pi / 2))
+        [mb.merge(star12(.42), M @ T(math.cos(a) * 1.9, math.sin(a) * 1.9, 126.5)) for a in np.arange(4) * pi / 2 + pi / 4]
     # Virgin Mary
     M = T(-22.9, -.8, 0); mb.merge(facet_tower([(9.0, 40), (8.4, 60), (7.2, 82), (5.2, 102), (3.0, 118), (2.0, 124)], 12, 28, tw=.018), M); mb.merge(pinnacle(8.5, 2.0), M @ T(0, 0, 123)); s = star12(.62)
     for a in np.arange(12) * pi / 6: mb.merge(s, M @ T(math.cos(a) * 3.3, math.sin(a) * 3.3, 126.2)); mb.add(cyl((math.cos(a) * 1.8, math.sin(a) * 1.8, 123.6), (math.cos(a) * 3.3, math.sin(a) * 3.3, 126.0), .07, n=5), GOLD, M)
     mb.merge(star12(3.75, mt=MARY), M @ T(0, 0, 134.4)); mb.add(cyl((0, 0, 130), (0, 0, 133), .28, .2, 8), GOLD, M)
     # Jesus Christ with the four-armed cross
     M = T(.6, -.3, 0); mb.merge(facet_tower([(12.2, 42), (11.2, 60), (10.6, 90), (10.2, 110), (9.6, 120), (8.7, 130), (7.4, 140), (5.9, 149), (4.6, 154.5)], 12, 34), M); mb.add(lathe([(4.4, 154), (5.2, 155), (5.2, 155.6), (3.0, 156.2), (2.4, 157)], 24), ST_NEW, M)
-    for a in np.arange(12) * pi / 6: mb.merge(pinnacle(5.5, .55), M @ T(math.cos(a) * 9.9, math.sin(a) * 9.9, 112.5)); mb.add(sphere(.30, 7, 5, (math.cos(a) * 5.0, math.sin(a) * 5.0, 155.9)), STAR, M)
-    def arm(p, q, w0, w1):
-        p = np.array(p, float); q = np.array(q, float); d = (q - p) / np.linalg.norm(q - p); u = np.array([0, 0, 1.0]) if abs(d[2]) < .5 else np.array([1.0, 0, 0]); v_ = np.cross(d, u); secs = []
-        for t in np.linspace(0, 1, 9): w = w0 + (w1 - w0) * abs(2 * t - .7) ** 1.6; a = np.arange(8) * pi / 4 + pi / 8 + t * pi / 4; secs.append(p + (q - p) * t + np.outer(np.cos(a), u) * w + np.outer(np.sin(a), v_) * w)
-        return loft(np.array(secs))
-    mb.add(arm((0, 0, 156), (0, 0, 172.5), 1.55, 2.0), CROSS, M); [mb.add(arm((0, 0, 165.2), (math.cos(a) * 6.75, math.sin(a) * 6.75, 165.2), 1.45, 1.9), CROSS, M) for a in np.arange(4) * pi / 2]
+    for a in np.arange(12) * pi / 6: mb.merge(pinnacle(5.5, .55), M @ T(math.cos(a) * 9.9, math.sin(a) * 9.9, 112.5)); mb.merge(star12(.34), M @ T(math.cos(a) * 5.35, math.sin(a) * 5.35, 156.5)); mb.add(cyl((math.cos(a) * 5.1, math.sin(a) * 5.1, 155.5), (math.cos(a) * 5.35, math.sin(a) * 5.35, 156.3), .05, n=5), GOLD, M)
+    mb.add(tube([(math.cos(a) * 5.22, math.sin(a) * 5.22, 155.55) for a in np.arange(48) * pi / 24], .12, 6, close=True), GOLD, M, smooth=True); petal = grid(3, 6, lambda p, q: np.stack([(p - .5) * .95 * np.sin((q * .86 + .14) * pi).clip(0) ** .6, .55 * q ** 2 + .10 * (1 - np.abs(2 * p - 1)), 1.45 * q], -1))
+    for a in np.arange(24) * pi / 12 + pi / 24: mb.add(petal, CROSS, M @ R('z', a - pi / 2) @ T(0, 4.95, 154.9), smooth=True); mb.add(cyl((math.cos(a) * 5.0, math.sin(a) * 5.0, 155.68), (math.cos(a) * 2.7, math.sin(a) * 2.7, 156.35), .07, n=6), CROSS, M)
+    X = MB(); cross_arm(X, (0, 0, 156), (0, 0, 172.5), 1.55, 2.0, 12); [cross_arm(X, (math.cos(a) * 1.35, math.sin(a) * 1.35, 165.2), (math.cos(a) * 6.75, math.sin(a) * 6.75, 165.2), 1.45, 1.9, 4) for a in np.arange(4) * pi / 2]; mb.merge(X, M)
     return mb
 
 

@@ -106,7 +106,7 @@ Nach jeder Änderung `python build.py` (etwa zwei Minuten). Sind schon Bilder ge
 | Himmel, Dunst, Farblook | `city.py` `sky`, `mats.py` `fog_group`, `look.py` | |
 | Musik und Geräusche | `soundtrack.py` | macht `barcelona_ton.m4a`; eigene Musik (120 Sekunden) einfach unter diesem Namen ablegen |
 
-`check_path.py` und `check_hits.py` prüfen, ob die Kamera irgendwo durch ein Haus, ein Auto oder einen Menschen fliegt. `tidy.py` räumt beim Bauen Autos, Räder und Fußgänger weg, die durcheinander hindurchlaufen würden.
+Nach jeder Änderung an der Kamera `check_path.py` und `check_hits.py` laufen lassen: Sie zeigen genau, wo die Kamera durch ein Haus, eine Lampe, ein Auto oder einen Menschen fliegen würde. `tidy.py` räumt beim Bauen Autos, Räder und Fußgänger weg, die durcheinander hindurchlaufen würden.
 
 ## Quellen
 
