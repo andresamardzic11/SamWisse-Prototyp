@@ -144,12 +144,13 @@ def traffic(C):
     for i in range(len(r['cls'])):
         c = cn[r['cls'][i]]
         if c in dens: grp.setdefault((c, bool(r['oneway'][i]), str(r['names'][i])), []).append(shapely.LineString(r['co'][r['off'][i]:r['off'][i + 1]]))
-    P0 = shapely.LineString(fp.PLAN_LINE); lines = []
+    P0 = shapely.LineString(fp.PLAN_LINE); lines = []; hz = shapely.unary_union(hero.ZONES).buffer(30)
     for (c, ow, nm), g in grp.items():
         m = shapely.line_merge(shapely.MultiLineString(g), directed=True) if len(g) > 1 else g[0]
         for q in (m.geoms if hasattr(m, 'geoms') else [m]):
-            if q.length > 70 and q.distance(P0) < 5200: lines.append((q, c, ow))
-    hz = shapely.unary_union(hero.ZONES[:2]).buffer(-20); rng = np.random.default_rng(9); cur = [np.asarray(shapely.segmentize(q, 30.0).coords) for q, _, _ in lines]; ci, s0, sp, lat, ln = [], [], [], [], []
+            q = q.difference(hz) if q.intersects(hz) else q   # modelled traffic takes over where the camera is close
+            lines += [(w, c, ow) for w in (q.geoms if hasattr(q, 'geoms') else [q]) if w.length > 70 and w.distance(P0) < 5200]
+    rng = np.random.default_rng(9); cur = [np.asarray(shapely.segmentize(q, 30.0).coords) for q, _, _ in lines]; ci, s0, sp, lat, ln = [], [], [], [], []
     for k, (q, c, ow) in enumerate(lines):
         dn = dens[c] * (1.0 if q.distance(P0) < 2500 else 1.9); n = rng.poisson(q.length / dn); w = rasters.load('roads')['widths'][cn.index(c)]; lanes = 1 if w < 7.5 else 2 if w < 10 else 3
         for _ in range(n):
@@ -198,7 +199,7 @@ def sky(scene):
     g = nt.ramp(nt.math('POWER', z, .55), [(0, (.060, .040, .031)), (.20, (.034, .027, .031)), (.45, (.012, .013, .026)), (1, (.0028, .0042, .0115))])
     p = nt.vmath('DIVIDE', d, nt.xyz(nt.add(z, .09), nt.add(z, .09), 1.0)); cl = nt.maprange(nt.noise(nt.vmath('MULTIPLY', p, (1, 1, 0)), .75, 7, .56), .48, .78, 0, 1, 'SMOOTHSTEP'); g = nt.mix(nt.mul(cl, .75), g, nt.mix(nt.math('POWER', z, .5), (.075, .050, .040), (.020, .020, .028)))
     st = nt.voronoi(d, 260.0); star = nt.mul(nt.mul(nt.lt(st, .035), nt.maprange(z, .12, .5)), nt.inv(cl)); g = nt.mix(1.0, g, nt.vmath('SCALE', nt.xyz(.8, .9, 1.0), scale=nt.mul(star, nt.mul(nt.white(nt.vmath('FLOOR', nt.vmath('SCALE', d, scale=90.0))), .55))), 'ADD', False)
-    lp = nt.node('ShaderNodeLightPath').outputs['Is Camera Ray']; bg = nt.node('ShaderNodeBackground'); nt.put(bg.inputs[0], g); nt.put(bg.inputs[1], nt.mixf(lp, .85, 1.0)); o = nt.node('ShaderNodeOutputWorld'); nt.L.new(bg.outputs[0], o.inputs[0])
+    lp = nt.node('ShaderNodeLightPath').outputs['Is Camera Ray']; bg = nt.node('ShaderNodeBackground'); nt.put(bg.inputs[0], g); nt.put(bg.inputs[1], nt.mixf(lp, 2.6, 1.15)); o = nt.node('ShaderNodeOutputWorld'); nt.L.new(bg.outputs[0], o.inputs[0])
 
 
 def build():
