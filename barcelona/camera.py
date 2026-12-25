@@ -254,6 +254,8 @@ LOOK = [   # from, to, seconds to turn there, point, weight: things the camera m
     (100.2, 101.2, .9, lambda t: to_B(airliner(t)[0]), .42)]      # the airliner
 LEAN = [(23.1, 24.9, .7, -16), (36.7, 37.5, .5, -9), (49.4, 50.3, .6, 8), (76.6, 77.8, .6, -8), (84.9, 86.2, .6, -7), (87.6, 89.2, .8, -6), (89.6, 91.0, .9, -3), (93.6, 95.0, .8, -5), (95.4, 96.5, .7, 10), (97.0, 98.4, .7, -8), (99.1, 100.4, .7, -10), (100.9, 102.4, .8, 15), (116.5, 130, 6.0, 9)]     # from, to, seconds to get there, extra degrees of roll (positive = left wing down)
 
+NOD = [(52.2, 57.2, 1.3, -19)]      # from, to, soft edge, degrees: high up at the cross the camera looks down on the lights of the city, not into the empty sky
+
 
 def window(t, a, b, r): return ease((t - a) / r + .5) * (1 - ease((t - b) / r + .5))
 
@@ -278,6 +280,7 @@ def track(sway=1.0):
     lean = np.interp(t, [0, 12, 13, T_GATE - .8, T_GATE + .8, m1, m1 + 1.2, 50, 58, 60, 78, 80, 86, 98, 100, 102.0], [0, 0, .42, .42, .30, .30, .42, .36, .34, .34, .42, .36, .20, .20, .2, 0]); roll = np.clip(np.arctan2(smooth((acc[:, :2] * left).sum(1), 4), 9.81) * lean, -.37, .37)
     for a, b, r, g in LEAN: roll = roll + math.radians(g) * window(t, a, b, r)
     roll = smooth(roll, 5.0) + SPIN(t)
+    for a, b, r, g in NOD: pit = pit + math.radians(g) * window(t, a, b, r)
     n = lambda a, b, c: np.sin(t * a + c) * .6 + np.sin(t * b + 2 * c) * .4; spd = np.linalg.norm(vel, axis=1); amp = np.interp(t, [0, 9, 13, T_GATE, T_METRO, m1, m1 + 1, 56, 61, 76, 80, 86, 99, 103], [.0, .2, 1.2, 1.2, .8, .8, 1.0, .7, 1.3, 1.3, .6, 1.0, .8, 0]) * sway; low = np.clip((spd - 14) / 22, 0, 1) * np.interp(t, [0, 12, 13, 56, 60, 76, 79, 85, 87, 99, 101], [0, 0, 1, .4, 1, 1, .3, .3, .8, .8, 0]) * sway
     yaw = yaw + .0042 * n(2.4, 4.1, .3) * amp + .0021 * n(17.3, 23.9, 1.1) * low; pit = pit + .0040 * n(2.9, 4.7, 1.7) * amp + .0024 * n(19.1, 26.3, 2.3) * low; roll = roll + .010 * n(1.7, 2.9, 2.9) * amp + .0036 * n(14.7, 21.1, .6) * low; p = p + np.c_[n(1.9, 3.2, 4.1), n(1.7, 2.9, 5.3), n(2.3, 3.6, 6.1)] * (.035 * amp)[:, None]
     k = slice(N, N + FRAMES); full = p; p, yaw, pit, roll, ln, ex, tt = p[k], yaw[k], pit[k], roll[k], ln[k], ex[k], t[k]; b = tt >= T_JUMP - 1e-6; wp = np.where(b[:, None], from_B(p), from_A(p)); wy = yaw + np.where(b, B_ANG, A_ANG)
