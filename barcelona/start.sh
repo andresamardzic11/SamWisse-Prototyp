@@ -63,7 +63,7 @@ JOB="$TOP/frames/final_${W}x${H}"; mkdir -p "$JOB"; FMT=PNG; [ -n "$(ls "$JOB" |
 FORMAT=$FMT bash barcelona/gpu/render_all.sh "$W" "$H" "$SPP" > render.log 2>&1 & R=$!; C0=$(ls "$JOB" | grep -c '^[0-9]*\.\(png\|jpg\)$'); S0=$(date +%s)
 while kill -0 "$R" 2> /dev/null; do
   C=$(ls "$JOB" | grep -c '^[0-9]*\.\(png\|jpg\)$'); D=$((C - C0)); NOW=$(date +%s); LEFT=$HOURS; [ "$D" -ge 12 ] && LEFT=$(calc "($NOW - $S0) / $D * ($N - $C) / 3600" %.1f); L=$(ls -t "$JOB" | grep -m1 '^[0-9]*\.\(png\|jpg\)$')
-  [ "$C" -ge "$N" ] && WHAT="Schritt 4 von 4: Film und Ton werden zusammengesetzt (etwa 10 bis 20 Minuten)" || WHAT="Schritt 3 von 4: Rendern   $C von $N Bildern ($((100 * C / N)) %)"
+  [ "$C" -ge "$N" ] && WHAT="Schritt 4 von 4: Film und Ton werden zusammengesetzt ($([ "$W" -gt 2600 ] && echo "etwa 40" || echo "etwa 10 bis 20") Minuten)" || WHAT="Schritt 3 von 4: Rendern   $C von $N Bildern ($((100 * C / N)) %)"
   [ -n "$L" ] && "$PY" -c "from PIL import Image; import sys; Image.open(sys.argv[1]).convert('RGB').resize((1280, 720)).save(sys.argv[2], quality=88)" "$JOB/$L" "$TOP/LETZTES_BILD.jpg" 2> /dev/null
   say "$WHAT" "Noch etwa $LEFT Stunden. Geschätzte Kosten insgesamt: $(calc "$(spent) + ${LEFT/,/.} * $PRICE") \$, bisher $(spent) \$" "Grafikkarte: $CARD, Qualität: ${W}x${H}, $SPP Strahlen pro Bildpunkt" "So sieht es gerade aus: Datei LETZTES_BILD.jpg antippen" ${NOTE:+"$NOTE"}
   sleep "${EVERY:-30}"

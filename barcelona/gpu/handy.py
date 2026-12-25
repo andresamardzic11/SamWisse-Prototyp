@@ -40,7 +40,8 @@ def folge(anzeige, ich, alt):
         if ende: break
 
 
-def los(preis, grenze, schaerfe='Full HD'):
+def los(preis, grenze, schaerfe='Full HD', anzeige=None):
     global runde
-    vier = '4K' in str(schaerfe).upper(); subprocess.run(['bash', os.path.join(KIT, 'start.sh'), '--still', str(preis), str(grenze)], env={**os.environ, **(dict(W='3840', H='2160', MAXH='24') if vier else {})}); runde += 1; s, ende = seite(); a = display(HTML(s), display_id=True)
+    vier = '4K' in str(schaerfe).upper(); subprocess.run(['bash', os.path.join(KIT, 'start.sh'), '--still', str(preis), str(grenze)], env={**os.environ, **(dict(W='3840', H='2160', MAXH='24') if vier else {})}); runde += 1; s, ende = seite(); a = anzeige or display(HTML(s), display_id=True)
+    if anzeige: a.update(HTML(s))          # die Anzeige gibt es schon: dort stand vorher der Knopf zum Hochladen
     if not ende: threading.Thread(target=folge, args=(a, runde, s), daemon=True).start()

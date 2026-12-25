@@ -14,7 +14,7 @@ Du brauchst zwei Dateien: **`barcelona-render-kit.zip`** und **`START.ipynb`**. 
 
 ### 1. Grafikkarte mieten
 
-1. Im Handy‑Browser **vast.ai** öffnen, Konto anlegen, E‑Mail bestätigen und Guthaben einzahlen: 10 $ für Full HD, 15 $ für 4K (Minimum sind 5 $). Das Guthaben muss höher sein als die `GRENZE` in START.ipynb: Ist es leer, hält die Maschine an und kann mitsamt den Bildern gelöscht werden.
+1. Im Handy‑Browser **vast.ai** öffnen, Konto anlegen, E‑Mail bestätigen und Guthaben einzahlen: 10 $ für Full HD, 20 $ für 4K (Minimum sind 5 $). Das Guthaben muss deutlich höher sein als die `GRENZE` in START.ipynb, denn die Maschine kostet auch beim Einrichten, beim Zusammensetzen und beim Herunterladen Geld. Ist es leer, hält sie an und kann mitsamt den Bildern gelöscht werden.
 2. Bei den Vorlagen („Templates“) **NVIDIA CUDA** nehmen, und zwar mit **Jupyter**. Dann läuft alles im Browser.
 3. Eine Maschine aussuchen:
    * **1× RTX 4090** (oder 5090)
@@ -26,10 +26,11 @@ Du brauchst zwei Dateien: **`barcelona-render-kit.zip`** und **`START.ipynb`**. 
 ### 2. Hochladen und starten
 
 1. Bei der Maschine auf **Open** oder **Jupyter** tippen. Warnt der Browser vor dem Zertifikat, ist das hier normal: trotzdem fortfahren.
-2. Auf das **Hochladen‑Symbol** (Pfeil nach oben) tippen und `barcelona-render-kit.zip` auswählen. Fragt Jupyter wegen der Größe nach („Large file size warning“), auf **Upload** tippen. Danach genauso `START.ipynb` hochladen.
+2. Auf das **Hochladen‑Symbol** (Pfeil nach oben) tippen und **nur `START.ipynb`** auswählen. Das ZIP kommt gleich auf einem anderen Weg.
 3. **START.ipynb** öffnen: antippen, dann oben auf **Open**. In manchen Versionen öffnet sie sich nach dem Hochladen von selbst.
 4. Ist links die Dateiliste im Weg, ganz links auf das **Ordner‑Symbol** tippen, dann klappt sie zu.
-5. In das graue Feld tippen und bei `PREIS` den Stundenpreis deiner Maschine eintragen. Für 4K bei `SCHAERFE` `'4K'` hinschreiben und die `GRENZE` auf 10 setzen. Dann oben auf **▶**.
+5. In das graue Feld tippen und bei `PREIS` den Stundenpreis deiner Maschine eintragen (mit Punkt, nicht mit Komma). Für 4K bei `SCHAERFE` `'4K'` hinschreiben und die `GRENZE` auf 10 setzen. Dann oben auf **▶**.
+6. Unter dem Feld erscheint ein orangefarbener Knopf **ZIP auswählen**: antippen und `barcelona-render-kit.zip` auswählen. Er überträgt die Datei in kleinen Teilen und macht nach Hängern selbst weiter. Die Seite offen lassen, bis dort „Schritt 1 von 4“ steht. Reißt es doch einmal ganz ab: noch einmal auf ▶ und das ZIP neu auswählen, dann geht es an derselben Stelle weiter.
 
 Das war's. Die Maschine richtet sich ein, rechnet ein paar Testbilder, bestimmt daraus Zeit und Kosten, wählt die beste Qualität, die in deine Grenze passt (voreingestellt höchstens 6 $ und 11 Stunden), und rendert los. Du kannst den Browser schließen.
 
@@ -53,13 +54,13 @@ Hat das Handy die Datei beim Speichern in `START.ipynb.json` oder `START.ipynb.t
 
 ### Was kostet das?
 
-Schätzung für **eine RTX 4090 zu 0,45 $ pro Stunde** (Preisstand Dezember 2026, schwankt täglich). Gemessen habe ich nur auf einem normalen Prozessor und dann hochgerechnet. Die echten Zahlen für deine Maschine stehen nach den Testbildern in `STATUS.txt`.
+Schätzung für **eine RTX 4090 zu 0,45 $ pro Stunde** (Preisstand Dezember 2026, schwankt täglich). Für 4K stammen die Zahlen aus den Testbildern eines echten Laufs am 25. Dezember 2026: 22 Sekunden pro Bild und Karte, auf zwei RTX 4090 zu 0,987 $ pro Stunde also 8,8 Stunden und 8,70 $. Full HD ist nur auf einem normalen Prozessor gemessen und hochgerechnet. Die Zahlen für deine Maschine stehen nach den Testbildern in `STATUS.txt`.
 
 | Qualität | Rechenzeit | Kosten |
 |---|---|---|
 | Full HD, 128 Samples | 3 – 8 h | 1,50 – 4 $ |
 | Full HD, 64 Samples (etwas weicher) | 2 – 6 h | 1 – 3 $ |
-| 4K, 96 Samples | 7 – 18 h | 3 – 8 $ |
+| 4K, 96 Samples | etwa 18 h (mit zwei Karten 9 h) | etwa 8 $ |
 
 4K stellst du in `START.ipynb` bei `SCHAERFE` ein. Mit 60 GB Festplatte speichert die Maschine die Bilder platzsparend, mit 120 GB in voller Qualität. Im Terminal geht es so: `W=3840 H=2160 MAXH=24 bash film/barcelona/start.sh 0.45 10`.
 
