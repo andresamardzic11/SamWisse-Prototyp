@@ -129,6 +129,30 @@ def lights_over_the_walk(C):
     g = np.array([math.cos(fp.SF_ANGLE), math.sin(fp.SF_ANGLE)]); nn = np.array([-g[1], g[0]]); chains('Marina Light Chains', C, lambda x, y: fp.SF + np.outer(x, g) + np.outer(y, nn), [x for x in np.arange(104, 345, 7.0) if min(abs(x - 205), abs(x - 325)) > 9], 66.0, 85.0, 9.6, 1.5, (59.6, 66.8), 19, 420, stars=True)
 
 
+CONE = (58.0, 607.2); CONE_H, CONE_R = 15.0, 3.6
+
+
+def square(C, lib):
+    """the square between Carrer de la Marina and the market: a tall cone of light chains in the bend of the flight, people around it, chains over the walk up to the first stall"""
+    r = np.random.default_rng(515); chains('Square Light Chains', C, lambda s, o: fp.diag(0, 0) + np.outer(s, fp.DU) + np.outer(o, fp.DV), np.arange(27.0, 98, 3.4), -8.0, 4.6, 8.7, 1.25, (65.0, 70.0), 23, 210)
+    b = MB(); [b.add(cyl((*p, KERB), (*p, 8.95), .07, .05, 10), 0) for s in np.arange(27.0, 98, 10.2) for p in (fp.diag(s, -8.15), fp.diag(s, 4.75)) if np.hypot(*(np.asarray(p) - CONE)) > 5.2]
+    x, y = CONE; o = np.array([x, y, KERB]); n = 32; bulb = sphere(.034, 6, 4); ball = sphere(.15, 14, 9); M = [mat('Chain Cable', color=(.02, .02, .02), rough=.6), emat('Walk Bulb', (1.0, .58, .20), 34.0, False), emat('Star Lamp White', (.62, .82, 1.0), 13.0, False), emat('Star Lamp Gold', (1.0, .46, .10), 15.0, False)] + [emat(f'Cone Ball {i}', c, e, False) for i, (c, e) in enumerate((((1.0, .10, .04), 6.0), ((1.0, .60, .16), 6.0), ((.10, .34, 1.0), 7.0), ((.16, 1.0, .36), 4.0)))] + [mat('Cone Base', lambda nt: nt.bsdf(nt.mix(nt.noise(nt.node('ShaderNodeTexCoord').outputs['Object'], 9, 4), (.12, .012, .012), (.20, .02, .018)), .5))]
+    b.add(cyl(o, o + (0, 0, CONE_H), .11, .05, 14), 0); b.add(lathe([(0, .52), (CONE_R + .05, .52), (CONE_R + .30, .40), (CONE_R + .34, 0)], 48), 8, T(*o), smooth=True); b.add(tube(np.c_[np.cos(np.linspace(0, 2 * pi, 49)[:-1]) * (CONE_R + .33), np.sin(np.linspace(0, 2 * pi, 49)[:-1]) * (CONE_R + .33), np.full(48, .30)] + o, .022, 6, close=True), 1); a = np.arange(n) * 2 * pi / n; q = np.linspace(0, 1, 74)
+    for k in a: R_ = CONE_R * (1 - q) + .16; R_ = R_ - .38 * np.sin(pi * q) * (1 - q); c = np.c_[np.cos(k) * R_, np.sin(k) * R_, .58 + (CONE_H - .8) * q] + o; b.add(tube(c[::4], .007, 4, caps=False), 0); b.many(bulb, np.array([T(*p) for p in c]), 1, smooth=True)
+    for h in np.arange(1.7, CONE_H - 1.5, 1.55): q_ = (h - .58) / (CONE_H - .8); R_ = CONE_R * (1 - q_) + .16 - .38 * math.sin(pi * q_) * (1 - q_) + .05; m = max(6, int(2 * pi * R_ / .62)); a = np.arange(m) * 2 * pi / m + r.uniform(0, 1); [b.add(ball, 4 + int(i + h) % 4, T(x + R_ * math.cos(k), y + R_ * math.sin(k), KERB + h + .10 * math.sin(4 * k)), smooth=True) for i, k in enumerate(a)]
+    u = np.array([.525, .851, 0]); w = np.array([0, 0, 1.0]); p0 = o + w * (CONE_H + .95)      # the star looks at the camera that comes down the street
+    for R1, R2, mt in ((1.15, .48, 2), (.68, .28, 3)): a = pi / 2 + np.arange(11) * pi / 5; rr = np.where(np.arange(11) % 2 == 0, R1, R2); P_ = p0 + np.outer(rr * np.cos(a), u) + np.outer(rr * np.sin(a), w); [b.add(cyl(tuple(p), tuple(z), .024, n=6, caps=False), mt) for p, z in zip(P_[:-1], P_[1:])]
+    b.obj('Light Cone', M, C); [light(f'Light Cone {i}', 'POINT', (x + dx, y + dy, KERB + z), e, kelvin(2350), .8, C) for i, (dx, dy, z, e) in enumerate(((-1.6, -2.2, 1.6, 420), (1.4, -2.4, 3.2, 420), (0, 1.2, 5.5, 520), (0, -.4, 9.5, 380), (0, 0, 13.2, 180)))]
+    S, seen = [], [np.array(CONE)]; tries = 0
+    while len(S) < 26 and tries < 900:      # families and friends who look, talk and take pictures
+        tries += 1; a = r.uniform(0, 2 * pi); R_ = r.uniform(CONE_R + 1.3, CONE_R + 5.2); p = np.array(CONE) + R_ * np.array([math.cos(a), math.sin(a)])
+        if min(np.hypot(*(p - z)) for z in seen[1:]) < .74 if len(seen) > 1 else False: continue
+        S.append((*p, KERB, int(r.choice([5, 11, 10, 13, 1, 7, 12, 14, 6, 9, 8, 3])), FACE(a + pi + r.normal(0, .3)))); seen.append(p)
+    S = np.array(S); scatter('Square People', lib['stand'], S[:, :3], alive.pick(S[:, 3].astype(int), alive.NS, 77), S[:, 4], r.uniform(.95, 1.05, len(S)), C, rnd=r.random(len(S))); W = []
+    for _ in range(26): s = r.uniform(14, 96); d = r.choice([-1, 1]); o_ = r.uniform(-6.6, 3.2); W.append((*D3(s, o_, KERB)[0], AD + (0 if d > 0 else pi), float(np.clip(r.normal(1.2, .2), .8, 1.7)), float(np.interp(s, (8, 97), (66.9, 69.3)))))
+    W = np.array(W); n = len(W); k = r.integers(0, len(P.WALKERS), n); tab = movers.table('Square Walker Table', movers.straight(W[:, :3], W[:, 3], W[:, 4], 121.0, W[:, 5]), C); movers.mover('Square Walkers', lib['walk'], tab, 121.0, np.arange(n), C, idx=k, stride=np.asarray(lib['stride'])[k], ph0=r.random(n), phases=P.NP, rot0=(0, 0, pi / 2), scale=r.uniform(.95, 1.05, n), rnd=r.random(n)); print('square: standing', len(S), 'walking', n)
+
+
 def crowd(C, lib):
     """who is out on the Diagonal and on Carrer de la Marina: strolling, running, buying, sitting; nobody in the way of the camera"""
     rng = np.random.default_rng(1212); cam = camera.T_(); r3 = lambda t0, t1: cam['pos'][(cam['t'] > t0) & (cam['t'] < t1)]; fly = r3(67.6, 77.4); low = fly[fly[:, 2] < 2.75]; tim = cam['t'][(cam['t'] > 67.6) & (cam['t'] < 77.4)][fly[:, 2] < 2.75]; sc = scatter('Market Stalls', stall_lib(), np.concatenate([D3(s, 3.05, KERB) for s in STALL_S]), np.arange(len(STALL_S)) % 5, AD + pi * 0, 1.0, C); [light(f'Stall Light {i}', 'POINT', D3(s, 2.35, 2.15)[0], 34, kelvin(2600), .25, C) for i, s in enumerate(STALL_S)]
@@ -210,7 +234,7 @@ def shots(name, C, org, V, t0, life, col, size, m, drag=1.75, g=5.5, stretch=6.0
 
 
 def build(C, lib):
-    trams(C, lib); tracks(C); lights_over_the_walk(C); crowd(C, lib); crane(C); f = fireworks(C); np.save(f'{CACHE}/fireworks.npy', np.array(f)); print('details', len(C.all_objects), 'objects'); return C
+    trams(C, lib); tracks(C); lights_over_the_walk(C); crowd(C, lib); crane(C); square(C, lib); f = fireworks(C); np.save(f'{CACHE}/fireworks.npy', np.array(f)); print('details', len(C.all_objects), 'objects'); return C
 
 
 if __name__ == '__main__':
