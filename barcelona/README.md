@@ -4,7 +4,7 @@
 
 Zwei Minuten, eine einzige Kamerafahrt ohne Schnitt, gebaut nach dem Ablauf der Todesstern‑Vorlage: ein ruhiger Blick aus dem All, Sturz auf die Stadt, tief und rasend schnell durch die Straßen, Vollbremsung an Rohren, Lüftern und Funken, durch die Metro, an der Sagrada Família hoch und kopfüber wieder hinunter, über die Kante in den Graben der Gran Via mit Brücken, Lichtringen und Dampf, dicht am Flugzeug vorbei und zurück ins All.
 
-Alles ist echte 3D‑Geometrie, gebaut aus Karten‑ und Höhendaten. Es gibt kein Bild‑ oder Videomaterial von Dritten, und über dem Bild liegt keine Schrift.
+Alles ist echte 3D‑Geometrie, gebaut aus Karten‑ und Höhendaten. Körper, Haut, Haare und Kleidung der Menschen stammen aus dem freien Projekt MakeHuman (CC0, darf ohne Bedingungen benutzt werden). Sonst gibt es kein Bild‑ oder Videomaterial von Dritten, und über dem Bild liegt keine Schrift.
 
 ---
 
