@@ -102,6 +102,8 @@ Nach jeder Änderung `python build.py` (etwa zwei Minuten). Sind schon Bilder ge
 | Straßenbahn, Nachtmarkt, Lichterketten, Kran, Feuerwerk | `details.py` | `TRAMS`, `STALL_S`, `chains`, `crane`, `bursts` |
 | Erde, Wolken, Sonnenaufgang | `orbit.py` | |
 | Mehr oder weniger Leute, Bewegung | `crowd.py`, `alive.py` | `walkers`, `groups` |
+| Aussehen der Menschen: Kleiderfarben, Haarfarben, Taschen, Brillen | `people.py` | `PAL`, `HAIR`, `WALKERS` |
+| Neue Gesichter, Frisuren, Kleidung | `prep_people.py` | `CH` (braucht das freie npm‑Paket `ara3d-data`) |
 | Verkehr, Ampeln | `traffic.py` | `lanes`, `NAMES`, `CROSS` |
 | Lichterketten am Boulevard, Laternen, Terrassen, Bäume | `street.py` | `garlands`, `street_lights`, `TERR`, `trees` |
 | Sagrada Família | `sagrada.py` | `lights` |
@@ -114,6 +116,6 @@ Nach jeder Änderung an der Kamera `check_path.py` und `check_hits.py` laufen la
 
 Diese Angaben gehören beim Veröffentlichen in die **Videobeschreibung** (im Film selbst steht absichtlich nichts):
 
-> Map data © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Terrain: Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. City lights: GeoNames (CC BY 4.0), Natural Earth. Human base mesh: MakeHuman (CC0). Made with Blender.
+> Map data © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Terrain: Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. City lights: GeoNames (CC BY 4.0), Natural Earth. People: MakeHuman and its community (CC0). Made with Blender.
 
 Die Sagrada Família ist mit Jesus‑Turm und Kreuz gezeigt, die Fassadendetails sind frei interpretiert. Baustelle, Nachtmarkt, Lichterbögen, Leuchtsterne, Laternen auf dem Teich, Feuerwerk und die Werbung in Metro und Haltestellen sind erfunden. Der Graben der Gran Via liegt an der echten Stelle, mit den echten Brücken, ist aber tiefer als in Wirklichkeit und frei ausgestattet.
