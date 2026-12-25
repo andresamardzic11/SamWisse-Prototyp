@@ -17,10 +17,13 @@ def bump(ph, a, b, r=.07):
     d = (ph - a) % 1.0; L = (b - a) % 1.0; e = lambda x: (lambda q: q * q * (3 - 2 * q))(min(max(x / r, 0), 1)); return e(d) if d < L else 1 - e(d - L)
 
 
-def body(ph, sway=1.0, look=(0, 25), nod=0.0, f=0.0, base=P.LEGS):
-    """weight goes from one leg to the other, chest breathes, head looks around"""
-    a = dict(base); q = s_(ph, 1, f); w = s_(ph, 2, f + .2); h = a.get('Hips', (0, 0, 0)); sp = a.get('Spine', (0, 0, 0))
-    a['Hips'] = (h[0], h[1] + 2.6 * q * sway, h[2] + 5 * w * sway); a['Spine'] = (sp[0] + .8 * w, sp[1] - 3.0 * q * sway, sp[2] - 3 * w * sway); a['Spine1'] = (1.0 * s_(ph, 2, f), 0, 4 * q * sway)
+FEET = ((.105, -.030, 9), (-.105, .035, -14))      # where the feet of somebody who stands are: (x, y, turned out by)
+
+
+def body(ph, sway=1.0, look=(0, 25), nod=0.0, f=0.0, base=P.LEGS, feet=FEET):
+    """weight goes from one leg to the other while the feet stay on the ground, chest breathes, head looks around"""
+    a = {k: v for k, v in base.items() if 'Leg' not in k and 'Foot' not in k}; q = s_(ph, 1, f); w = s_(ph, 2, f + .2); h = a.get('Hips', (0, 0, 0)); sp = a.get('Spine', (0, 0, 0)); a['_feet'] = feet; a['_shift'] = (-.036 * q * sway, .006 * w)
+    a['Hips'] = (h[0], 3.4 * q * sway, h[2] + 5 * w * sway); a['Spine'] = (sp[0] + .8 * w, -3.9 * q * sway, sp[2] - 3 * w * sway); a['Spine1'] = (1.0 * s_(ph, 2, f), 0, 4 * q * sway)
     a['Neck'] = (0, 0, .3 * (look[0] + look[1] * s_(ph, 1, f + .1))); a['Head'] = (-2 + nod * s_(ph, 5, f), 1.5 * q, .7 * (look[0] + look[1] * s_(ph, 1, f + .13) + 6 * w)); return a
 
 
@@ -56,7 +59,7 @@ def photo(ph, f=0.0, twist=0.0):
 
 
 def wide(ph):      # hands on the hips, turns to look at everything
-    a = body(ph, 1.2, (0, 44), base={'LeftUpLeg': (0, -9, 0), 'RightUpLeg': (0, 9, 0), 'LeftFoot': (0, 9, 14), 'RightFoot': (0, -9, -14)}); a['Spine1'] = (0, 0, 14 * s_(ph, 1, .06)); on = bump(ph, .70, .92); a.update(P.arm(1, (-8, 46), (18, -46))); a.update(P.arm(-1, (mixv(-8, 70, on), mixv(46, 24, on)), (mixv(18, 84 + 6 * s_(ph, 6), on), mixv(-46, 14, on)))); return a
+    a = body(ph, 1.2, (0, 44), base={}, feet=((.185, -.01, 14), (-.185, .02, -16))); a['Spine1'] = (0, 0, 14 * s_(ph, 1, .06)); on = bump(ph, .70, .92); a.update(P.arm(1, (-8, 46), (18, -46))); a.update(P.arm(-1, (mixv(-8, 70, on), mixv(46, 24, on)), (mixv(18, 84 + 6 * s_(ph, 6), on), mixv(-46, 14, on)))); return a
 
 
 def call(ph):      # telephone at the ear, the free hand explains
@@ -115,10 +118,10 @@ def sitphone(ph):
     w = bump(ph, .62, .86); a = chair('sitphone', ph, (0, 6), 1, 1.5); a.update(P.arm(-1, (24, 8), (104 + 2.5 * s_(ph, 7), -24 + 3 * s_(ph, 5)))); a['Neck'] = (14 * (1 - w), 0, 0); a['Head'] = (18 * (1 - w) - 2 * w, 0, 40 * w * s_(ph, 2)); return a
 
 
-# who does what: (walker number, loop). The first 16 keep the numbers of the poses they replace
-STAND = [(0, idle), (1, talk), (2, listen), (3, phone), (4, lambda p: idle((p + .37) % 1)), (5, photo), (6, wide), (7, lambda p: talk(p, .3, 1.3, 10)), (9, call), (10, point), (11, up), (1, lambda p: photo(p, .3, 8)), (2, lambda p: talk(p, .6, 1.1, 18)), (3, lambda p: up(p, .2)), (8, lambda p: body(p, 1.4, (0, 34)) | hang(1, p) | hang(-1, p, .4)), (0, hold),
-         (4, wave), (5, clap), (10, cheers), (6, lambda p: dance(p)), (11, lambda p: dance(p, .5, .6)), (0, clap)]
-SIT = [(0, sit), (1, sittalk), (2, sitdrink), (3, sitphone), (4, lambda p: sit((p + .4) % 1)), (6, sitdrink), (9, sitphone), (10, sittalk), (5, lambda p: sittalk(p, .35)), (8, sit)]
+# who does what: (walker number, loop, thing in the hand). The first 16 keep the numbers of the poses they replace
+STAND = [(0, idle), (1, talk), (2, listen), (3, phone, 'phone'), (4, lambda p: idle((p + .37) % 1)), (5, photo, 'phone'), (6, wide), (7, lambda p: talk(p, .3, 1.3, 10)), (9, call, 'phone'), (10, point), (11, up), (12, lambda p: photo(p, .3, 8), 'phone'), (13, lambda p: talk(p, .6, 1.1, 18)), (14, lambda p: up(p, .2)), (8, lambda p: body(p, 1.4, (0, 34)) | hang(1, p) | hang(-1, p, .4)), (15, hold),
+         (10, wave), (5, clap), (13, cheers, 'cup'), (6, lambda p: dance(p)), (14, lambda p: dance(p, .5, .6)), (0, clap)]
+SIT = [(0, sit), (1, sittalk), (2, sitdrink, 'cup'), (3, sitphone, 'phone'), (4, lambda p: sit((p + .4) % 1)), (11, sitdrink, 'cup'), (15, sitphone, 'phone'), (10, sittalk), (5, lambda p: sittalk(p, .35)), (8, sit), (14, lambda p: sitdrink((p + .5) % 1), 'cup'), (13, lambda p: sittalk(p, .7)), (12, lambda p: sitphone((p + .4) % 1), 'phone'), (7, lambda p: sit((p + .7) % 1))]
 NS, NC = len(STAND), len(SIT); VAR = 3                  # each loop exists VAR times with a different start, so neighbours are never in step
 
 
@@ -140,9 +143,8 @@ def give_input(md, name, value):
 def loops(lib, tabs, tag, char, fn, var, hips=False):
     """one person, KEYS poses -> VAR objects in the library that move by themselves"""
     V = []; ms = bpy.data.materials; first = None
-    for k in range(KEYS):
-        m = char.pose(fn(k / KEYS)); V.append(np.concatenate(m.v)); first = first or (m, char.joint('Hips').copy())
-    V = np.array(V, np.float32); n = V.shape[1]; tab = bpy.data.objects.new('Loop ' + tag, points_mesh('Loop ' + tag, V.reshape(-1, 3), id=np.zeros(1, np.int32) if False else np.arange(KEYS * n))); tab.data.attributes.remove(tab.data.attributes['id']); tabs.objects.link(tab); g = loop_group(); me = first[0].mesh(tag, P_MATS[0])
+    for k in range(KEYS): V.append(char.points(fn(k / KEYS))); first = first or (char.pose(fn(0.0)), char.joint('Hips').copy())
+    V = np.array(V, np.float32); n = V.shape[1]; tab = bpy.data.objects.new('Loop ' + tag, points_mesh('Loop ' + tag, V.reshape(-1, 3), id=np.zeros(1, np.int32) if False else np.arange(KEYS * n))); tab.data.attributes.remove(tab.data.attributes['id']); tabs.objects.link(tab); g = loop_group(); me = P.slim(first[0].mesh(tag, P_MATS[0]))
     for v in range(VAR):
         o = bpy.data.objects.new(f'{v}_{tag}', me); lib.objects.link(o); md = o.modifiers.new('loop', 'NODES'); md.node_group = g; give_input(md, 'Table', tab); give_input(md, 'Verts', n); give_input(md, 'Start', v / VAR + .13 * var)
         if hips: o['hip'] = [float(x) for x in first[1]]
@@ -154,10 +156,9 @@ P_MATS = [None]
 def library(chars, ms):
     """-> (standing, sitting) collections. Object number = loop + variant * NS (or NC)"""
     P_MATS[0] = ms; St, Si, tabs = lib_coll('LIB standing'), lib_coll('LIB sitting'), lib_coll('LIB loops'); extra = {}
-    def who(i, fn, sitting=False):
-        r = dict(chars[i].r); nm = getattr(fn, '__name__', ''); return chars[i]
-    for j, (i, fn) in enumerate(STAND): loops(St, tabs, f's{j:02d}', who(i, fn), fn, j)
-    for j, (i, fn) in enumerate(SIT): loops(Si, tabs, f'c{j:02d}', who(i, fn), fn, j, True)
+    def who(i, thing=None): r = chars[i].r; return chars[i] if thing is None and 'shopping' not in r.get('acc', ()) else P.Char({**r, 'acc': tuple(a for a in r.get('acc', ()) if a not in ('phone', 'cup', 'shopping')) + ((thing,) if thing else ())})      # hands free, or with the thing that this loop needs
+    for j, (i, fn, *t) in enumerate(STAND): loops(St, tabs, f's{j:02d}', who(i, *t), fn, j)
+    for j, (i, fn, *t) in enumerate(SIT): loops(Si, tabs, f'c{j:02d}', who(i, *t), fn, j, True)
     return St, Si
 
 

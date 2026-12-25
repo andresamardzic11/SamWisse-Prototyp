@@ -160,7 +160,7 @@ def ring(C, LN, LB, LW, LH, ax):
 
 
 def build(C, chars=None):
-    rng = np.random.default_rng(77); VM = V.mats(); PM = P.mats(); LB = lib_coll('LIB vehicles'); LW = lib_coll('LIB wheels'); LH = lib_coll('LIB headlights'); ax = {}; bodies = dict(V.cars()); bodies['bus12'] = V.bus(12.0, 'H12', 'Gornal'); bodies['bus18'] = V.bus(18, 'V19', 'Pl. Alfons Comín', True); ch = [P.Char({**P.WALKERS[i], 'hair': 'short' if P.WALKERS[i]['hair'] != 'long' else 'long', 'acc': ('helmet',)}) for i in range(len(P.WALKERS))]; rd = V.riders(ch)
+    rng = np.random.default_rng(77); VM = V.mats(); PM = P.mats(); LB = lib_coll('LIB vehicles'); LW = lib_coll('LIB wheels'); LH = lib_coll('LIB headlights'); ax = {}; bodies = dict(V.cars()); bodies['bus12'] = V.bus(12.0, 'H12', 'Gornal'); bodies['bus18'] = V.bus(18, 'V19', 'Pl. Alfons Comín', True); ch = [P.Char({**r, 'acc': ('helmet',)}) for r in P.WALKERS[:12]]; rd = V.riders(ch)
     for i, n in enumerate(NAMES):
         if n in bodies: b, a, r = bodies[n]; ax[n] = (a, r)
         else: b = rd[n]

@@ -1,0 +1,1772 @@
+{
+"mats": {
+"jeans:denim": {
+"kind": "denim",
+"tex": "jeans.jpg",
+"pal": "denim",
+"slot": "bottom"
+},
+"male_casualsuit04_top:tee": {
+"kind": "cloth",
+"tex": "male_casualsuit04_top.jpg",
+"pal": "tee",
+"slot": "top"
+},
+"shoes05": {
+"kind": "shoe",
+"tex": "shoes05.jpg",
+"slot": "shoe"
+},
+"skin_young_caucasian_male": {
+"kind": "skin",
+"tex": "skin_young_caucasian_male.jpg",
+"slot": "skin"
+},
+"eyes_brown": {
+"kind": "eye",
+"tex": "eyes_brown.jpg",
+"slot": "eye"
+},
+"brow:eyebrow002": {
+"kind": "brow",
+"tex": "eyebrow002.jpg",
+"slot": "brow",
+"old": false
+},
+"lash:eyelashes01": {
+"kind": "brow",
+"tex": "eyelashes01.jpg",
+"slot": "brow",
+"old": false
+},
+"hair_full:short02:black-dark-brown": {
+"kind": "hair_full",
+"tex": "hair_short02.jpg",
+"pal": [
+"black",
+"dark",
+"brown"
+],
+"slot": "hair"
+},
+"hair:short02:black-dark-brown": {
+"kind": "hair",
+"tex": "hair_short02.jpg",
+"pal": [
+"black",
+"dark",
+"brown"
+],
+"slot": "hair"
+},
+"toigo_dress_with_tiered_skirt_top:print": {
+"kind": "print",
+"tex": "toigo_dress_with_tiered_skirt_top.jpg",
+"pal": "print",
+"slot": "top"
+},
+"shoes03": {
+"kind": "shoe",
+"tex": "shoes03.jpg",
+"slot": "shoe"
+},
+"skin_young_caucasian_female": {
+"kind": "skin",
+"tex": "skin_young_caucasian_female.jpg",
+"slot": "skin"
+},
+"eyes_brownlight": {
+"kind": "eye",
+"tex": "eyes_brownlight.jpg",
+"slot": "eye"
+},
+"brow:eyebrow010": {
+"kind": "brow",
+"tex": "eyebrow010.jpg",
+"slot": "brow",
+"old": false
+},
+"hair_full:long01:dark-brown-light-auburn": {
+"kind": "hair_full",
+"tex": "hair_long01.jpg",
+"pal": [
+"dark",
+"brown",
+"light",
+"auburn"
+],
+"slot": "hair"
+},
+"hair:long01:dark-brown-light-auburn": {
+"kind": "hair",
+"tex": "hair_long01.jpg",
+"pal": [
+"dark",
+"brown",
+"light",
+"auburn"
+],
+"slot": "hair"
+},
+"male_casualsuit05_inner:shirt": {
+"kind": "cloth",
+"tex": "male_casualsuit05_inner.jpg",
+"pal": "shirt",
+"slot": "inner"
+},
+"male_casualsuit05_top:parka": {
+"kind": "cloth",
+"tex": "male_casualsuit05_top.jpg",
+"pal": "parka",
+"slot": "top"
+},
+"shoes04": {
+"kind": "shoe",
+"tex": "shoes04.jpg",
+"slot": "shoe"
+},
+"skin_young_caucasian_male2": {
+"kind": "skin",
+"tex": "skin_young_caucasian_male2.jpg",
+"slot": "skin"
+},
+"eyes_green": {
+"kind": "eye",
+"tex": "eyes_green.jpg",
+"slot": "eye"
+},
+"brow:eyebrow001": {
+"kind": "brow",
+"tex": "eyebrow001.jpg",
+"slot": "brow",
+"old": false
+},
+"hair_full:short01:dark-brown-light": {
+"kind": "hair_full",
+"tex": "hair_short01.jpg",
+"pal": [
+"dark",
+"brown",
+"light"
+],
+"slot": "hair"
+},
+"hair:short01:dark-brown-light": {
+"kind": "hair",
+"tex": "hair_short01.jpg",
+"pal": [
+"dark",
+"brown",
+"light"
+],
+"slot": "hair"
+},
+"female_elegantsuit01_bottom:skirt": {
+"kind": "cloth",
+"tex": "female_elegantsuit01_bottom.jpg",
+"pal": "skirt",
+"slot": "bottom"
+},
+"female_elegantsuit01_top:blouse": {
+"kind": "cloth",
+"tex": "female_elegantsuit01_top.jpg",
+"pal": "blouse",
+"slot": "top"
+},
+"skin_young_caucasian_female2": {
+"kind": "skin",
+"tex": "skin_young_caucasian_female2.jpg",
+"slot": "skin"
+},
+"eyes_blue": {
+"kind": "eye",
+"tex": "eyes_blue.jpg",
+"slot": "eye"
+},
+"brow:eyebrow006": {
+"kind": "brow",
+"tex": "eyebrow006.jpg",
+"slot": "brow",
+"old": false
+},
+"hair_full:ponytail01:dark-brown-blond": {
+"kind": "hair_full",
+"tex": "hair_ponytail01.jpg",
+"pal": [
+"dark",
+"brown",
+"blond"
+],
+"slot": "hair"
+},
+"hair:ponytail01:dark-brown-blond": {
+"kind": "hair",
+"tex": "hair_ponytail01.jpg",
+"pal": [
+"dark",
+"brown",
+"blond"
+],
+"slot": "hair"
+},
+"male_casualsuit03_top:shirt": {
+"kind": "cloth",
+"tex": "male_casualsuit03_top.jpg",
+"pal": "shirt",
+"slot": "top"
+},
+"shoes01": {
+"kind": "shoe",
+"tex": "shoes01.jpg",
+"slot": "shoe"
+},
+"skin_old_caucasian_male": {
+"kind": "skin",
+"tex": "skin_old_caucasian_male.jpg",
+"slot": "skin"
+},
+"eyes_grey": {
+"kind": "eye",
+"tex": "eyes_grey.jpg",
+"slot": "eye"
+},
+"brow:eyebrow008:old": {
+"kind": "brow",
+"tex": "eyebrow008.jpg",
+"slot": "brow",
+"old": true
+},
+"lash:eyelashes01:old": {
+"kind": "brow",
+"tex": "eyelashes01.jpg",
+"slot": "brow",
+"old": true
+},
+"hair_full:short04:grey-white": {
+"kind": "hair_full",
+"tex": "hair_short04.jpg",
+"pal": [
+"grey",
+"white"
+],
+"slot": "hair"
+},
+"hair:short04:grey-white": {
+"kind": "hair",
+"tex": "hair_short04.jpg",
+"pal": [
+"grey",
+"white"
+],
+"slot": "hair"
+},
+"jeans_female:denim": {
+"kind": "denim",
+"tex": "jeans_female.jpg",
+"pal": "denim",
+"slot": "bottom"
+},
+"female_casualsuit01_top:tee": {
+"kind": "cloth",
+"tex": "female_casualsuit01_top.jpg",
+"pal": "tee",
+"slot": "top"
+},
+"skin_young_asian_female": {
+"kind": "skin",
+"tex": "skin_young_asian_female.jpg",
+"slot": "skin"
+},
+"eyes_darkbrown": {
+"kind": "eye",
+"tex": "eyes_darkbrown.jpg",
+"slot": "eye"
+},
+"hair_full:toigo_blunt_bob_with_bangs:black-dark": {
+"kind": "hair_full",
+"tex": "hair_toigo_blunt_bob_with_bangs.jpg",
+"pal": [
+"black",
+"black",
+"dark"
+],
+"slot": "hair"
+},
+"hair:toigo_blunt_bob_with_bangs:black-dark": {
+"kind": "hair",
+"tex": "hair_toigo_blunt_bob_with_bangs.jpg",
+"pal": [
+"black",
+"black",
+"dark"
+],
+"slot": "hair"
+},
+"male_casualsuit02_top:tee": {
+"kind": "cloth",
+"tex": "male_casualsuit02_top.jpg",
+"pal": "tee",
+"slot": "top"
+},
+"shoes02": {
+"kind": "shoe",
+"tex": "shoes02.jpg",
+"slot": "shoe"
+},
+"skin_young_african_male": {
+"kind": "skin",
+"tex": "skin_young_african_male.jpg",
+"slot": "skin"
+},
+"hair_full:afro01:black": {
+"kind": "hair_full",
+"tex": "hair_afro01.jpg",
+"pal": [
+"black"
+],
+"slot": "hair"
+},
+"hair:afro01:black": {
+"kind": "hair",
+"tex": "hair_afro01.jpg",
+"pal": [
+"black"
+],
+"slot": "hair"
+},
+"toigo_female_suit_top:suit": {
+"kind": "suit",
+"tex": "toigo_female_suit_top.jpg",
+"pal": "suit",
+"slot": "top"
+},
+"skin_middleage_caucasian_female": {
+"kind": "skin",
+"tex": "skin_middleage_caucasian_female.jpg",
+"slot": "skin"
+},
+"eyes_bluegreen": {
+"kind": "eye",
+"tex": "eyes_bluegreen.jpg",
+"slot": "eye"
+},
+"hair_full:toigo_curled_under_bob:brown-light-blond-auburn": {
+"kind": "hair_full",
+"tex": "hair_toigo_curled_under_bob.jpg",
+"pal": [
+"brown",
+"light",
+"blond",
+"auburn"
+],
+"slot": "hair"
+},
+"hair:toigo_curled_under_bob:brown-light-blond-auburn": {
+"kind": "hair",
+"tex": "hair_toigo_curled_under_bob.jpg",
+"pal": [
+"brown",
+"light",
+"blond",
+"auburn"
+],
+"slot": "hair"
+},
+"toigo_female_double-breasted_suit_top:suit": {
+"kind": "suit",
+"tex": "toigo_female_double-breasted_suit_top.jpg",
+"pal": "suit",
+"slot": "top"
+},
+"skin_old_caucasian_female": {
+"kind": "skin",
+"tex": "skin_old_caucasian_female.jpg",
+"slot": "skin"
+},
+"brow:eyebrow006:old": {
+"kind": "brow",
+"tex": "eyebrow006.jpg",
+"slot": "brow",
+"old": true
+},
+"hair_full:bob02:grey-white": {
+"kind": "hair_full",
+"tex": "hair_bob02.jpg",
+"pal": [
+"grey",
+"white",
+"white"
+],
+"slot": "hair"
+},
+"hair:bob02:grey-white": {
+"kind": "hair",
+"tex": "hair_bob02.jpg",
+"pal": [
+"grey",
+"white",
+"white"
+],
+"slot": "hair"
+},
+"male_casualsuit01_top:casual": {
+"kind": "casual",
+"tex": "male_casualsuit01_top.jpg",
+"pal": "casual",
+"slot": "top"
+},
+"skin_middleage_caucasian_male": {
+"kind": "skin",
+"tex": "skin_middleage_caucasian_male.jpg",
+"slot": "skin"
+},
+"brow:eyebrow001:old": {
+"kind": "brow",
+"tex": "eyebrow001.jpg",
+"slot": "brow",
+"old": true
+},
+"hair_full:short02:dark-brown-grey": {
+"kind": "hair_full",
+"tex": "hair_short02.jpg",
+"pal": [
+"dark",
+"brown",
+"grey"
+],
+"slot": "hair"
+},
+"hair:short02:dark-brown-grey": {
+"kind": "hair",
+"tex": "hair_short02.jpg",
+"pal": [
+"dark",
+"brown",
+"grey"
+],
+"slot": "hair"
+},
+"female_casualsuit02_bottom:denim": {
+"kind": "denim",
+"tex": "female_casualsuit02_bottom.jpg",
+"pal": "denim",
+"slot": "bottom"
+},
+"female_casualsuit02_top:tee": {
+"kind": "cloth",
+"tex": "female_casualsuit02_top.jpg",
+"pal": "tee",
+"slot": "top"
+},
+"skin_young_african_female": {
+"kind": "skin",
+"tex": "skin_young_african_female.jpg",
+"slot": "skin"
+},
+"hair_full:afro01:black-dark": {
+"kind": "hair_full",
+"tex": "hair_afro01.jpg",
+"pal": [
+"black",
+"dark"
+],
+"slot": "hair"
+},
+"hair:afro01:black-dark": {
+"kind": "hair",
+"tex": "hair_afro01.jpg",
+"pal": [
+"black",
+"dark"
+],
+"slot": "hair"
+},
+"male_elegantsuit01_top:suit": {
+"kind": "suit",
+"tex": "male_elegantsuit01_top.jpg",
+"pal": "suit",
+"slot": "top"
+},
+"skin_middleage_asian_male": {
+"kind": "skin",
+"tex": "skin_middleage_asian_male.jpg",
+"slot": "skin"
+},
+"eyes_blackbrown": {
+"kind": "eye",
+"tex": "eyes_blackbrown.jpg",
+"slot": "eye"
+},
+"brow:eyebrow004": {
+"kind": "brow",
+"tex": "eyebrow004.jpg",
+"slot": "brow",
+"old": false
+},
+"hair_full:short01:black": {
+"kind": "hair_full",
+"tex": "hair_short01.jpg",
+"pal": [
+"black"
+],
+"slot": "hair"
+},
+"hair:short01:black": {
+"kind": "hair",
+"tex": "hair_short01.jpg",
+"pal": [
+"black"
+],
+"slot": "hair"
+},
+"male_casualsuit06_top:tee": {
+"kind": "cloth",
+"tex": "male_casualsuit06_top.jpg",
+"pal": "tee",
+"slot": "top"
+},
+"skin_young_asian_male": {
+"kind": "skin",
+"tex": "skin_young_asian_male.jpg",
+"slot": "skin"
+},
+"hair_full:culturalibre_hair_02:black-dark": {
+"kind": "hair_full",
+"tex": "hair_culturalibre_hair_02.jpg",
+"pal": [
+"black",
+"dark"
+],
+"slot": "hair"
+},
+"hair:culturalibre_hair_02:black-dark": {
+"kind": "hair",
+"tex": "hair_culturalibre_hair_02.jpg",
+"pal": [
+"black",
+"dark"
+],
+"slot": "hair"
+},
+"hair:culturalibre_hair_05": {
+"kind": "hair_own",
+"tex": "hair_culturalibre_hair_05.jpg",
+"slot": "hair"
+},
+"toigo_halter_dress_midi_top:dress": {
+"kind": "cloth",
+"tex": "toigo_halter_dress_midi_top.jpg",
+"pal": "dress",
+"slot": "top"
+},
+"hair_full:culturalibre_hair_01:black-dark": {
+"kind": "hair_full",
+"tex": "hair_culturalibre_hair_01.jpg",
+"pal": [
+"black",
+"dark"
+],
+"slot": "hair"
+},
+"hair:culturalibre_hair_01:black-dark": {
+"kind": "hair",
+"tex": "hair_culturalibre_hair_01.jpg",
+"pal": [
+"black",
+"dark"
+],
+"slot": "hair"
+},
+"skin_middleage_african_female": {
+"kind": "skin",
+"tex": "skin_middleage_african_female.jpg",
+"slot": "skin"
+},
+"hair_full:toigo_blunt_bob:black-dark-auburn": {
+"kind": "hair_full",
+"tex": "hair_toigo_blunt_bob.jpg",
+"pal": [
+"black",
+"dark",
+"auburn"
+],
+"slot": "hair"
+},
+"hair:toigo_blunt_bob:black-dark-auburn": {
+"kind": "hair",
+"tex": "hair_toigo_blunt_bob.jpg",
+"pal": [
+"black",
+"dark",
+"auburn"
+],
+"slot": "hair"
+},
+"jeans_grey:work": {
+"kind": "work",
+"tex": "jeans_grey.jpg",
+"pal": "denim",
+"slot": "bottom"
+},
+"male_casualsuit05_top:work": {
+"kind": "work",
+"tex": "male_casualsuit05_top.jpg",
+"pal": "parka",
+"slot": "top"
+},
+"hair_full:short04:dark": {
+"kind": "hair_full",
+"tex": "hair_short04.jpg",
+"pal": [
+"dark"
+],
+"slot": "hair"
+},
+"hair:short04:dark": {
+"kind": "hair",
+"tex": "hair_short04.jpg",
+"pal": [
+"dark"
+],
+"slot": "hair"
+},
+"skin_middleage_african_male": {
+"kind": "skin",
+"tex": "skin_middleage_african_male.jpg",
+"slot": "skin"
+},
+"hair_full:short04:black": {
+"kind": "hair_full",
+"tex": "hair_short04.jpg",
+"pal": [
+"black"
+],
+"slot": "hair"
+},
+"hair:short04:black": {
+"kind": "hair",
+"tex": "hair_short04.jpg",
+"pal": [
+"black"
+],
+"slot": "hair"
+},
+"hair_full:short02:brown": {
+"kind": "hair_full",
+"tex": "hair_short02.jpg",
+"pal": [
+"brown"
+],
+"slot": "hair"
+},
+"hair:short02:brown": {
+"kind": "hair",
+"tex": "hair_short02.jpg",
+"pal": [
+"brown"
+],
+"slot": "hair"
+},
+"hair_full:ponytail01:brown": {
+"kind": "hair_full",
+"tex": "hair_ponytail01.jpg",
+"pal": [
+"brown"
+],
+"slot": "hair"
+},
+"hair:ponytail01:brown": {
+"kind": "hair",
+"tex": "hair_ponytail01.jpg",
+"pal": [
+"brown"
+],
+"slot": "hair"
+},
+"hair_full:short04:grey": {
+"kind": "hair_full",
+"tex": "hair_short04.jpg",
+"pal": [
+"grey"
+],
+"slot": "hair"
+},
+"hair:short04:grey": {
+"kind": "hair",
+"tex": "hair_short04.jpg",
+"pal": [
+"grey"
+],
+"slot": "hair"
+}
+},
+"people": {
+"m00": {
+"sex": "male",
+"hair": "short02",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans:denim"
+],
+[
+"top",
+"male_casualsuit04_top:tee"
+],
+[
+"shoe",
+"shoes05"
+],
+[
+"skin",
+"skin_young_caucasian_male"
+],
+[
+"skin",
+"skin_young_caucasian_male"
+],
+[
+"skin",
+"skin_young_caucasian_male"
+],
+[
+"eye",
+"eyes_brown"
+],
+[
+"brow",
+"brow:eyebrow002"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:short02:black-dark-brown"
+],
+[
+"hair",
+"hair:short02:black-dark-brown"
+]
+]
+},
+"f01": {
+"sex": "female",
+"hair": "long01",
+"grip": false,
+"parts": [
+[
+"top",
+"toigo_dress_with_tiered_skirt_top:print"
+],
+[
+"shoe",
+"shoes03"
+],
+[
+"skin",
+"skin_young_caucasian_female"
+],
+[
+"skin",
+"skin_young_caucasian_female"
+],
+[
+"skin",
+"skin_young_caucasian_female"
+],
+[
+"eye",
+"eyes_brownlight"
+],
+[
+"brow",
+"brow:eyebrow010"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:long01:dark-brown-light-auburn"
+],
+[
+"hair",
+"hair:long01:dark-brown-light-auburn"
+]
+]
+},
+"m02": {
+"sex": "male",
+"hair": "short01",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans:denim"
+],
+[
+"inner",
+"male_casualsuit05_inner:shirt"
+],
+[
+"top",
+"male_casualsuit05_top:parka"
+],
+[
+"shoe",
+"shoes04"
+],
+[
+"skin",
+"skin_young_caucasian_male2"
+],
+[
+"skin",
+"skin_young_caucasian_male2"
+],
+[
+"skin",
+"skin_young_caucasian_male2"
+],
+[
+"eye",
+"eyes_green"
+],
+[
+"brow",
+"brow:eyebrow001"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:short01:dark-brown-light"
+],
+[
+"hair",
+"hair:short01:dark-brown-light"
+]
+]
+},
+"f03": {
+"sex": "female",
+"hair": "ponytail01",
+"grip": false,
+"parts": [
+[
+"bottom",
+"female_elegantsuit01_bottom:skirt"
+],
+[
+"top",
+"female_elegantsuit01_top:blouse"
+],
+[
+"shoe",
+"shoes03"
+],
+[
+"skin",
+"skin_young_caucasian_female2"
+],
+[
+"skin",
+"skin_young_caucasian_female2"
+],
+[
+"skin",
+"skin_young_caucasian_female2"
+],
+[
+"eye",
+"eyes_blue"
+],
+[
+"brow",
+"brow:eyebrow006"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:ponytail01:dark-brown-blond"
+],
+[
+"hair",
+"hair:ponytail01:dark-brown-blond"
+]
+]
+},
+"m04": {
+"sex": "male",
+"hair": "short04",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans:denim"
+],
+[
+"top",
+"male_casualsuit03_top:shirt"
+],
+[
+"shoe",
+"shoes01"
+],
+[
+"skin",
+"skin_old_caucasian_male"
+],
+[
+"skin",
+"skin_old_caucasian_male"
+],
+[
+"skin",
+"skin_old_caucasian_male"
+],
+[
+"eye",
+"eyes_grey"
+],
+[
+"brow",
+"brow:eyebrow008:old"
+],
+[
+"brow",
+"lash:eyelashes01:old"
+],
+[
+"hair",
+"hair_full:short04:grey-white"
+],
+[
+"hair",
+"hair:short04:grey-white"
+]
+]
+},
+"f05": {
+"sex": "female",
+"hair": "toigo_blunt_bob_with_bangs",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans_female:denim"
+],
+[
+"top",
+"female_casualsuit01_top:tee"
+],
+[
+"shoe",
+"shoes05"
+],
+[
+"skin",
+"skin_young_asian_female"
+],
+[
+"skin",
+"skin_young_asian_female"
+],
+[
+"skin",
+"skin_young_asian_female"
+],
+[
+"eye",
+"eyes_darkbrown"
+],
+[
+"brow",
+"brow:eyebrow006"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:toigo_blunt_bob_with_bangs:black-dark"
+],
+[
+"hair",
+"hair:toigo_blunt_bob_with_bangs:black-dark"
+]
+]
+},
+"m06": {
+"sex": "male",
+"hair": "afro01",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans:denim"
+],
+[
+"top",
+"male_casualsuit02_top:tee"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_young_african_male"
+],
+[
+"skin",
+"skin_young_african_male"
+],
+[
+"skin",
+"skin_young_african_male"
+],
+[
+"eye",
+"eyes_darkbrown"
+],
+[
+"brow",
+"brow:eyebrow002"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:afro01:black"
+],
+[
+"hair",
+"hair:afro01:black"
+]
+]
+},
+"f07": {
+"sex": "female",
+"hair": "toigo_curled_under_bob",
+"grip": false,
+"parts": [
+[
+"top",
+"toigo_female_suit_top:suit"
+],
+[
+"shoe",
+"shoes03"
+],
+[
+"skin",
+"skin_middleage_caucasian_female"
+],
+[
+"skin",
+"skin_middleage_caucasian_female"
+],
+[
+"skin",
+"skin_middleage_caucasian_female"
+],
+[
+"eye",
+"eyes_bluegreen"
+],
+[
+"brow",
+"brow:eyebrow010"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:toigo_curled_under_bob:brown-light-blond-auburn"
+],
+[
+"hair",
+"hair:toigo_curled_under_bob:brown-light-blond-auburn"
+]
+]
+},
+"f08": {
+"sex": "female",
+"hair": "bob02",
+"grip": false,
+"parts": [
+[
+"top",
+"toigo_female_double-breasted_suit_top:suit"
+],
+[
+"shoe",
+"shoes04"
+],
+[
+"skin",
+"skin_old_caucasian_female"
+],
+[
+"skin",
+"skin_old_caucasian_female"
+],
+[
+"skin",
+"skin_old_caucasian_female"
+],
+[
+"eye",
+"eyes_blue"
+],
+[
+"brow",
+"brow:eyebrow006:old"
+],
+[
+"brow",
+"lash:eyelashes01:old"
+],
+[
+"hair",
+"hair_full:bob02:grey-white"
+],
+[
+"hair",
+"hair:bob02:grey-white"
+]
+]
+},
+"m09": {
+"sex": "male",
+"hair": "short02",
+"grip": false,
+"parts": [
+[
+"top",
+"male_casualsuit01_top:casual"
+],
+[
+"shoe",
+"shoes01"
+],
+[
+"skin",
+"skin_middleage_caucasian_male"
+],
+[
+"skin",
+"skin_middleage_caucasian_male"
+],
+[
+"skin",
+"skin_middleage_caucasian_male"
+],
+[
+"eye",
+"eyes_brown"
+],
+[
+"brow",
+"brow:eyebrow001:old"
+],
+[
+"brow",
+"lash:eyelashes01:old"
+],
+[
+"hair",
+"hair_full:short02:dark-brown-grey"
+],
+[
+"hair",
+"hair:short02:dark-brown-grey"
+]
+]
+},
+"f10": {
+"sex": "female",
+"hair": "afro01",
+"grip": false,
+"parts": [
+[
+"bottom",
+"female_casualsuit02_bottom:denim"
+],
+[
+"top",
+"female_casualsuit02_top:tee"
+],
+[
+"shoe",
+"shoes05"
+],
+[
+"skin",
+"skin_young_african_female"
+],
+[
+"skin",
+"skin_young_african_female"
+],
+[
+"skin",
+"skin_young_african_female"
+],
+[
+"eye",
+"eyes_darkbrown"
+],
+[
+"brow",
+"brow:eyebrow010"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:afro01:black-dark"
+],
+[
+"hair",
+"hair:afro01:black-dark"
+]
+]
+},
+"m11": {
+"sex": "male",
+"hair": "short01",
+"grip": false,
+"parts": [
+[
+"top",
+"male_elegantsuit01_top:suit"
+],
+[
+"shoe",
+"shoes04"
+],
+[
+"skin",
+"skin_middleage_asian_male"
+],
+[
+"skin",
+"skin_middleage_asian_male"
+],
+[
+"skin",
+"skin_middleage_asian_male"
+],
+[
+"eye",
+"eyes_blackbrown"
+],
+[
+"brow",
+"brow:eyebrow004"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:short01:black"
+],
+[
+"hair",
+"hair:short01:black"
+]
+]
+},
+"m12": {
+"sex": "male",
+"hair": "culturalibre_hair_02",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans:denim"
+],
+[
+"top",
+"male_casualsuit06_top:tee"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_young_asian_male"
+],
+[
+"skin",
+"skin_young_asian_male"
+],
+[
+"skin",
+"skin_young_asian_male"
+],
+[
+"eye",
+"eyes_darkbrown"
+],
+[
+"brow",
+"brow:eyebrow001"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:culturalibre_hair_02:black-dark"
+],
+[
+"hair",
+"hair:culturalibre_hair_02:black-dark"
+]
+]
+},
+"m13": {
+"sex": "male",
+"hair": "culturalibre_hair_05",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans:denim"
+],
+[
+"top",
+"male_casualsuit03_top:shirt"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_young_caucasian_male"
+],
+[
+"skin",
+"skin_young_caucasian_male"
+],
+[
+"skin",
+"skin_young_caucasian_male"
+],
+[
+"eye",
+"eyes_brownlight"
+],
+[
+"brow",
+"brow:eyebrow002"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair:culturalibre_hair_05"
+]
+]
+},
+"f14": {
+"sex": "female",
+"hair": "culturalibre_hair_01",
+"grip": false,
+"parts": [
+[
+"top",
+"toigo_halter_dress_midi_top:dress"
+],
+[
+"shoe",
+"shoes03"
+],
+[
+"skin",
+"skin_young_caucasian_female2"
+],
+[
+"skin",
+"skin_young_caucasian_female2"
+],
+[
+"skin",
+"skin_young_caucasian_female2"
+],
+[
+"eye",
+"eyes_green"
+],
+[
+"brow",
+"brow:eyebrow010"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:culturalibre_hair_01:black-dark"
+],
+[
+"hair",
+"hair:culturalibre_hair_01:black-dark"
+]
+]
+},
+"f15": {
+"sex": "female",
+"hair": "toigo_blunt_bob",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans_female:denim"
+],
+[
+"top",
+"female_casualsuit01_top:tee"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_middleage_african_female"
+],
+[
+"skin",
+"skin_middleage_african_female"
+],
+[
+"skin",
+"skin_middleage_african_female"
+],
+[
+"eye",
+"eyes_brown"
+],
+[
+"brow",
+"brow:eyebrow010"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:toigo_blunt_bob:black-dark-auburn"
+],
+[
+"hair",
+"hair:toigo_blunt_bob:black-dark-auburn"
+]
+]
+},
+"w0": {
+"sex": "male",
+"hair": "short04",
+"grip": true,
+"parts": [
+[
+"bottom",
+"jeans_grey:work"
+],
+[
+"inner",
+"male_casualsuit05_inner:shirt"
+],
+[
+"top",
+"male_casualsuit05_top:work"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_young_caucasian_male2"
+],
+[
+"skin",
+"skin_young_caucasian_male2"
+],
+[
+"skin",
+"skin_young_caucasian_male2"
+],
+[
+"eye",
+"eyes_brown"
+],
+[
+"brow",
+"brow:eyebrow002"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:short04:dark"
+],
+[
+"hair",
+"hair:short04:dark"
+]
+]
+},
+"w1": {
+"sex": "male",
+"hair": "short04",
+"grip": true,
+"parts": [
+[
+"bottom",
+"jeans_grey:work"
+],
+[
+"inner",
+"male_casualsuit05_inner:shirt"
+],
+[
+"top",
+"male_casualsuit05_top:work"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_middleage_african_male"
+],
+[
+"skin",
+"skin_middleage_african_male"
+],
+[
+"skin",
+"skin_middleage_african_male"
+],
+[
+"eye",
+"eyes_darkbrown"
+],
+[
+"brow",
+"brow:eyebrow002"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:short04:black"
+],
+[
+"hair",
+"hair:short04:black"
+]
+]
+},
+"w2": {
+"sex": "male",
+"hair": "short02",
+"grip": true,
+"parts": [
+[
+"bottom",
+"jeans_grey:work"
+],
+[
+"inner",
+"male_casualsuit05_inner:shirt"
+],
+[
+"top",
+"male_casualsuit05_top:work"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_middleage_caucasian_male"
+],
+[
+"skin",
+"skin_middleage_caucasian_male"
+],
+[
+"skin",
+"skin_middleage_caucasian_male"
+],
+[
+"eye",
+"eyes_green"
+],
+[
+"brow",
+"brow:eyebrow004"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:short02:brown"
+],
+[
+"hair",
+"hair:short02:brown"
+]
+]
+},
+"w3": {
+"sex": "female",
+"hair": "ponytail01",
+"grip": true,
+"parts": [
+[
+"bottom",
+"jeans_grey:work"
+],
+[
+"inner",
+"male_casualsuit05_inner:shirt"
+],
+[
+"top",
+"male_casualsuit05_top:work"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_young_caucasian_female"
+],
+[
+"skin",
+"skin_young_caucasian_female"
+],
+[
+"skin",
+"skin_young_caucasian_female"
+],
+[
+"eye",
+"eyes_brown"
+],
+[
+"brow",
+"brow:eyebrow010"
+],
+[
+"brow",
+"lash:eyelashes01"
+],
+[
+"hair",
+"hair_full:ponytail01:brown"
+],
+[
+"hair",
+"hair:ponytail01:brown"
+]
+]
+},
+"w4": {
+"sex": "male",
+"hair": "short04",
+"grip": false,
+"parts": [
+[
+"bottom",
+"jeans_grey:work"
+],
+[
+"inner",
+"male_casualsuit05_inner:shirt"
+],
+[
+"top",
+"male_casualsuit05_top:work"
+],
+[
+"shoe",
+"shoes02"
+],
+[
+"skin",
+"skin_old_caucasian_male"
+],
+[
+"skin",
+"skin_old_caucasian_male"
+],
+[
+"skin",
+"skin_old_caucasian_male"
+],
+[
+"eye",
+"eyes_blue"
+],
+[
+"brow",
+"brow:eyebrow001:old"
+],
+[
+"brow",
+"lash:eyelashes01:old"
+],
+[
+"hair",
+"hair_full:short04:grey"
+],
+[
+"hair",
+"hair:short04:grey"
+]
+]
+}
+}
+}

@@ -85,7 +85,7 @@ def build(C, ctx, lib):
             if len(st_old) and np.hypot(*(k[near][:, None] - st_old[None]).transpose(2, 0, 1)).min() < .7: continue
             if any(np.hypot(*(k[near] - q_[near]).T).min() < .75 for q_ in tracks) or np.hypot(*(k - cp).T).min() < 1.7 or (np.hypot(*(k[None, near] - cam['pos'][(cam['t'] > T0 - 2.6) & (cam['t'] < camera.at(57))][::3, None, :2]).transpose(2, 0, 1)).min() < 1.35): continue
             tracks.append(k); W.append((*w[:2], KERB, *w[2:])); c += 1
-    W = np.array(W); n = len(W); k = rng.integers(0, 12, n); tab = movers.table('Plaza Table', movers.straight(W[:, :3], W[:, 3], W[:, 4], 121.0, W[:, 5]), C)
+    W = np.array(W); n = len(W); k = rng.integers(0, len(lib['stride']), n); tab = movers.table('Plaza Table', movers.straight(W[:, :3], W[:, 3], W[:, 4], 121.0, W[:, 5]), C)
     import people as P
     movers.mover('Plaza Walkers', lib['walk'], tab, 121.0, np.arange(n), C, idx=k, stride=np.asarray(lib['stride'])[k], ph0=rng.random(n), phases=P.NP, rot0=(0, 0, pi / 2), scale=rng.uniform(.95, 1.05, n), rnd=rng.random(n)); print('plaza: standing', len(S), 'walking', n)
 
