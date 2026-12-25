@@ -14,13 +14,13 @@ Du brauchst zwei Dateien: **`barcelona-render-kit.zip`** und **`START.ipynb`**. 
 
 ### 1. Grafikkarte mieten
 
-1. Im Handy‑Browser **vast.ai** öffnen, Konto anlegen, 10 $ einzahlen (Minimum sind 5 $).
+1. Im Handy‑Browser **vast.ai** öffnen, Konto anlegen, E‑Mail bestätigen und Guthaben einzahlen: 10 $ für Full HD, 15 $ für 4K (Minimum sind 5 $). Das Guthaben muss höher sein als die `GRENZE` in START.ipynb: Ist es leer, hält die Maschine an und kann mitsamt den Bildern gelöscht werden.
 2. Bei den Vorlagen („Templates“) **NVIDIA CUDA** nehmen, und zwar mit **Jupyter**. Dann läuft alles im Browser.
 3. Eine Maschine aussuchen:
    * **1× RTX 4090** (oder 5090)
    * „On‑Demand“, nicht „Interruptible“
    * mindestens **32 GB RAM**
-   * Festplatte („Disk“) auf **60 GB** stellen
+   * Festplatte („Disk“) auf **60 GB** stellen, und zwar **vor** dem Mieten, später lässt sie sich nicht mehr ändern
 4. **Rent** antippen und warten, bis die Maschine bereit ist. Das dauert meist einige Minuten, manchmal länger.
 
 ### 2. Hochladen und starten
