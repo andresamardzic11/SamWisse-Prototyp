@@ -78,7 +78,7 @@ Schätzung für **eine RTX 4090 zu 0,45 $ pro Stunde** (Preisstand Dezember 2026
 | 0:37 | Metro: Bahnhof, Fahrt mit der L2, Rolltreppe |
 | 0:46 | Über den Teich, senkrecht an der Sagrada Família hoch, zwischen den Türmen durch, um das Kreuz herum |
 | 0:58 | Kopfsprung hinunter in den Carrer de la Marina, unter Lichterketten und Leuchtsternen |
-| 1:07 | Avinguda Diagonal: Nachtmarkt, neben der Straßenbahn her, wieder unter die Bäume |
+| 1:06 | Im Bogen um einen großen Lichterbaum auf die Avinguda Diagonal: Nachtmarkt, neben der Straßenbahn her, wieder unter die Bäume |
 | 1:17 | Zwischen den Häusern auf die Torre Glòries zu, Feuerwerk, eng um den Turm |
 | 1:25 | Über die Kante in den Graben der Gran Via: Brücken, Schienen, tausende Lichter, drei Lichtringe, Dampfwolke |
 | 1:39 | Aus dem Graben heraus, unter einem Flugzeug durch und daran vorbei |
@@ -99,7 +99,7 @@ Nach jeder Änderung `python build.py` (etwa zwei Minuten). Sind schon Bilder ge
 | Graben der Gran Via: Wände, Brücken, Ringe, Dampf, Drohnen | `trench.py` | `RINGS`, `GANTRY`, `TRUSS`, `STEAM`, `DRONES` |
 | Raumstation, Flugzeuge | `station.py`, `extras.py` | `T0`, `T1`; `AIR_2`, in `camera.py` `airliner` |
 | Baustelle, Schweißer, Funken | `worksite.py` | `WELD`, `GRIND`, `particles` |
-| Straßenbahn, Nachtmarkt, Lichterketten, Kran, Feuerwerk | `details.py` | `TRAMS`, `STALL_S`, `chains`, `crane`, `bursts` |
+| Straßenbahn, Nachtmarkt, Lichterbaum, Lichterketten, Kran, Feuerwerk | `details.py` | `TRAMS`, `STALL_S`, `CONE`, `chains`, `crane`, `bursts` |
 | Erde, Wolken, Sonnenaufgang | `orbit.py` | |
 | Mehr oder weniger Leute, Bewegung | `crowd.py`, `alive.py` | `walkers`, `groups` |
 | Aussehen der Menschen: Kleiderfarben, Haarfarben, Taschen, Brillen | `people.py` | `PAL`, `HAIR`, `WALKERS` |
@@ -118,4 +118,4 @@ Diese Angaben gehören beim Veröffentlichen in die **Videobeschreibung** (im Fi
 
 > Map data © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Terrain: Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. City lights: GeoNames (CC BY 4.0), Natural Earth. People: MakeHuman and its community (CC0). Made with Blender.
 
-Die Sagrada Família ist mit Jesus‑Turm und Kreuz gezeigt, die Fassadendetails sind frei interpretiert. Baustelle, Nachtmarkt, Lichterbögen, Leuchtsterne, Laternen auf dem Teich, Feuerwerk und die Werbung in Metro und Haltestellen sind erfunden. Der Graben der Gran Via liegt an der echten Stelle, mit den echten Brücken, ist aber tiefer als in Wirklichkeit und frei ausgestattet.
+Die Sagrada Família ist mit Jesus‑Turm und Kreuz gezeigt, die Fassadendetails sind frei interpretiert. Baustelle, Nachtmarkt, Lichterbaum, Lichterbögen, Leuchtsterne, Laternen auf dem Teich, Feuerwerk und die Werbung in Metro und Haltestellen sind erfunden. Der Graben der Gran Via liegt an der echten Stelle, mit den echten Brücken, ist aber tiefer als in Wirklichkeit und frei ausgestattet.
