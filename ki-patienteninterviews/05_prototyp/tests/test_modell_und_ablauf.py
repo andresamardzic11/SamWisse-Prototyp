@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from interviewcodierung.__main__ import main
+from interviewcodierung.bericht import schreibe
 from interviewcodierung.codieren import antwortschema, baue_anfrage, codiere, lies_antwort, prompt_kennung
 from interviewcodierung.daten import lies_codebuch, lies_transkripte
 from interviewcodierung.modelle import FehlerPlatzhalter, MitZwischenstand, Modellfehler, OllamaModell, StichwortPlatzhalter, erzeuge_modell
@@ -108,10 +109,17 @@ class _Nachbau(BaseHTTPRequestHandler):
     empfangen: list = []
     antwort: object = None
     status = 200
+    auskunft: dict = {}          # Antworten auf /api/tags und /api/version
+
+    def do_GET(self):
+        self._sende(_Nachbau.auskunft.get(self.path, {}))
 
     def do_POST(self):
         _Nachbau.empfangen.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
-        daten = json.dumps(_Nachbau.antwort).encode()
+        self._sende(_Nachbau.antwort)
+
+    def _sende(self, inhalt):
+        daten = json.dumps(inhalt).encode()
         self.send_response(_Nachbau.status)
         self.send_header("Content-Length", str(len(daten)))
         self.end_headers()
@@ -126,11 +134,27 @@ class Ollama(unittest.TestCase):
         self.server = HTTPServer(("127.0.0.1", 0), _Nachbau)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.modell = OllamaModell("testmodell", adresse=f"http://127.0.0.1:{self.server.server_port}", zeitlimit=5)
-        _Nachbau.empfangen, _Nachbau.status = [], 200
+        _Nachbau.empfangen, _Nachbau.status, _Nachbau.auskunft = [], 200, {}
 
     def tearDown(self):
         self.server.shutdown()
         self.server.server_close()
+
+    def test_steckbrief_steht_im_ergebnis_und_modell_denkt_nicht_laut(self):
+        details = {"parameter_size": "3.2B", "quantization_level": "Q4_K_M"}
+        _Nachbau.auskunft = {"/api/tags": {"models": [{"name": "anderes:latest", "digest": "f" * 64}, {"name": "testmodell:latest", "digest": "abc123" * 10, "details": details}]},
+                             "/api/version": {"version": "9.9"}}
+        _Nachbau.antwort = {"message": {"content": '{"codes": []}'}}
+        with tempfile.TemporaryDirectory() as d:
+            lauf = codiere([T], CODEBUCH, MitZwischenstand(self.modell, Path(d) / "z.jsonl"))
+            text = schreibe(d, [T], CODEBUCH, [lauf]).read_text(encoding="utf-8")
+        self.assertEqual(lauf.steckbrief, {"pruefsumme": "abc123abc123abc1", "groesse": "3.2B", "komprimierung": "Q4_K_M", "ollama": "9.9", "temperatur": 0.0, "kontext": 4096})
+        self.assertIn("Prüfsumme `abc123abc123abc1`, 3.2B Parameter, Komprimierung Q4_K_M, Ollama 9.9", text)
+        self.assertIs(_Nachbau.empfangen[0][1]["think"], False)
+
+    def test_ohne_steckbrief_laeuft_es_trotzdem(self):
+        _Nachbau.antwort = {"message": {"content": '{"codes": []}'}}
+        self.assertEqual(codiere([T], CODEBUCH, self.modell).steckbrief, {})
 
     def test_anfrage_und_antwort(self):
         inhalt = '{"codes":[{"code":"K01","zitat":"Ich hatte Angst."},{"code":"K02","zitat":"Dann gab es Tropfen."}]}'

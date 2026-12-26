@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import bericht
+from .abstimmung import schreibe_abstimmung
 from .codieren import Einstellung, codiere
 from .daten import Eingabefehler, lies_codebuch, lies_codierung, lies_transkripte, schreibe_vorlage
 from .gegenueberstellung import stelle_gegenueber
@@ -39,6 +40,13 @@ def _parser() -> argparse.ArgumentParser:
     v = u.add_parser("vorlage", help="leeres Codierblatt für Menschen erzeugen")
     gemeinsam(v)
     v.add_argument("--ausgabe", required=True, help="CSV-Datei, wird neu angelegt")
+
+    b = u.add_parser("abstimmen", help="nur die beiden Menschen vergleichen und eine Vorlage für den Konsens schreiben")
+    gemeinsam(b)
+    b.add_argument("--codebuch", required=True)
+    b.add_argument("--mensch1", required=True)
+    b.add_argument("--mensch2", required=True)
+    b.add_argument("--ausgabe", required=True, help="Ordner für Bericht und Konsens-Vorlage")
 
     c = u.add_parser("codieren", help="Modell codieren lassen, Zitate prüfen, auf Wunsch mit Menschen vergleichen")
     gemeinsam(c)
@@ -78,6 +86,18 @@ def _umwandeln(a) -> int:
     print(f"\nHäufigste Kürzel: {', '.join(f'{k} ({n})' for k, n in haeufig) or 'keine'}. "
           "Wer davon fragt, gehört zu --interviewer, wer antwortet, zu --befragte.")
     print(f"Protokoll: {Path(a.ausgabe) / 'umwandlung_protokoll.md'}")
+    return 0
+
+
+def _abstimmen(a) -> int:
+    if (Path(a.ausgabe) / "konsens_vorlage.csv").exists():
+        raise Eingabefehler(f"In {a.ausgabe} liegt schon eine konsens_vorlage.csv. Sie wird nicht überschrieben.")
+    transkripte = lies_transkripte(a.transkripte, befragte=a.befragte, interviewer=a.interviewer, max_woerter=a.max_woerter)
+    codebuch = lies_codebuch(a.codebuch)
+    einheiten = [x.id for t in transkripte for x in t.abschnitte]
+    pfad, e = schreibe_abstimmung(a.ausgabe, transkripte, codebuch, *(lies_codierung(m, einheiten, codebuch) for m in (a.mensch1, a.mensch2)))
+    print(f"Krippendorffs Alpha der beiden Menschen: {bericht.zahl(e['alpha'])}. {len(e['verschieden'])} von {e['abschnitte']} Abschnitten verschieden.")
+    print(f"Bericht: {pfad}\nVorlage für den Konsens: {pfad.with_name('konsens_vorlage.csv')}")
     return 0
 
 
@@ -153,7 +173,7 @@ def main(argumente: list[str] | None = None) -> int:
             t = lies_transkripte(a.transkripte, befragte=a.befragte, interviewer=a.interviewer, max_woerter=a.max_woerter)
             print(f"{schreibe_vorlage(a.ausgabe, t)} Abschnitte geschrieben: {a.ausgabe}")
             return 0
-        return {"umwandeln": _umwandeln, "codieren": _codieren, "gegenueberstellen": _gegenueberstellen, "demo": _demo}[a.befehl](a)
+        return {"umwandeln": _umwandeln, "abstimmen": _abstimmen, "codieren": _codieren, "gegenueberstellen": _gegenueberstellen, "demo": _demo}[a.befehl](a)
     except (Eingabefehler, Modellfehler, FileNotFoundError) as e:
         print(f"Fehler: {e}", file=sys.stderr)
         return 2

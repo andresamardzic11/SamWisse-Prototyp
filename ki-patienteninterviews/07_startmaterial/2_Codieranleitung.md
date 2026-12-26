@@ -61,5 +61,5 @@ Alle Sätze sind frei erfunden. Decke die rechte Spalte erst ab.
 
 1. Speichere die Datei als CSV mit deinem Kürzel im Namen und schick sie nicht per Mail, sondern lege sie am vereinbarten Ort ab.
 2. Nach der Abgabe wird an deiner Datei nichts mehr geändert. Sie ist der menschliche Vergleichswert.
-3. Erst wenn **beide** abgegeben haben, besprecht ihr nur die Unterschiede. Das Ergebnis kommt in eine **neue** Datei.
-4. Notiert zu jedem Unterschied einen von drei Gründen: *übersehen*, *Regel falsch verstanden* oder *wirklich mehrdeutig*. Diese Liste ist später ein eigenes Ergebnis.
+3. Erst wenn **beide** abgegeben haben, besprecht ihr nur die Unterschiede. Das Programm schreibt dafür eine neue Datei (`konsens_vorlage.csv`). Offene Stellen tragen ein Fragezeichen.
+4. Notiert dort zu jedem Unterschied einen von drei Gründen: *übersehen*, *Regel falsch verstanden* oder *wirklich mehrdeutig*. Diese Liste ist später ein eigenes Ergebnis.

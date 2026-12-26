@@ -65,6 +65,6 @@ Hauptmodell ist [Modell mit dem höchsten F1-Wert bei der Abstimmung]. Die ander
 ## 7. Umgang mit Problemen
 
 - Ungültige Antworten der KI zählen als „kein Code“ und werden gezählt berichtet.
-- Erreichen die Menschen bei der Abstimmung kein Alpha von 0,67, wird das Codebuch vereinfacht und die Abstimmung einmal wiederholt.
+- Erreichen die Menschen bei der Abstimmung kein Krippendorffs Alpha von 0,67 (über alle Abschnitte und Codes zusammen), wird das Codebuch vereinfacht und die Abstimmung einmal wiederholt.
 - Fällt Person 2 aus, wird die Studie abgebrochen oder verschoben, nicht mit einer Person fortgesetzt.
 - Jede Abweichung von diesem Plan steht mit Grund im Bericht.

@@ -1,6 +1,6 @@
 # Prototyp: Interviews codieren, Zitate prüfen, Übereinstimmung messen
 
-Das Programm liest ein Transkript und ein Codebuch, ordnet Codes zu, prüft **jedes Zitat wörtlich am Original** und vergleicht das Ergebnis mit zwei Menschen. Es braucht nur Python ab Version 3.11, keine weiteren Pakete.
+Das Programm liest ein Transkript und ein Codebuch, ordnet Codes zu, prüft **jedes Zitat wörtlich am Original** und vergleicht das Ergebnis mit zwei Menschen. Es braucht nur Python ab Version 3.11, keine weiteren Pakete. Ausnahme: Für PDF-Dateien ist `pdftotext` oder das Paket `pypdf` nötig.
 
 > Alle mitgelieferten Texte und Codierungen sind **künstlich** und frei erfunden (Dateiname beginnt mit `KUENSTLICH_`). Zahlen daraus sind **kein Forschungsergebnis**.
 
@@ -15,18 +15,26 @@ python -m interviewcodierung demo
 python -m unittest discover -s tests -t .
 ```
 
-Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 62 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
+Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 108 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
 
 ## Mit eigenen Texten arbeiten
 
-**1. Transkript** als Textdatei (UTF-8), eine Datei pro Interview:
+**1. Transkripte umwandeln.** Liest Word (.docx), RTF, PDF und Text und schreibt einfache Textdateien:
+
+```
+python -m interviewcodierung umwandeln --eingabe daten --ausgabe transkripte
+```
+
+Am Wortlaut ändert das Programm nichts. Es fügt nur umbrochene Zeilen zusammen und entfernt Seitenzahlen, Zeilennummern und Zeitmarken. Was es getan hat, steht in `umwandlung_protokoll.md`. Vergleiche bei jeder Datei ein paar Stellen mit dem Original.
+
+Danach sieht ein Transkript so aus:
 
 ```
 I: Wie läuft die Kontrolle ab?
 B: Alle sechs Monate gehe ich zur Kardiologin.
 ```
 
-`I` ist die interviewende, `B` oder `P` die befragte Person. Andere Kürzel gibst du mit `--befragte` oder `--interviewer` an. Zeitmarken vor dem Kürzel wie `[00:01:23] B:` sind erlaubt. Unbekannte Kürzel meldet das Programm als Fehler. PDF-Dateien vorher in Text umwandeln und kurz durchsehen.
+`I` ist die interviewende, `B` oder `P` die befragte Person. Andere Kürzel gibst du mit `--befragte` oder `--interviewer` an. Unbekannte Kürzel meldet das Programm als Fehler.
 
 **2. Codebuch** als CSV mit den Spalten `code;name;definition`, freiwillig auch `gehoert_dazu;gehoert_nicht_dazu;ankerbeispiel`.
 
@@ -36,9 +44,18 @@ B: Alle sechs Monate gehe ich zur Kardiologin.
 python -m interviewcodierung vorlage --transkripte transkripte --ausgabe person1.csv
 ```
 
-In Excel die Spalte `codes` ausfüllen, zum Beispiel `K01, K05`. Leer heißt „geprüft, kein Code“. Fehlt eine Zeile, bricht das Programm ab.
+In Excel die Spalte `codes` ausfüllen, zum Beispiel `K01, K05`. Leer heißt „geprüft, kein Code“. Fehlt eine Zeile, bricht das Programm ab. Regeln für schwierige Fälle stehen in der Codieranleitung (`07_startmaterial`).
 
-**4. Modell laufen lassen und vergleichen:**
+**4. Die beiden Menschen vergleichen.** Zeigt, ob die Startbedingung erfüllt ist (Alpha mindestens 0,67), und schreibt eine Vorlage für den Konsens:
+
+```
+python -m interviewcodierung abstimmen --transkripte transkripte --codebuch codebuch.csv ^
+    --mensch1 person1.csv --mensch2 person2.csv --ausgabe abstimmung
+```
+
+In `konsens_vorlage.csv` ist alles ausgefüllt, wo beide gleich codiert haben. Offene Stellen tragen ein `?`. Solange eines übrig ist, nimmt das Programm die Datei nicht an.
+
+**5. Modell laufen lassen und vergleichen:**
 
 ```
 python -m interviewcodierung codieren --transkripte transkripte --codebuch codebuch.csv ^
@@ -47,6 +64,18 @@ python -m interviewcodierung codieren --transkripte transkripte --codebuch codeb
 ```
 
 Das `^` am Zeilenende gilt für Windows, unter Linux und macOS ist es `\`. Bricht ein langer Lauf ab, einfach denselben Befehl noch einmal starten: Fertige Antworten liegen in `zwischenstand.jsonl` und werden übernommen.
+
+| Zusatz | Wirkung |
+|---|---|
+| `--zitate satz` | Das Modell nennt nur Satznummern, den Wortlaut setzt das Programm ein. Falsche Zitate sind damit ausgeschlossen |
+| `--ohne-beispiele` | Ankerbeispiele aus dem Codebuch werden nicht mitgeschickt |
+
+**6. Zwei Läufe gegenüberstellen,** zum Beispiel freie Zitate und Satznummern:
+
+```
+python -m interviewcodierung gegenueberstellen --a ergebnisse_frei --b ergebnisse_satz ^
+    --codebuch codebuch.csv --mensch1 person1.csv --mensch2 person2.csv
+```
 
 ## Modell austauschen
 
@@ -58,17 +87,22 @@ Das `^` am Zeilenende gilt für Windows, unter Linux und macOS ist es `\`. Brich
 
 Ein weiteres Modell braucht nur eine Klasse mit `name`, `ist_ki` und `antworte(anfrage) -> str`. Eintragen in `erzeuge_modell` in `interviewcodierung/modelle.py`.
 
+Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und Version. So lässt sich später genau sagen, womit gerechnet wurde.
+
 **Datenschutz:** Die Ollama-Anbindung spricht nur mit dem eigenen Rechner. Andere Adressen sind gesperrt, bis du `--server-erlaubt` angibst. Das `.gitignore` hält `transkripte/`, `daten/` und `ergebnisse*/` aus dem Repository heraus.
 
 ## Was geprüft wird
 
-**Zitate:** `wörtlich`, `nur Schreibweise anders`, `gekürzt`, `falsche Stelle` (anderer Abschnitt oder Interviewfrage), `verändert`, `nicht gefunden`, `kein Zitat`. Die Suche beachtet Wortgrenzen: „eine Angst“ gilt nicht als wörtlich, wenn im Text „k**eine Angst**“ steht.
+**Zitate:** `wörtlich`, `nur Schreibweise anders`, `gekürzt`, `aus dem Codebuch` (das Modell gibt ein Ankerbeispiel als Interviewzitat aus), `falsche Stelle` (anderer Abschnitt oder Interviewfrage), `verändert`, `nicht gefunden`, `kein Zitat`. Die Suche beachtet Wortgrenzen: „eine Angst“ gilt nicht als wörtlich, wenn im Text „k**eine Angst**“ steht.
 
 **Übereinstimmung:** Cohens Kappa, Gwets AC1, Krippendorffs Alpha, F1, Prozent. Der 95-%-Bereich entsteht durch Neuziehen ganzer Interviews. Unter zehn Interviews gibt das Programm keine Entscheidung aus.
 
 ## Was getestet ist und was nicht
 
-- ✔ 62 Tests unter Python 3.11, 3.12 und 3.13. 13 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 108 Tests unter Python 3.11, 3.12 und 3.13. 26 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ Generalprobe in Studiengröße: 14 künstliche Interviews als PDF mit 707 Abschnitten, von der Umwandlung bis zum Bericht (mit Platzhalter).
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
-- ✘ **Nicht mit einem echten Sprachmodell getestet.** Die Ollama-Anbindung lief nur gegen einen Nachbau der Schnittstelle. Kleine Modelle werden vermutlich Anpassungen am Prompt brauchen.
-- ✘ Nicht unter Windows getestet, nur unter Linux.
+- ✔ Umwandlung: Zwölf mit Word-Bibliothek und LibreOffice erzeugte Dateien (mit Kopfzeilen, Zeilennummern, Zeitmarken, Tabellen) ergaben Wort für Wort den Ausgangstext.
+- ✔ Lauf mit vier echten Sprachmodellen über Ollama, nur mit den künstlichen Texten: siehe [Funktionstest](funktionstest_sprachmodelle.md).
+- ✘ Nicht mit den echten Transkripten getestet. Ihr genauer Aufbau ist unbekannt, solange sie nicht heruntergeladen sind.
+- ✘ Nicht unter Windows und nicht auf einer Grafikkarte getestet, nur unter Linux auf dem Prozessor.

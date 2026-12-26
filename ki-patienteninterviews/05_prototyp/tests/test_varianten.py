@@ -89,6 +89,8 @@ class Gegenueberstellung(unittest.TestCase):
         v = vergleiche_laeufe(m1, m2, gut, schlecht, list("ABC"), ziehungen=500)
         self.assertLess(v["bereich"][1], 0)
         self.assertLess(v["kappa_b"], v["kappa_a"])
+        self.assertAlmostEqual(v["unterschied"], v["kappa_b"] - v["kappa_a"])
+        self.assertTrue(v["bereich"][0] < v["unterschied"] < v["bereich"][1])
         umgekehrt = vergleiche_laeufe(m1, m2, schlecht, gut, list("ABC"), ziehungen=500)
         self.assertAlmostEqual(umgekehrt["unterschied"], -v["unterschied"])
 

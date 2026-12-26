@@ -61,7 +61,7 @@ Der Vorteil einer fremden Codeliste: Du als Nicht-Mediziner musst die Themen nic
 
 - **Person 1:** du. **Person 2:** jemand mit Erfahrung in qualitativer Forschung, möglichst aus Pflege, Medizinsoziologie oder Psychologie.
 - **Training:** etwa 8 Stunden, einschließlich der Übungsinterviews.
-- **Startbedingung:** Krippendorffs α von mindestens 0,67 beim Abstimmen. Sonst Codebuch vereinfachen und noch einmal üben. Das lohnt sich: In einer spanischen Studie stieg κ zwischen Mensch und KI in drei Runden von 0,46 auf 0,85 (53). Angepasst wird aber nur, was auch für Menschen unklar ist, nicht was der KI gefällt. Zum Vergleich: Eine Studie wertet α = 0,703 als annehmbar (17).
+- **Startbedingung:** Krippendorffs α von mindestens 0,67 beim Abstimmen, berechnet über alle Abschnitte und Codes zusammen (Befehl `abstimmen`). Sonst Codebuch vereinfachen und noch einmal üben. Das lohnt sich: In einer spanischen Studie stieg κ zwischen Mensch und KI in drei Runden von 0,46 auf 0,85 (53). Angepasst wird aber nur, was auch für Menschen unklar ist, nicht was der KI gefällt. Zum Vergleich: Eine Studie wertet α = 0,703 als annehmbar (17).
 - **Unabhängig:** Beide codieren alle 12 Interviews ohne Absprache und ohne KI-Ergebnisse.
 - **Konsens:** Erst danach werden Unterschiede besprochen. Die ursprünglichen Codierungen bleiben erhalten, denn sie liefern den menschlichen Vergleichswert.
 - **Werkzeug:** Codierblätter in Excel aus dem Prototyp. Eine Alternative ist [QualiPilot](https://zenodo.org/records/24582265) aus Witten/Herdecke, kostenlos und lokal. Übereinstimmungsmaße erwähnt dessen Beschreibung nicht; ausprobiert habe ich es nicht.

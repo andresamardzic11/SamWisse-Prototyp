@@ -63,7 +63,7 @@ def _mengen(lauf: dict) -> Codierung:
 def _beschreibe(lauf: dict) -> str:
     e = lauf.get("einstellung", {})
     return (f"{lauf['modell']}, {'Satznummern' if e.get('zitatart') == 'satz' else 'freie Zitate'}, "
-            f"{'mit' if e.get('beispiele', True) else 'ohne'} Ankerbeispiele")
+            f"{'mit Ankerbeispielen' if e.get('beispiele', True) else 'ohne Ankerbeispiele'}")
 
 
 def stelle_gegenueber(ordner_a, ordner_b, codebuch_datei, mensch1_datei, mensch2_datei) -> str:

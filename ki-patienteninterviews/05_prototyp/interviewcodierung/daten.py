@@ -175,6 +175,8 @@ def lies_codierung(pfad: str | Path, einheiten: list[str], codebuch: dict[str, C
         if a in codierung:
             raise Eingabefehler(f"{Path(pfad).name}, Zeile {nr}: Abschnitt {a} kommt doppelt vor.")
         codes = {c for c in re.split(r"[,\s|]+", (z.get("codes") or "").strip()) if c}
+        if "?" in codes:
+            raise Eingabefehler(f"{Path(pfad).name}, Zeile {nr}: Abschnitt {a} ist noch offen („?“). Bitte erst gemeinsam entscheiden.")
         falsch = codes - set(codebuch)
         if falsch:
             raise Eingabefehler(f"{Path(pfad).name}, Zeile {nr}: unbekannte Codes {sorted(falsch)}.")
