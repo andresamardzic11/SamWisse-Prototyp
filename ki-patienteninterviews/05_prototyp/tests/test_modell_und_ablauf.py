@@ -168,6 +168,11 @@ class Ollama(unittest.TestCase):
         for schlecht in ("\\u246bberwiesen", "\\u00e5", 'mit " Zeichen', "zwei\nZeilen", "zwei\\nZeilen"):
             self.assertIsNone(re.search(muster, schlecht), schlecht)
 
+    def test_modell_das_nur_nachdenkt(self):
+        _Nachbau.antwort = {"message": {"content": "", "thinking": "Okay, the user wants"}, "done_reason": "length"}
+        with self.assertRaisesRegex(Modellfehler, "Fassung ohne Denkmodus"):
+            codiere([T], CODEBUCH, self.modell)
+
     def test_zu_langes_codebuch_wird_gemeldet(self):
         _Nachbau.antwort = {"message": {"content": '{"codes": []}'}, "prompt_eval_count": 3200}
         with self.assertRaisesRegex(Modellfehler, "3200 Token.*--kontext"):

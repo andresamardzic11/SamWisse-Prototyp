@@ -15,7 +15,7 @@ python -m interviewcodierung demo
 python -m unittest discover -s tests -t .
 ```
 
-Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 118 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
+Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 119 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
 
 ## Mit eigenen Texten arbeiten
 
@@ -90,7 +90,7 @@ Ein weiteres Modell braucht nur eine Klasse mit `name`, `ist_ki` und `antworte(a
 
 Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und Version. So lässt sich später genau sagen, womit gerechnet wurde.
 
-**Schutz vor Aussetzern:** Kleine Modelle schreiben Umlaute gern als Zeichencode (`\u00fc` für „ü“) und treffen dabei manchmal das falsche Zeichen. Das Programm erlaubt deshalb nur Codes für ä, ö, ü, ß und übliche Satzzeichen und begrenzt jede Antwort auf 1000 Token. Stimmen in einem Zitat nur die Umlaute nicht, steht das im Bericht dabei. Bricht eine Antwort trotzdem ab, zählt der Abschnitt als „kein Code“ und steht im Bericht.
+**Schutz vor Aussetzern:** Kleine Modelle schreiben Umlaute gern als Zeichencode (`\u00fc` für „ü“) und treffen dabei manchmal das falsche Zeichen. Das Programm erlaubt deshalb nur Codes für ä, ö, ü, ß und übliche Satzzeichen und begrenzt jede Antwort auf 1000 Token. Stimmen in einem Zitat nur die Umlaute nicht, steht das im Bericht dabei. Bricht eine Antwort trotzdem ab, zählt der Abschnitt als „kein Code“ und steht im Bericht. Manche Modelle „denken“ erst seitenlang laut nach. Lässt sich das nicht abschalten, bricht das Programm mit einem Hinweis ab. Nimm dann eine Instruct-Fassung.
 
 **Datenschutz:** Die Ollama-Anbindung spricht nur mit dem eigenen Rechner. Andere Adressen sind gesperrt, bis du `--server-erlaubt` angibst. Das `.gitignore` hält alles aus dem Repository heraus, was Interviewtext enthalten kann: Transkripte, Codierblätter, Konsens und Ergebnisse. Ausgenommen sind nur die künstlichen Beispiele.
 
@@ -102,10 +102,10 @@ Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und 
 
 ## Was getestet ist und was nicht
 
-- ✔ 118 Tests unter Python 3.11, 3.12 und 3.13. 41 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 119 Tests unter Python 3.11, 3.12 und 3.13. 42 absichtlich eingebaute Programmfehler wurden alle erkannt.
 - ✔ Generalprobe in Studiengröße: 14 künstliche Interviews als PDF mit 707 Abschnitten, von der Umwandlung bis zum Bericht (mit Platzhalter).
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
 - ✔ Umwandlung: Zwölf mit Word-Bibliothek und LibreOffice erzeugte Dateien (mit Kopfzeilen, Zeilennummern, Zeitmarken, Tabellen) ergaben Wort für Wort den Ausgangstext.
-- ✔ Lauf mit vier echten Sprachmodellen über Ollama, nur mit den künstlichen Texten: siehe [Funktionstest](funktionstest_sprachmodelle.md).
+- ✔ Läufe mit drei echten Sprachmodellen über Ollama, nur mit den künstlichen Texten: siehe [Funktionstest](funktionstest_sprachmodelle.md).
 - ✘ Nicht mit den echten Transkripten getestet. Ihr genauer Aufbau ist unbekannt, solange sie nicht heruntergeladen sind.
 - ✘ Nicht unter Windows und nicht auf einer Grafikkarte getestet, nur unter Linux auf dem Prozessor.

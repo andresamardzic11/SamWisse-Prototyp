@@ -141,7 +141,7 @@ class OllamaModell:
             "model": self.modell,
             "messages": [{"role": "system", "content": anfrage.system}, {"role": "user", "content": anfrage.nutzer}],
             "stream": False,
-            "think": False,              # Modelle wie Qwen3 "denken" sonst erst seitenlang laut nach
+            "think": False,              # manche Modelle "denken" sonst erst seitenlang laut nach
             "format": anfrage.schema,
             "options": {"temperature": self.temperatur, "seed": anfrage.startwert, "num_ctx": self.kontext,
                         "num_predict": self.antwortlaenge},
@@ -149,6 +149,7 @@ class OllamaModell:
         try:
             antwort = self._frage("/api/chat", inhalt)
             text, laenge = antwort["message"]["content"], int(antwort.get("prompt_eval_count") or 0)
+            gedacht = antwort["message"].get("thinking")
         except urllib.error.HTTPError as e:
             raise Modellfehler(self._erklaere(e.code, e.read().decode("utf-8", errors="replace")[:300])) from e
         except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -158,6 +159,9 @@ class OllamaModell:
         if laenge + self.antwortlaenge > self.kontext:       # sonst fällt der Anfang der Anfrage womöglich unbemerkt weg
             raise Modellfehler(f"Codebuch und Abschnitt brauchen {laenge} Token, für die Antwort sind {self.antwortlaenge} reserviert. "
                                f"Das passt nicht in den Kontext von {self.kontext}. Bitte --kontext erhöhen oder das Codebuch kürzen.")
+        if gedacht and not text.strip():
+            raise Modellfehler(f"„{self.modell}“ denkt erst lange laut nach und kam dabei nicht zu einer Antwort. Bei diesem Modell lässt sich das nicht "
+                               "abschalten. Bitte eine Fassung ohne Denkmodus wählen, oft an „instruct“ im Namen zu erkennen.")
         return text
 
     def _erklaere(self, code: int, meldung: str) -> str:
