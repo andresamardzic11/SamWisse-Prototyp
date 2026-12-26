@@ -1,0 +1,116 @@
+"""Bedienung über die Kommandozeile: python -m interviewcodierung --help"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import bericht
+from .codieren import codiere
+from .daten import Eingabefehler, lies_codebuch, lies_codierung, lies_transkripte, schreibe_vorlage
+from .modelle import FehlerPlatzhalter, Modellfehler, erzeuge_modell
+from .uebereinstimmung import gegen_konsens, stabilitaet, vergleiche
+
+BEISPIELE = Path(__file__).resolve().parent.parent / "beispiele"
+
+
+def _liste(text: str) -> tuple[str, ...]:
+    return tuple(x.strip() for x in text.split(",") if x.strip())
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="python -m interviewcodierung", description="Interviews codieren, Zitate prüfen, Übereinstimmung berechnen")
+    u = p.add_subparsers(dest="befehl", required=True)
+
+    def gemeinsam(q):
+        q.add_argument("--transkripte", nargs="+", required=True, help="Textdateien oder Ordner")
+        q.add_argument("--befragte", type=_liste, default=("B", "P"), help="Sprecherkürzel der befragten Person (Standard: B,P)")
+        q.add_argument("--interviewer", type=_liste, default=("I",), help="Sprecherkürzel der Interviewenden (Standard: I)")
+        q.add_argument("--max-woerter", type=int, default=120, help="längere Beiträge werden am Satzende geteilt")
+
+    v = u.add_parser("vorlage", help="leeres Codierblatt für Menschen erzeugen")
+    gemeinsam(v)
+    v.add_argument("--ausgabe", required=True, help="CSV-Datei, wird neu angelegt")
+
+    c = u.add_parser("codieren", help="Modell codieren lassen, Zitate prüfen, auf Wunsch mit Menschen vergleichen")
+    gemeinsam(c)
+    c.add_argument("--codebuch", required=True)
+    c.add_argument("--modell", default="platzhalter", help="platzhalter, platzhalter-fehler oder ollama:<name>")
+    c.add_argument("--laeufe", type=int, default=1, help="Anzahl Durchläufe; der erste zählt, die anderen zeigen die Stabilität")
+    c.add_argument("--mensch1", help="unabhängige Codierung der ersten Person")
+    c.add_argument("--mensch2", help="unabhängige Codierung der zweiten Person")
+    c.add_argument("--konsens", help="gemeinsame Codierung nach der Besprechung")
+    c.add_argument("--ausgabe", required=True, help="Ordner für Bericht und Tabellen")
+    c.add_argument("--adresse", help="Adresse von Ollama (Standard: eigener Rechner)")
+    c.add_argument("--server-erlaubt", action="store_true", help="Daten dürfen an einen anderen Rechner gehen (nur nach Freigabe)")
+
+    d = u.add_parser("demo", help="alles mit künstlichen Texten und Platzhalter ausprobieren")
+    d.add_argument("--ausgabe", default="ergebnisse_kuenstlich")
+    return p
+
+
+def _codieren(a) -> int:
+    transkripte = lies_transkripte(a.transkripte, befragte=a.befragte, interviewer=a.interviewer, max_woerter=a.max_woerter)
+    codebuch = lies_codebuch(a.codebuch)
+    einheiten = {x.id: t.id for t in transkripte for x in t.abschnitte}
+    if bool(a.mensch1) != bool(a.mensch2):
+        raise Eingabefehler("Für den Vergleich werden beide Dateien gebraucht: --mensch1 und --mensch2.")
+    if a.laeufe < 1:
+        raise Eingabefehler("--laeufe muss mindestens 1 sein.")
+    menschen = [lies_codierung(m, list(einheiten), codebuch) for m in (a.mensch1, a.mensch2) if m]
+    laeufe = []
+    for nr in range(1, a.laeufe + 1):
+        modell = erzeuge_modell(a.modell, adresse=a.adresse, server_erlaubt=a.server_erlaubt)
+        zeige = (lambda i, n, nr=nr: print(f"\r  Durchlauf {nr}: Abschnitt {i} von {n}", end="", flush=True)) if modell.ist_ki else None
+        laeufe.append(codiere(transkripte, codebuch, modell, startwert=nr, fortschritt=zeige))
+        if zeige:
+            print()
+    mengen = [l.als_mengen() for l in laeufe]
+    vergleich = vergleiche(*menschen, mengen[0], einheiten, list(codebuch)) if menschen else None
+    stabil = stabilitaet(mengen, list(codebuch)) if len(mengen) > 1 else None
+    konsens = gegen_konsens(lies_codierung(a.konsens, list(einheiten), codebuch), mengen[0], list(codebuch)) if a.konsens else None
+    pfad = bericht.schreibe(a.ausgabe, transkripte, codebuch, laeufe, vergleich, stabil, konsens)
+    if any(t.kuenstlich for t in transkripte):
+        print("ACHTUNG: künstliche Beispieltexte, kein Forschungsergebnis.")
+    n, z = len(laeufe[0].codierungen), bericht.zitat_zaehlung(laeufe[0])
+    print(f"{len(einheiten)} Abschnitte, {n} Codes vergeben, {n - z['woertlich'] - z['schreibweise']} Zitate nicht wörtlich.")
+    print(f"Bericht: {pfad}")
+    return 0
+
+
+def _demo(a) -> int:
+    basis = ["codieren", "--transkripte", str(BEISPIELE), "--codebuch", str(BEISPIELE / "KUENSTLICH_codebuch.csv"),
+             "--mensch1", str(BEISPIELE / "KUENSTLICH_mensch1.csv"), "--mensch2", str(BEISPIELE / "KUENSTLICH_mensch2.csv"),
+             "--konsens", str(BEISPIELE / "KUENSTLICH_konsens.csv")]
+    print("1) Platzhalter mit richtigen Zitaten")
+    main(basis + ["--modell", "platzhalter", "--laeufe", "2", "--ausgabe", str(Path(a.ausgabe) / "platzhalter")])
+    print("\n2) Platzhalter mit eingebauten Zitatfehlern")
+    main(basis + ["--modell", "platzhalter-fehler", "--ausgabe", str(Path(a.ausgabe) / "platzhalter_mit_fehlern")])
+    transkripte, codebuch, modell = lies_transkripte([BEISPIELE]), lies_codebuch(BEISPIELE / "KUENSTLICH_codebuch.csv"), FehlerPlatzhalter()
+    gefunden = {(c.abschnitt, c.code): c.pruefung.klasse for c in codiere(transkripte, codebuch, modell).codierungen}
+    richtig = sum(gefunden[(x, c)] == art for x, c, art in modell.eingebaut)
+    falschalarm = sum(k not in ("woertlich", "schreibweise") for s, k in gefunden.items() if s not in {(x, c) for x, c, _ in modell.eingebaut})
+    print(f"\n3) Selbsttest der Zitatprüfung: {richtig} von {len(modell.eingebaut)} eingebauten Fehlern richtig erkannt, {falschalarm} Fehlalarme.")
+    return 0 if richtig == len(modell.eingebaut) and not falschalarm else 1
+
+
+def main(argumente: list[str] | None = None) -> int:
+    for strom in (sys.stdout, sys.stderr):
+        if hasattr(strom, "reconfigure"):
+            strom.reconfigure(encoding="utf-8", errors="replace")     # Windows-Konsole
+    a = _parser().parse_args(argumente)
+    try:
+        if a.befehl == "vorlage":
+            if Path(a.ausgabe).exists():
+                raise Eingabefehler(f"{a.ausgabe} gibt es schon. Bestehende Codierungen werden nicht überschrieben.")
+            t = lies_transkripte(a.transkripte, befragte=a.befragte, interviewer=a.interviewer, max_woerter=a.max_woerter)
+            print(f"{schreibe_vorlage(a.ausgabe, t)} Abschnitte geschrieben: {a.ausgabe}")
+            return 0
+        return _codieren(a) if a.befehl == "codieren" else _demo(a)
+    except (Eingabefehler, Modellfehler, FileNotFoundError) as e:
+        print(f"Fehler: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

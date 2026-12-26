@@ -1,0 +1,109 @@
+"""Prüft, ob ein angegebenes Zitat wirklich so im Transkript steht.
+
+Klassen (angelehnt an Bang et al. 2026, JAMIA):
+    woertlich       Zeichen für Zeichen gleich
+    schreibweise    Unterschied nur bei Leerzeichen, Anführungszeichen, Satzzeichen, Groß/klein
+    gekuerzt        alle Teile vorhanden, Auslassung ist mit ... oder […] markiert
+    falsche_stelle  steht wörtlich da, aber in einem anderen Abschnitt oder in der Interviewfrage
+    veraendert      ähnlich, aber Wörter wurden geändert, ergänzt oder weggelassen
+    nicht_gefunden  steht so nicht im Transkript
+    kein_zitat      es wurde kein Zitat angegeben
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass
+from difflib import SequenceMatcher
+
+from .daten import Abschnitt, Transkript
+
+KLASSEN = ("woertlich", "schreibweise", "gekuerzt", "falsche_stelle", "veraendert", "nicht_gefunden", "kein_zitat")
+GELTEN_ALS_WOERTLICH = ("woertlich", "schreibweise")
+AUSLASSUNG = re.compile(r"[\[(]\s*(?:\.{2,}|…)\s*[\])]|\.{3,}|…")
+AEHNLICH_AB = 0.60      # darunter gilt ein Zitat als nicht gefunden
+MINDESTWOERTER = 3      # kürzere Zitate finden sich zufällig überall und werden markiert
+
+
+@dataclass(frozen=True)
+class Zitatpruefung:
+    klasse: str
+    aehnlichkeit: float          # 0 bis 1, beste Übereinstimmung mit dem Abschnitt
+    start: int | None = None     # Position im Original, nur bei "woertlich"
+    ende: int | None = None
+    kurz: bool = False
+    fundstelle: str = ""         # bei "falsche_stelle": wo der Text tatsächlich steht
+
+
+def woerter(text: str) -> list[str]:
+    """Nur die Wörter, klein geschrieben. ß bleibt ß, damit "Maße" und "Masse" verschieden sind."""
+    return re.findall(r"\w+", unicodedata.normalize("NFKC", text).lower())
+
+
+def _finde_genau(zitat: str, text: str) -> int | None:
+    """Position des Zitats, aber nur an Wortgrenzen: "eine Angst" steckt nicht in "keine Angst"."""
+    pos = text.find(zitat)
+    while pos >= 0:
+        ende = pos + len(zitat)
+        davor_ok = pos == 0 or not (text[pos - 1].isalnum() and zitat[0].isalnum())
+        danach_ok = ende == len(text) or not (text[ende].isalnum() and zitat[-1].isalnum())
+        if davor_ok and danach_ok:
+            return pos
+        pos = text.find(zitat, pos + 1)
+    return None
+
+
+def _finde_folge(teil: list[str], ganz: list[str], ab: int = 0) -> int | None:
+    n = len(teil)
+    if not n:
+        return None
+    for i in range(ab, len(ganz) - n + 1):
+        if ganz[i:i + n] == teil:
+            return i
+    return None
+
+
+def _aehnlichkeit(teil: list[str], ganz: list[str]) -> float:
+    if not teil or not ganz:
+        return 0.0
+    n, bester = len(teil), 0.0
+    for laenge in {n, max(1, round(n * 0.75)), round(n * 1.25)}:
+        for i in range(0, max(1, len(ganz) - laenge + 1)):
+            m = SequenceMatcher(None, teil, ganz[i:i + laenge], autojunk=False)
+            if m.real_quick_ratio() > bester and m.quick_ratio() > bester:
+                bester = max(bester, m.ratio())
+    return bester
+
+
+def pruefe_zitat(zitat: str | None, abschnitt: Abschnitt, transkript: Transkript) -> Zitatpruefung:
+    zitat = (zitat or "").strip()
+    z = woerter(zitat)
+    if not z:
+        return Zitatpruefung("kein_zitat", 0.0)
+    kurz = len(z) < MINDESTWOERTER
+    pos = _finde_genau(zitat, abschnitt.text)
+    if pos is not None:
+        return Zitatpruefung("woertlich", 1.0, abschnitt.start + pos, abschnitt.start + pos + len(zitat), kurz)
+    a = woerter(abschnitt.text)
+    if _finde_folge(z, a) is not None:
+        return Zitatpruefung("schreibweise", 1.0, kurz=kurz)
+    teile = [t for t in (woerter(x) for x in AUSLASSUNG.split(zitat)) if t]
+    if len(teile) > 1:
+        ab, alle = 0, True
+        for t in teile:
+            i = _finde_folge(t, a, ab)
+            if i is None:
+                alle = False
+                break
+            ab = i + len(t)
+        if alle:
+            return Zitatpruefung("gekuerzt", 1.0, kurz=kurz)
+    if not kurz:
+        for f in transkript.fragen:
+            if _finde_folge(z, woerter(f)) is not None:
+                return Zitatpruefung("falsche_stelle", 0.0, fundstelle="Interviewfrage")
+        for anderer in transkript.abschnitte:
+            if anderer.id != abschnitt.id and _finde_folge(z, woerter(anderer.text)) is not None:
+                return Zitatpruefung("falsche_stelle", 0.0, fundstelle=anderer.id)
+    s = _aehnlichkeit(z, a)
+    return Zitatpruefung("veraendert" if s >= AEHNLICH_AB else "nicht_gefunden", round(s, 3), kurz=kurz)

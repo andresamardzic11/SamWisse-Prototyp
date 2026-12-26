@@ -1,0 +1,6 @@
+# Interviewdaten und Ergebnisse gehören nicht ins Repository
+daten/
+transkripte/
+ergebnisse*/
+*.pdf
+*.docx

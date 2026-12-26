@@ -75,7 +75,7 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 
 **Mindestens** Stufe 1 und 2, Stufe 3 wenn möglich. Dazu ein **Stichwort-Verfahren** als einfache Vergleichslinie: Ist die KI nicht besser als eine Stichwortliste, lohnt sie sich nicht.
 
-**Einstellungen:** Temperatur 0, fester Startwert, drei Durchläufe, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat.
+**Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist.
 
 ## 7. Kennzahlen für die Übereinstimmung
 
@@ -88,7 +88,7 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 | Stabilität | Übereinstimmung der KI mit sich selbst über drei Durchläufe |
 | Unsicherheit | 95-%-Bereiche durch Neuziehen ganzer Interviews (Cluster-Bootstrap, 2.000 Ziehungen) |
 
-**Vorab festgelegte Entscheidung.** „Die KI codiert ähnlich wie ein zweiter Mensch“ gilt nur, wenn der Unterschied (KI–Mensch minus Mensch–Mensch) mit seinem ganzen 95-%-Bereich über −0,10 liegt. Andernfalls lautet das Ergebnis „schwächer“ oder „nicht entscheidbar“. Die Grenze von 0,10 ist meine Setzung und sollte mit der betreuenden Person besprochen werden.
+**Vorab festgelegte Entscheidung.** „Die KI codiert ähnlich wie ein zweiter Mensch“ gilt nur, wenn der Unterschied (KI–Mensch minus Mensch–Mensch) mit seinem ganzen 95-%-Bereich über −0,10 liegt. Liegt er ganz darunter, lautet das Ergebnis „schwächer“, sonst „nicht entscheidbar“. Die Grenze von 0,10 ist meine Setzung und sollte mit der betreuenden Person besprochen werden.
 
 **Blindprüfung.** Bis zu 100 Abschnitte, bei denen KI und Konsens sich widersprechen, gehen an eine Fachperson. Sie sieht beide Vorschläge in zufälliger Reihenfolge ohne Herkunft und wählt: A, B, beide oder keiner. Vorbild ist Studie 25, in der Übereinstimmung und Qualität auseinanderfielen.
 
@@ -105,7 +105,7 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 | nicht gefunden | steht so nicht im Transkript | nein |
 | falsche Stelle | wörtlich, aber aus einem anderen Abschnitt oder aus der Frage | nein |
 
-**Hauptzahl:** Anteil der Zitate, die nicht wörtlich sind, mit 95-%-Bereich. Zusätzlich beurteilen beide Menschen bei 100 zufälligen wörtlichen Zitaten, ob sie den Code wirklich stützen. Denn auch wörtliche Zitate können unpassend sein (21).
+**Hauptzahl:** Anteil der Zitate, die nicht wörtlich sind, mit 95-%-Bereich. Zitate unter drei Wörtern werden getrennt gezählt, weil sie sich leicht zufällig finden. Zusätzlich beurteilen beide Menschen bei 100 zufälligen wörtlichen Zitaten, ob sie den Code wirklich stützen. Denn auch wörtliche Zitate können unpassend sein (21).
 
 ## 9. Ethik
 

@@ -1,0 +1,165 @@
+import contextlib
+import io
+import json
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+from interviewcodierung.__main__ import main
+from interviewcodierung.codieren import antwortschema, baue_anfrage, codiere, lies_antwort, prompt_kennung
+from interviewcodierung.daten import lies_codebuch, lies_transkripte
+from interviewcodierung.modelle import FehlerPlatzhalter, Modellfehler, OllamaModell, StichwortPlatzhalter, erzeuge_modell
+from tests.hilfe import BEISPIELE, CODEBUCH, transkript
+
+T = transkript("I: Wie war das?\nB: Ich hatte Angst. Dann kam eine Tablette.")
+
+
+class Antworten(unittest.TestCase):
+    def test_normale_antwort(self):
+        self.assertEqual(lies_antwort('{"codes":[{"code":"K01","zitat":"x"}]}', CODEBUCH), ([("K01", "x")], [], None))
+
+    def test_leere_liste_ist_gueltig(self):
+        self.assertEqual(lies_antwort('{"codes": []}', CODEBUCH), ([], [], None))
+
+    def test_text_um_das_json(self):
+        for roh in ('```json\n{"codes":[{"code":"K01","zitat":"x"}]}\n```', 'Gern! {"codes":[{"code":"K01","zitat":"x"}]} Bitte.'):
+            self.assertEqual(lies_antwort(roh, CODEBUCH)[0], [("K01", "x")])
+
+    def test_unbrauchbare_antworten_werden_gemeldet(self):
+        for roh in ("keine Ahnung", "", '{"codes": "K01"}', "[1,2]", '{"codes":["K01"]}'):
+            self.assertIsNotNone(lies_antwort(roh, CODEBUCH)[2], roh)
+
+    def test_erfundene_und_doppelte_codes(self):
+        roh = '{"codes":[{"code":"K99","zitat":"a"},{"code":"K01","zitat":"b"},{"code":"K01","zitat":"c"},{"code":"K02"}]}'
+        self.assertEqual(lies_antwort(roh, CODEBUCH), ([("K01", "b"), ("K02", "")], ["K99"], None))
+
+
+class Anfragen(unittest.TestCase):
+    def test_enthaelt_abschnitt_frage_und_codebuch(self):
+        a = baue_anfrage(CODEBUCH, T.abschnitte[0])
+        for teil in (T.abschnitte[0].text, "Wie war das?", "erste Definition", "K02"):
+            self.assertIn(teil, a.nutzer)
+        self.assertEqual(antwortschema(CODEBUCH)["properties"]["codes"]["items"]["properties"]["code"]["enum"], ["K01", "K02"])
+
+    def test_kennung_aendert_sich_mit_dem_codebuch(self):
+        self.assertNotEqual(prompt_kennung(CODEBUCH), prompt_kennung({"K01": CODEBUCH["K01"]}))
+
+
+class Platzhalter(unittest.TestCase):
+    def test_findet_stichworte_und_zitiert_woertlich(self):
+        lauf = codiere([T], CODEBUCH, StichwortPlatzhalter())
+        self.assertEqual({c.code: c.pruefung.klasse for c in lauf.codierungen}, {"K01": "woertlich", "K02": "woertlich"})
+        self.assertFalse(lauf.ist_ki)
+
+    def test_alle_eingebauten_zitatfehler_werden_erkannt(self):
+        transkripte, codebuch, modell = lies_transkripte([BEISPIELE]), lies_codebuch(BEISPIELE / "KUENSTLICH_codebuch.csv"), FehlerPlatzhalter()
+        klassen = {(c.abschnitt, c.code): c.pruefung.klasse for c in codiere(transkripte, codebuch, modell).codierungen}
+        self.assertGreaterEqual(len(modell.eingebaut), 10)
+        self.assertEqual({art for *_, art in modell.eingebaut}, set(FehlerPlatzhalter.ARTEN))
+        for abschnitt, code, art in modell.eingebaut:
+            self.assertEqual(klassen.pop((abschnitt, code)), art)
+        self.assertEqual(set(klassen.values()), {"woertlich"})      # kein Fehlalarm
+
+    def test_unbekanntes_modell(self):
+        with self.assertRaises(Modellfehler):
+            erzeuge_modell("chatgpt")
+
+
+class _Nachbau(BaseHTTPRequestHandler):
+    """Ahmt die Antwort von Ollama nach. Kein echtes Sprachmodell."""
+    empfangen: list = []
+    antwort: object = None
+    status = 200
+
+    def do_POST(self):
+        _Nachbau.empfangen.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+        daten = json.dumps(_Nachbau.antwort).encode()
+        self.send_response(_Nachbau.status)
+        self.send_header("Content-Length", str(len(daten)))
+        self.end_headers()
+        self.wfile.write(daten)
+
+    def log_message(self, *a):
+        pass
+
+
+class Ollama(unittest.TestCase):
+    def setUp(self):
+        self.server = HTTPServer(("127.0.0.1", 0), _Nachbau)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.modell = OllamaModell("testmodell", adresse=f"http://127.0.0.1:{self.server.server_port}", zeitlimit=5)
+        _Nachbau.empfangen, _Nachbau.status = [], 200
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def test_anfrage_und_antwort(self):
+        inhalt = '{"codes":[{"code":"K01","zitat":"Ich hatte Angst."},{"code":"K02","zitat":"Dann gab es Tropfen."}]}'
+        _Nachbau.antwort = {"message": {"role": "assistant", "content": inhalt}, "done": True}
+        lauf = codiere([T], CODEBUCH, self.modell, startwert=7)
+        self.assertEqual([c.pruefung.klasse for c in lauf.codierungen][0], "woertlich")
+        self.assertNotIn([c.pruefung.klasse for c in lauf.codierungen][1], ("woertlich", "schreibweise"))
+        pfad, gesendet = _Nachbau.empfangen[0]
+        self.assertEqual(pfad, "/api/chat")
+        self.assertEqual((gesendet["model"], gesendet["stream"], gesendet["options"]["temperature"], gesendet["options"]["seed"]), ("testmodell", False, 0.0, 7))
+        self.assertEqual(gesendet["format"], antwortschema(CODEBUCH))
+
+    def test_fehlermeldungen(self):
+        _Nachbau.antwort, _Nachbau.status = {"error": "nicht gefunden"}, 404
+        with self.assertRaisesRegex(Modellfehler, "404"):
+            codiere([T], CODEBUCH, self.modell)
+        _Nachbau.antwort, _Nachbau.status = {"unerwartet": 1}, 200
+        with self.assertRaisesRegex(Modellfehler, "unerwartet"):
+            codiere([T], CODEBUCH, self.modell)
+        with self.assertRaisesRegex(Modellfehler, "nicht erreichbar"):
+            codiere([T], CODEBUCH, OllamaModell("x", adresse="http://127.0.0.1:9", zeitlimit=2))
+
+    def test_fremde_rechner_sind_gesperrt(self):
+        for adresse in ("https://api.example.com", "http://192.168.0.5:11434", "http://127.0.0.1.example.com"):
+            with self.assertRaisesRegex(Modellfehler, "nicht dein eigener Rechner"):
+                OllamaModell("x", adresse=adresse)
+        self.assertTrue(OllamaModell("x", adresse="http://gpu.hochschule.example", server_erlaubt=True))
+
+
+class Bedienung(unittest.TestCase):
+    def rufe(self, *a):
+        aus, fehler = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(aus), contextlib.redirect_stderr(fehler):
+            return main(list(a)), aus.getvalue(), fehler.getvalue()
+
+    def test_demo_mit_warnhinweis(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, aus, _ = self.rufe("demo", "--ausgabe", d)
+            self.assertEqual(code, 0)
+            self.assertIn("künstliche Beispieltexte", aus)
+            for unter in ("platzhalter", "platzhalter_mit_fehlern"):
+                bericht = (Path(d) / unter / "bericht.md").read_text(encoding="utf-8")
+                self.assertIn("KEIN FORSCHUNGSERGEBNIS", bericht)
+                self.assertIn("KEINE KI VERWENDET", bericht)
+                self.assertIn("nicht entscheidbar", bericht)
+                self.assertTrue(json.loads((Path(d) / unter / "ergebnis.json").read_text(encoding="utf-8"))["kuenstliche_daten"])
+                self.assertTrue((Path(d) / unter / "codierungen.csv").exists())
+
+    def test_vorlage_ueberschreibt_nichts(self):
+        with tempfile.TemporaryDirectory() as d:
+            ziel = str(Path(d) / "blatt.csv")
+            self.assertEqual(self.rufe("vorlage", "--transkripte", str(BEISPIELE), "--ausgabe", ziel)[0], 0)
+            code, _, fehler = self.rufe("vorlage", "--transkripte", str(BEISPIELE), "--ausgabe", ziel)
+            self.assertEqual(code, 2)
+            self.assertIn("nicht überschrieben", fehler)
+
+    def test_verstaendliche_fehler(self):
+        buch = str(BEISPIELE / "KUENSTLICH_codebuch.csv")
+        with tempfile.TemporaryDirectory() as d:
+            for a, text in ((["--mensch1", "x.csv"], "beide Dateien"), (["--modell", "gpt"], "Unbekanntes Modell"), (["--laeufe", "0"], "mindestens 1"),
+                            (["--modell", "ollama:x", "--adresse", "https://example.com"], "nicht dein eigener Rechner")):
+                code, _, fehler = self.rufe("codieren", "--transkripte", str(BEISPIELE), "--codebuch", buch, "--ausgabe", d, *a)
+                self.assertEqual(code, 2)
+                self.assertIn(text, fehler)
+
+
+if __name__ == "__main__":
+    unittest.main()

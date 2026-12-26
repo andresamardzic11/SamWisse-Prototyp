@@ -1,0 +1,21 @@
+# KÜNSTLICHER TEXT: frei erfunden, keine echte Person, keine Forschungsdaten
+# Nur zum Testen des Programms geschrieben.
+
+I: Erzählen Sie doch bitte, wie das mit dem Herzen angefangen hat.
+B: Das war an einem Dienstag, ich weiß es noch genau. Ich wollte die Einkäufe hochtragen und im zweiten Stock ging nichts mehr. Meine Nachbarin hat dann den Notarzt gerufen.
+I: Und wie geht es Ihnen heute damit?
+B: Im Alltag komme ich gut zurecht. Im Garten denke ich da oft gar nicht mehr dran. Nur nachts, wenn es still ist, habe ich manchmal noch Angst.
+I: Sie gehen ja regelmäßig zur Kontrolle. Wie läuft das ab?
+B: Alle sechs Monate zur Kardiologin. Die macht den Ultraschall, und solange sie nichts sagt, halte ich innerlich die Luft an. Wenn sie dann nickt, bin ich beruhigt.
+I: Erklärt sie Ihnen, was man auf dem Bild sieht?
+B: Ehrlich gesagt nein. Erklärt hat mir das Bild noch keiner. Ich sehe da nur graue Flecken und sage dann immer: aha.
+I: Warum machen Sie diese Untersuchungen?
+B: Damit man rechtzeitig merkt, wenn sich etwas verengt. Vorsorge eben. Beim ersten Mal hat es ja auch keiner kommen sehen.
+I: Was wäre, wenn die Untersuchung nur noch alle zwei Jahre stattfinden würde?
+B: Das würde mir nicht gefallen. Wenn man mir das streichen würde, käme ich mir ein bisschen abgeschrieben vor.
+I: Und Ihre Hausärztin, welche Rolle spielt die?
+B: Meine Hausärztin hat den ganzen Papierkram im Blick. Die kennt mich seit zwanzig Jahren, die merkt schon an der Tür, ob etwas nicht stimmt.
+I: Hat sich nach einer Kontrolle schon einmal etwas geändert?
+B: Ja, im Frühjahr. Da wurden die Tabletten umgestellt, weil der Blutdruck zu hoch war. Danach war mir zwei Wochen lang schwindelig.
+I: Gibt es etwas, das Sie sich wünschen würden?
+B: Kürzere Wartezeiten. Auf einen Termin warte ich fast ein halbes Jahr, das kann doch nicht richtig sein.
