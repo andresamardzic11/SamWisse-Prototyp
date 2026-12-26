@@ -33,10 +33,18 @@ NICHT_SPEICHERN = ("krankheitserfahrungen.de",)
 _ncbi = threading.Lock()
 
 
-def lade(url: str) -> bytes:
-    anfrage = urllib.request.Request(url, headers={"User-Agent": "belegpruefung/1.0"})
-    with urllib.request.urlopen(anfrage, timeout=60) as antwort:
-        return antwort.read()
+def lade(url: str, versuche: int = 4) -> bytes:
+    """Lädt eine Quelle. Ist der Server überlastet oder kurz nicht erreichbar, wartet das Skript und versucht es erneut."""
+    for nr in range(1, versuche + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "belegpruefung/1.0"}), timeout=60) as antwort:
+                return antwort.read()
+        except OSError as e:                      # HTTPError und URLError gehören dazu
+            code = getattr(e, "code", None)
+            if nr == versuche or (code and code < 500 and code != 429):
+                raise
+            time.sleep(2 * nr)
+    raise OSError("nicht erreichbar")
 
 
 def pdf_text(daten: bytes) -> str:

@@ -74,7 +74,7 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 | Stufe | Größe | Beispiel aus der Literatur | Läuft auf deinem PC? |
 |---|---|---|---|
 | 1 | 3–4 Mrd. Parameter | Llama 3.2 3B: auf Deutsch ohne Beispiele κ = 0,47, mit Beispielen 0,68 (2) | vermutlich ja: belegte im Funktionstest 2,9 GB Speicher, deine Karte hat üblicherweise 4 GB |
-| 2 | 7–9 Mrd. | Llama 3.1 8B: lokal mit deutschen Therapiegesprächen (3) | nur teilweise auf der Karte, also langsam: Schon die Modelldatei hat 4,9 GB |
+| 2 | 7–9 Mrd. | Llama 3.1 8B: lokal mit deutschen Therapiegesprächen (3) | nur teilweise auf der Karte, also langsam: belegte im Funktionstest 5,7 GB |
 | 3 | 24–70 Mrd. | Mistral 3.1 und Qwen3 auf einer 48-GB-Karte (5), Llama 3 70B: κ = 0,68 auf Niederländisch (16); zwei 32B-Modelle auf Russisch so nah an Fachleuten wie diese untereinander (46, Abstract) | nein, Rechner der Hochschule nötig |
 
 Nimm Fassungen ohne „Thinking“ im Namen: Sie denken sonst minutenlang laut nach, ehe sie antworten. **Mindestens** Stufe 1 und 2, Stufe 3 wenn möglich. Dazu ein **Stichwort-Verfahren** als einfache Vergleichslinie: Ist die KI nicht besser als eine Stichwortliste, lohnt sie sich nicht.
