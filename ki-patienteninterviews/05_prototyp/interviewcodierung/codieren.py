@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from .daten import SATZENDE, Abschnitt, Code, Transkript
+from .daten import Abschnitt, Code, Transkript, teile_in_saetze
 from .modelle import Anfrage, Modell
 from .zitate import Zitatpruefung, pruefe_zitat
 
@@ -15,15 +15,16 @@ SYSTEM = """Du hilfst bei einer qualitativen Inhaltsanalyse. Du wendest ein fest
 Regeln:
 1. Verwende nur Codes aus dem Codebuch. Erfinde keine neuen Codes.
 2. Vergib einen Code nur, wenn die Definition im Abschnitt klar erfüllt ist. Mehrere Codes sind möglich.
-3. Passt kein Code, gib eine leere Liste zurück.
+3. Codes stehen für Themen, nicht für Meinungen: Auch „keine Angst“ gehört zum Thema Angst. Bloße Zustimmung wie „Ja, genau.“ bekommt keinen Code.
+4. Passt kein Code, gib eine leere Liste zurück.
 {belege}
-6. Antworte nur im vorgegebenen JSON-Format."""
+7. Antworte nur im vorgegebenen JSON-Format."""
 
 BELEGE = {
-    "frei": """4. Belege jeden Code mit einem Zitat. Kopiere den Wortlaut Zeichen für Zeichen aus dem ABSCHNITT. Ändere, kürze und ergänze nichts.
-5. Zitiere nie aus dem Codebuch und nie aus der Interviewfrage. Die Beispiele im Codebuch stammen von anderen Personen.""",
-    "satz": """4. Belege jeden Code mit der Nummer des Satzes im ABSCHNITT, der ihn am besten zeigt.
-5. Die Beispiele im Codebuch stammen von anderen Personen. Entscheide nur nach dem ABSCHNITT.""",
+    "frei": """5. Belege jeden Code mit einem Zitat. Kopiere den Wortlaut Zeichen für Zeichen aus dem ABSCHNITT. Ändere, kürze und ergänze nichts.
+6. Zitiere nie aus dem Codebuch und nie aus der Interviewfrage. Die Beispiele im Codebuch stammen von anderen Personen.""",
+    "satz": """5. Belege jeden Code mit der Nummer des Satzes im ABSCHNITT, der ihn am besten zeigt.
+6. Die Beispiele im Codebuch stammen von anderen Personen. Entscheide nur nach dem ABSCHNITT.""",
 }
 
 
@@ -80,13 +81,13 @@ def codebuch_als_text(codebuch: dict[str, Code], beispiele: bool = True) -> str:
         if c.nicht_dazu:
             z += f"\n   Gehört nicht dazu: {c.nicht_dazu}"
         if c.beispiel and beispiele:
-            z += f"\n   Beispiel: „{c.beispiel}“"
+            z += f"\n   Beispiel einer anderen Person: „{c.beispiel}“"
         zeilen.append(z)
     return "\n".join(zeilen)
 
 
 def saetze(abschnitt: Abschnitt) -> list[str]:
-    return SATZENDE.split(abschnitt.text)
+    return [abschnitt.text[a:b] for a, b in teile_in_saetze(abschnitt.text)]
 
 
 def antwortschema(codebuch: dict[str, Code], satzzahl: int | None = None) -> dict:

@@ -21,7 +21,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Protocol
 
-from .daten import SATZENDE, Abschnitt, Code
+from .daten import Abschnitt, Code, teile_in_saetze
 
 
 @dataclass(frozen=True)
@@ -59,7 +59,8 @@ class StichwortPlatzhalter:
 
     @staticmethod
     def _treffer(anfrage: Anfrage) -> list[dict]:
-        saetze, liste = SATZENDE.split(anfrage.abschnitt.text), []
+        text = anfrage.abschnitt.text
+        saetze, liste = [text[a:b] for a, b in teile_in_saetze(text)], []
         for code in anfrage.codebuch.values():
             satz = next((s for s in saetze for w in code.stichworte if w in s.lower()), None)
             if satz:

@@ -1,6 +1,6 @@
 import unittest
 
-from interviewcodierung.daten import Eingabefehler, lies_codebuch, lies_codierung, lies_transkript, lies_transkripte, schreibe_vorlage
+from interviewcodierung.daten import Eingabefehler, lies_codebuch, lies_codierung, lies_transkript, lies_transkripte, schreibe_vorlage, teile_in_saetze
 from tests.hilfe import BEISPIELE, CODEBUCH, datei, transkript
 
 
@@ -95,6 +95,17 @@ class Codierblatt(unittest.TestCase):
         self.assertEqual(schreibe_vorlage(pfad, t), 27)
         einheiten = [a.id for x in t for a in x.abschnitte]
         self.assertEqual(lies_codierung(pfad, einheiten, CODEBUCH), {e: set() for e in einheiten})
+
+
+class Saetze(unittest.TestCase):
+    def test_abkuerzungen_beenden_keinen_satz(self):
+        text = "Der Dr. Müller kam am 3. Mai. Ich nehme z. B. Tabletten, ca. 2 Stück! Gut? Ja … Das war 2019. Dann kam die Reha."
+        self.assertEqual([text[a:b] for a, b in teile_in_saetze(text)],
+                         ["Der Dr. Müller kam am 3. Mai.", "Ich nehme z. B. Tabletten, ca. 2 Stück!", "Gut?", "Ja …", "Das war 2019.", "Dann kam die Reha."])
+
+    def test_nichts_geht_verloren(self):
+        for text in ("", "Ohne Punkt", "Eins.  Zwei.\nDrei"):
+            self.assertEqual("".join(text[a:b] for a, b in teile_in_saetze(text)).replace(" ", ""), text.replace(" ", "").replace("\n", ""))
 
 
 if __name__ == "__main__":

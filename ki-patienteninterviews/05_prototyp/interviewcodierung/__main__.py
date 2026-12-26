@@ -10,6 +10,7 @@ from pathlib import Path
 from . import bericht
 from .codieren import Einstellung, codiere
 from .daten import Eingabefehler, lies_codebuch, lies_codierung, lies_transkripte, schreibe_vorlage
+from .gegenueberstellung import stelle_gegenueber
 from .modelle import FehlerPlatzhalter, MitZwischenstand, Modellfehler, erzeuge_modell
 from .uebereinstimmung import gegen_konsens, stabilitaet, vergleiche
 from .umwandeln import FORMATE, wandle_alle_um
@@ -53,6 +54,14 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--ausgabe", required=True, help="Ordner für Bericht und Tabellen")
     c.add_argument("--adresse", help="Adresse von Ollama (Standard: eigener Rechner)")
     c.add_argument("--server-erlaubt", action="store_true", help="Daten dürfen an einen anderen Rechner gehen (nur nach Freigabe)")
+
+    g = u.add_parser("gegenueberstellen", help="zwei fertige Läufe vergleichen, zum Beispiel freie Zitate und Satznummern")
+    g.add_argument("--a", required=True, help="Ergebnisordner des ersten Laufs")
+    g.add_argument("--b", required=True, help="Ergebnisordner des zweiten Laufs")
+    g.add_argument("--codebuch", required=True)
+    g.add_argument("--mensch1", required=True)
+    g.add_argument("--mensch2", required=True)
+    g.add_argument("--ausgabe", help="Datei für das Ergebnis (Markdown); ohne Angabe nur Anzeige")
 
     d = u.add_parser("demo", help="alles mit künstlichen Texten und Platzhalter ausprobieren")
     d.add_argument("--ausgabe", default="ergebnisse_kuenstlich")
@@ -108,6 +117,14 @@ def _codieren(a) -> int:
     return 0
 
 
+def _gegenueberstellen(a) -> int:
+    text = stelle_gegenueber(a.a, a.b, a.codebuch, a.mensch1, a.mensch2)
+    print(text)
+    if a.ausgabe:
+        Path(a.ausgabe).write_text(text, encoding="utf-8")
+    return 0
+
+
 def _demo(a) -> int:
     basis = ["codieren", "--transkripte", str(BEISPIELE), "--codebuch", str(BEISPIELE / "KUENSTLICH_codebuch.csv"),
              "--mensch1", str(BEISPIELE / "KUENSTLICH_mensch1.csv"), "--mensch2", str(BEISPIELE / "KUENSTLICH_mensch2.csv"),
@@ -136,7 +153,7 @@ def main(argumente: list[str] | None = None) -> int:
             t = lies_transkripte(a.transkripte, befragte=a.befragte, interviewer=a.interviewer, max_woerter=a.max_woerter)
             print(f"{schreibe_vorlage(a.ausgabe, t)} Abschnitte geschrieben: {a.ausgabe}")
             return 0
-        return {"umwandeln": _umwandeln, "codieren": _codieren, "demo": _demo}[a.befehl](a)
+        return {"umwandeln": _umwandeln, "codieren": _codieren, "gegenueberstellen": _gegenueberstellen, "demo": _demo}[a.befehl](a)
     except (Eingabefehler, Modellfehler, FileNotFoundError) as e:
         print(f"Fehler: {e}", file=sys.stderr)
         return 2

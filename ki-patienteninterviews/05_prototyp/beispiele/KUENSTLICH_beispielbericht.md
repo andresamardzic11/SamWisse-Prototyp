@@ -5,7 +5,8 @@
 > **KEINE KI VERWENDET.** Der Platzhalter sucht nur Stichworte. Die Zahlen sagen nichts über Sprachmodelle aus.
 
 - Modell: `platzhalter-fehler`, Durchläufe: 1, Startwert: 1
-- Fassung von Anweisung und Codebuch: `16544cd3f279`
+- Belege: Zitate frei formuliert, Ankerbeispiele mitgeschickt
+- Fassung von Anweisung und Codebuch: `88c46ccdd68f`
 - Interviews: 3, Abschnitte: 27, Codes im Codebuch: 10
 - Vergebene Codes: 28, ungültige Antworten: 0, erfundene Codes: 0
 
@@ -16,8 +17,9 @@
 | wörtlich | 15 | 53,6 % |
 | nur Schreibweise anders | 0 | 0,0 % |
 | gekürzt | 2 | 7,1 % |
-| falsche Stelle | 3 | 10,7 % |
-| verändert | 3 | 10,7 % |
+| aus dem Codebuch | 2 | 7,1 % |
+| falsche Stelle | 2 | 7,1 % |
+| verändert | 2 | 7,1 % |
 | nicht gefunden | 3 | 10,7 % |
 | kein Zitat angegeben | 2 | 7,1 % |
 
@@ -34,14 +36,14 @@ Ein Zitat hat weniger als drei Wörter. So kurze Stellen finden sich leicht zuf�
 | T1-006 | K02 | gekürzt | 1,00 | Wenn man […] abgeschrieben vor. |
 | T1-008 | K07 | falsche Stelle (Interviewfrage) | 0,00 | Hat sich nach einer Kontrolle schon einmal etwas geändert? |
 | T2-002 | K08 | kein Zitat angegeben | 0,00 | – |
-| T2-004 | K03 | nicht gefunden | 0,10 | Das ganze Verfahren fand ich damals würdelos und viel zu teuer. |
-| T2-005 | K06 | verändert | 0,88 | Verstanden habe wirklich ich davon nur die Anrede. |
-| T2-009 | K01 | falsche Stelle (Interviewfrage) | 0,00 | Was fühlen Sie während der Untersuchung? |
-| T3-002 | K08 | kein Zitat angegeben | 0,00 | – |
-| T3-004 | K03 | nicht gefunden | 0,21 | Das ganze Verfahren fand ich damals würdelos und viel zu teuer. |
-| T3-006 | K04 | verändert | 0,88 | Da bekomme wirklich ich meine Rezepte und Überweisungen. |
-| T3-008 | K06 | gekürzt | 1,00 | Jeder macht […] den Befunden. |
-| T3-009 | K09 | falsche Stelle (Interviewfrage) | 0,00 | Wie geht es Ihnen im Moment? |
+| T2-004 | K03 | aus dem Codebuch (Codebuch K03) | 0,89 | Der Kardiologe schaut auf den Bildschirm, nicht auf mich. |
+| T2-005 | K06 | nicht gefunden | 0,10 | Das ganze Verfahren fand ich damals würdelos und viel zu teuer. |
+| T2-009 | K01 | gekürzt | 1,00 | Das Gel […] ist alles. |
+| T3-002 | K08 | falsche Stelle (Interviewfrage) | 0,00 | Wie haben Sie das aufgenommen? |
+| T3-004 | K03 | kein Zitat angegeben | 0,00 | – |
+| T3-006 | K04 | aus dem Codebuch (Codebuch K04) | 0,14 | Meine Hausärztin hat den ganzen Papierkram im Blick. |
+| T3-008 | K06 | nicht gefunden | 0,10 | Das ganze Verfahren fand ich damals würdelos und viel zu teuer. |
+| T3-009 | K09 | verändert | 0,89 | Die Krankheit wirklich fährt mit, aber sie sitzt hinten. |
 
 ## Übereinstimmung
 

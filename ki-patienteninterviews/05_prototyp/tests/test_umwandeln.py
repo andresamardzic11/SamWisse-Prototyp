@@ -144,6 +144,29 @@ class Pdf(unittest.TestCase):
         u = wandle_um(pdf(ordner() / "d.pdf", [jede5]))
         self.assertEqual(u.absaetze, [z for i in range(10) for z in (f"I: Frage {i}?", "B: Antwort um 10 Uhr.")])
 
+    @unittest.skipUnless(shutil.which("pdftotext"), "nur pdftotext erkennt Spalten")
+    def test_tabelle_ohne_doppelpunkt(self):
+        zeilen = [z for i in range(4) for z in (f"I       Frage {i}?", "B       Antwort, die in der", "        zweiten Zeile weitergeht.")]
+        u = wandle_um(pdf(ordner() / "a.pdf", [zeilen]))
+        self.assertEqual(u.absaetze[:2], ["I: Frage 0?", "B: Antwort, die in der zweiten Zeile weitergeht."])
+        self.assertEqual((len(u.absaetze), u.aenderungen["Doppelpunkt nach dem Kürzel ergänzt"]), (8, 8))
+
+    def test_zeitmarke_ueber_den_zeilenrand(self):
+        d = pdf(ordner() / "a.pdf", [["I: Eins?", "B: Ja, das war so. #00:00:11-", "1#", "I: Zwei?", "B: Nein. #00:00:15-2#", "I: Drei?", "B: Gut."]])
+        self.assertEqual(wandle_um(d).absaetze[1], "B: Ja, das war so.")
+
+    def test_seltene_dritte_person_wird_gemeldet(self):
+        zeilen = [z for i in range(15) for z in (f"I: Frage {i}?", "B: Antwort.")]
+        zeilen.insert(6, "Ehefrau: Das stimmt so nicht.")
+        u = wandle_um(pdf(ordner() / "a.pdf", [zeilen]))
+        self.assertIn("„Ehefrau:“ (1×)", u.hinweise[0])
+        self.assertIn("von Hand abtrennen", u.hinweise[0])
+
+    def test_misslungene_trennung_wird_gemeldet(self):
+        lang = textwrap.wrap("wort " * 900, 80)
+        u = wandle_um(pdf(ordner() / "a.pdf", [["I: Frage?", "B: " + lang[0], *lang[1:55]], lang[55:]]))
+        self.assertTrue(any("Nur 2 Redebeiträge" in h for h in u.hinweise))
+
     def test_scan_ohne_text(self):
         with self.assertRaisesRegex(Eingabefehler, "Texterkennung"):
             wandle_um(pdf(ordner() / "a.pdf", [[]]))

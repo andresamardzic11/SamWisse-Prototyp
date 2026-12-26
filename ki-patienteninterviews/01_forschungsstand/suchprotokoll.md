@@ -7,7 +7,7 @@ Stand: 26.12.2026. Alle Suchen fanden an diesem Tag statt.
 | Weg | Genutzt für | Grenze |
 |---|---|---|
 | Allgemeine Websuche, teils auf Domains beschränkt (PubMed/PMC, arXiv, medRxiv, JMIR, Springer/BMC, Zenodo, GitHub u. a.) | Finden | Liefert nur wenige Treffer je Anfrage. Nicht so reproduzierbar wie eine Datenbanksuche. |
-| PubMed (Schnittstelle des NCBI) | Finden, Abstracts lesen | Vier Suchbefehle, siehe unten |
+| PubMed (Schnittstelle des NCBI) | Finden, Abstracts lesen | Sechs Suchbefehle, siehe unten |
 | Europe PMC (Schnittstelle des EMBL-EBI) | Finden, auch Preprints und Suche im Volltext | Volltextsuche nur bei frei lizenzierten Artikeln |
 | Zenodo und Zeitschrift „Forum Qualitative Sozialforschung“ (Seitensuche) | Finden, vor allem deutschsprachige Arbeiten und Datensätze | Einfache Suchfunktionen |
 | PubMed Central, offener Datensatz des NCBI bei AWS | Öffnen im Volltext | Enthält nur frei lizenzierte Artikel |
@@ -18,18 +18,21 @@ Stand: 26.12.2026. Alle Suchen fanden an diesem Tag statt.
 
 ## Ergebnis in Zahlen
 
-- 125 Suchanfragen: 100 in der Websuche, 4 in PubMed, 7 in Europe PMC, 11 auf Zenodo, 3 in der Zeitschrift FQS
-- PubMed: 189 verschiedene Treffer, alle Titel und 29 Abstracts gelesen. Europe PMC: 139 Treffer, alle Titel gelesen, dazu 11 Abstracts
+- 136 Suchanfragen: 104 in der Websuche, 6 in PubMed, 9 in Europe PMC, 14 auf Zenodo, 3 in der Zeitschrift FQS
+- PubMed: 885 verschiedene Treffer. Bei der engen Suche (189) alle Titel gelesen, bei den zwei breiteren (386 und 310 neue Treffer) nach einem Stichwortfilter 438 Titel. Dazu 40 Abstracts
+- Europe PMC: 139 Treffer der ersten Runde, alle Titel gelesen, dazu 11 Abstracts
 - Zenodo: 118 deutschsprachige Datensätze mit dem Wort „Interview“, alle Titel gelesen. Bei den übrigen Zenodo-Suchen nur die ersten 25 Treffer
-- 126 Arbeiten im Volltext geöffnet (75 aus PMC, 45 von arXiv, 6 von Zenodo, FQS und ACL Anthology)
-- 50 Einträge in der Studientabelle: 37 im Volltext geöffnet, 1 Datensatz, 12 nur als Abstract (dort markiert)
+- 140 Arbeiten im Volltext geöffnet (88 aus PMC, 46 von arXiv, 6 von Zenodo, FQS und ACL Anthology)
+- 60 Einträge in der Studientabelle: 43 im Volltext geöffnet, 1 Datensatz, 16 nur als Abstract (dort markiert)
 - 9 Hinweise, die nicht geöffnet werden konnten (`nicht_geoeffnet.csv`)
 
-**Was die Datenbanksuche gebracht hat:** keine Studie, die KI und Menschen mit Zahlen an deutschen Patienteninterviews vergleicht. Neu gefunden wurden auf Zenodo der engste deutsche Methodenvergleich (31) und mehrere offene deutsche Interviewdatensätze.
+**Was die Datenbanksuche gebracht hat:** keine Studie, die KI und Menschen mit Zahlen an deutschen Patienteninterviews vergleicht. Neu gefunden wurden auf Zenodo der engste deutsche Methodenvergleich (31) und mehrere offene deutsche Interviewdatensätze, mit der breiteren PubMed-Suche eine sächsische Pflegestudie (51) und die bisher größte Übersichtsarbeit (52).
+
+**Lehre daraus:** Meine erste PubMed-Suche verlangte ein Wort wie „Interview“ im Abstract und übersah deshalb diese beiden Arbeiten. Auch die breitere Suche kann noch etwas übersehen.
 
 **Aufgenommen**, wenn mindestens eines zutraf: deutschsprachige Daten; andere nicht-englische Daten aus dem Gesundheitsbereich; Vergleich KI–Mensch mit Kennzahlen; Prüfung erfundener Zitate; Übersichtsarbeit oder Berichtsleitlinie zum Thema.
 
-**Geöffnet, aber nicht aufgenommen** (Auswahl mit Grund): Lalk et al. 2025 (PMC12098529; Gefühlserkennung in deutschen Therapietranskripten, keine Codierung) · Hallmen u. a. 2026 (arXiv 2610.08055; simulierte deutsche Beratungsgespräche, Notenvergabe) · MedQADE 2026 (arXiv 2607.01103; deutsche Prüfungsfragen) · Kondo et al. 2024 (PMC11704766) und PMC11716517 (japanische Gruppen, Sprache der Daten im Text nicht genannt) · PMC13695002 (Uganda, ins Englische übersetzt) · Bijker et al. 2024 (PMC11310599; Forenbeiträge) · Kirsten et al. 2025 (arXiv 2501.19275; Befragung von Forschenden) · Dhanoa et al. 2026 (PMC13293343; englisch, ärztliche Weiterbildung) · Arlinghaus et al. 2024 (Zenodo 13693979; kurze Aussagen zu Robotern) · reine Werkzeug- und Methodenbeiträge.
+**Geöffnet, aber nicht aufgenommen** (Auswahl mit Grund): Lalk et al. 2025 (PMC12098529; Gefühlserkennung in deutschen Therapietranskripten, keine Codierung) · Hallmen u. a. 2026 (arXiv 2610.08055; simulierte deutsche Beratungsgespräche, Notenvergabe) · MedQADE 2026 (arXiv 2607.01103; deutsche Prüfungsfragen) · Kondo et al. 2024 (PMC11704766) und PMC11716517 (japanische Gruppen, Sprache der Daten im Text nicht genannt) · PMC13695002 (Uganda, ins Englische übersetzt) · Bijker et al. 2024 (PMC11310599; Forenbeiträge) · Kirsten et al. 2025 (arXiv 2501.19275; Befragung von Forschenden) · Dhanoa et al. 2026 (PMC13293343; englisch, ärztliche Weiterbildung) · Ohse et al. 2024 (PMC11649807) und eine Schweizer Studie (PMC12504582; beide schätzen Symptomstärken aus Interviews auf Deutsch) · PMC12684117 (Gefühle in deutschen Fehlermeldungen aus Kliniken) · PMC12427144 (deutsche Unterrichtstranskripte) · PMC11895178 (neun Modelle, Hautkrankheit) · PMC12391484 (Portugiesisch, Zusammenfassungen) · Arlinghaus et al. 2024 (Zenodo 13693979; kurze Aussagen zu Robotern) · reine Werkzeug- und Methodenbeiträge.
 
 **Nur als Abstract gelesen und nicht aufgenommen** (Auswahl): Kempny et al. 2026 (PubMed 41241637; deutschsprachiger Diskussionsbeitrag ohne eigene Daten) · Gewehr et al. 2026 (Europe PMC PPR1328544; KI beurteilt Aussagen aus Laborstudien, Sprache nicht genannt) · Cortal et al. 2026 (PubMed 42607290; Themen in Sprachproben, vier Sprachen, nicht Deutsch) · Nikiema et al. 2026 (PubMed 42175023; ein einziges Interview aus Québec).
 
@@ -80,6 +83,18 @@ Englisch (Auswahl, jeweils mit Varianten):
 
 ```
 ("large language model*"[tiab] OR LLM[tiab] OR LLMs[tiab] OR ChatGPT[tiab] OR "GPT-4*"[tiab] OR "GPT-5*"[tiab] OR "generative AI"[tiab] OR "generative artificial intelligence"[tiab]) AND ("qualitative content analysis"[tiab] OR "thematic analysis"[tiab] OR "qualitative analysis"[tiab] OR "qualitative data"[tiab] OR "qualitative coding"[tiab] OR "qualitative research"[tiab] OR codebook[tiab] OR "deductive coding"[tiab] OR "inductive coding"[tiab]) AND (German*[tiab] OR Swiss[tiab] OR Switzerland[tiab] OR Austria*[tiab] OR Germany[ad] OR Switzerland[ad] OR Austria[ad]) AND (transcript*[tiab] OR interview*[tiab] OR narrative*[tiab]) AND (compar*[tiab] OR agreement[tiab] OR kappa[tiab] OR validat*[tiab] OR evaluat*[tiab] OR perform*[tiab]) AND 2023:2026[dp]
+```
+
+**PubMed 5: breiter, qualitative Begriffe im Titel** (443 Treffer, 386 neu)
+
+```
+("large language model*"[tiab] OR LLM[tiab] OR LLMs[tiab] OR ChatGPT[tiab] OR "GPT-4*"[tiab] OR "GPT-5*"[tiab] OR "generative AI"[tiab] OR "generative artificial intelligence"[tiab] OR "AI-assisted"[ti] OR "AI-supported"[ti] OR "artificial intelligence"[ti] OR "AI"[ti]) AND ("qualitative research"[ti] OR "qualitative analysis"[ti] OR "qualitative data"[ti] OR "qualitative coding"[ti] OR "qualitative content analysis"[ti] OR "qualitative health research"[ti] OR "qualitative inquiry"[ti] OR "thematic analysis"[ti] OR "thematic coding"[ti] OR "content analysis"[ti] OR "qualitative methods"[ti] OR "qualitative interviews"[ti] OR "deductive coding"[tiab] OR "inductive coding"[tiab] OR "interview transcripts"[tiab] OR "coding of interview*"[tiab]) AND 2023:2026[dp]
+```
+
+**PubMed 6: deutschsprachige Länder, Freitexte und Interviews** (334 Treffer, 310 neu)
+
+```
+("large language model*"[tiab] OR LLM[tiab] OR LLMs[tiab] OR ChatGPT[tiab] OR "GPT-4*"[tiab] OR "GPT-5*"[tiab] OR "generative AI"[tiab] OR "generative artificial intelligence"[tiab] OR Llama[tiab] OR Mistral[tiab]) AND (Germany[ad] OR Austria[ad] OR Switzerland[ad] OR German*[tiab] OR Swiss[tiab] OR Austrian[tiab]) AND ("free-text"[tiab] OR "free text"[tiab] OR "open-ended"[tiab] OR interview*[tiab] OR transcript*[tiab] OR narrative*[tiab] OR "patient comments"[tiab] OR "survey comments"[tiab] OR "text responses"[tiab]) AND 2023:2026[dp]
 ```
 
 **PubMed 3: Mayring oder Kuckartz und KI** (3 Treffer) und **PubMed 4: Artikel in deutscher Sprache** (3 Treffer): dieselben KI-Begriffe, verknüpft mit den Namen oder mit `german[la]`.

@@ -204,3 +204,35 @@
 49;Fehring et al. 2026;PPR1334359;https://doi.org/10.64898/2026.10.01.26364479;Fachleute in zwei Runden;"In the second Delphi round (N=115; retention rate 82%)"
 50;Seyler et al. 2025;PPR1133745;https://doi.org/10.31234/osf.io/gnx8p_v1;39 Studien;Thirty-nine studies met inclusion criteria.
 50;Seyler et al. 2025;PPR1133745;https://doi.org/10.31234/osf.io/gnx8p_v1;Median Kappa;median Cohen’s Kappa was 0.74 (range 0.38-0.82)
+51;Rau et al. 2026;PMC13046719;https://pmc.ncbi.nlm.nih.gov/articles/PMC13046719/;Deutsche Texte und Prompts;As the free-text responses were written in German, all category definitions, prompts, and model interactions were likewise formulated in German
+51;Rau et al. 2026;PMC13046719;https://pmc.ncbi.nlm.nih.gov/articles/PMC13046719/;Richtig, falsch, unvollständig;Among 332 free-text responses, 178 were correctly categorized, 121 were misclassified, necessitating corrections, and 33 required additional categories
+51;Rau et al. 2026;PMC13046719;https://pmc.ncbi.nlm.nih.gov/articles/PMC13046719/;Fehlerquote;Given an AI error rate of 36.45%
+51;Rau et al. 2026;PMC13046719;https://pmc.ncbi.nlm.nih.gov/articles/PMC13046719/;Forschende korrigierten die KI;All AI outputs were subsequently validated and corrected by researchers.
+52;Zhang et al. 2026;PMC13871140;https://pmc.ncbi.nlm.nih.gov/articles/PMC13871140/;107 Studien;Across 107 Included Studies
+52;Zhang et al. 2026;PMC13871140;https://pmc.ncbi.nlm.nih.gov/articles/PMC13871140/;Erfundene Inhalte in 22 Studien;Hallucinations across repeated analyses or configurations were reported in 22 studies (20.6%)
+52;Zhang et al. 2026;PMC13871140;https://pmc.ncbi.nlm.nih.gov/articles/PMC13871140/;Vermutlich unterschätzt;This proportion may underestimate their occurrence because many studies did not explicitly assess or report them.
+53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;25 Interviews auf Spanisch;Interviews were conducted in Spanish by research triads
+53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;Kappa Runde 1;The initial kappa score was 0.46
+53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;Kappa Runde 2;The second iteration produced a kappa score of 0.50
+53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;Kappa Runde 3;After three rounds of codebook refinement and model training, we achieved a kappa score of 0.85
+53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;Warnung vor Anpassung an die KI;adapt human coding decisions or code definitions merely to fit model tendencies
+54;Ronaghi et al. 2026;2601.14478;https://arxiv.org/abs/2601.14478;Kleben an Beispielen;we observed that LLMs overfit to examples
+54;Ronaghi et al. 2026;2601.14478;https://arxiv.org/abs/2601.14478;Mit und ohne Beispiele gefragt;we posed each question twice
+54;Ronaghi et al. 2026;2601.14478;https://arxiv.org/abs/2601.14478;Zitate per Skript geprüft;verified quotes against transcripts using an automated Python script
+54;Ronaghi et al. 2026;2601.14478;https://arxiv.org/abs/2601.14478;Pflichtzitat hilft;requiring a quote for each statement reduced hallucinations
+55;Fuławka et al. 2026;PMC13342909;https://pmc.ncbi.nlm.nih.gov/articles/PMC13342909/;47 Gründe;the study used a predefined set of 47 decision reasons
+55;Fuławka et al. 2026;PMC13342909;https://pmc.ncbi.nlm.nih.gov/articles/PMC13342909/;86 Personen, deutsche Berichte;human participants (N=86) completed a behavioral experiment
+55;Fuławka et al. 2026;PMC13342909;https://pmc.ncbi.nlm.nih.gov/articles/PMC13342909/;Deutsche Berichte;ideal choice for analyzing the German-language reports
+55;Fuławka et al. 2026;PMC13342909;https://pmc.ncbi.nlm.nih.gov/articles/PMC13342909/;95 % passend;aligning with their actual choices in 95% of trials
+56;Venerito et al. 2026;PMC13582069;https://pmc.ncbi.nlm.nih.gov/articles/PMC13582069/;Lokales 3B-Modell;Open-ended responses were analyzed using a locally deployed Meta Llama 3.2 3B Instruct large language model
+56;Venerito et al. 2026;PMC13582069;https://pmc.ncbi.nlm.nih.gov/articles/PMC13582069/;Kappa Mensch–Mensch;Cohen’s κ = 0.81 (95% CI 0.74–0.87)
+56;Venerito et al. 2026;PMC13582069;https://pmc.ncbi.nlm.nih.gov/articles/PMC13582069/;Kappa KI–Konsens;(κ = 0.78 [95% CI 0.70–0.85])
+57;Nejat et al. 2026;PMID:43166598;https://pubmed.ncbi.nlm.nih.gov/43166598/;Kappa im Vergleich;Model-human agreement (κ = 0.68 and 0.69) matched human-human agreement (κ = 0.67).
+57;Nejat et al. 2026;PMID:43166598;https://pubmed.ncbi.nlm.nih.gov/43166598/;Zwei unabhängige Menschen;Two independent coders, blind to the model and to each other, coded a stratified random subsample of 304 reviews.
+58;Rush et al. 2026;PMID:42647413;https://pubmed.ncbi.nlm.nih.gov/42647413/;Stapel schlechter als einzeln;Batched processing showed significantly lower human-LLM agreement
+58;Rush et al. 2026;PMID:42647413;https://pubmed.ncbi.nlm.nih.gov/42647413/;Kappa;LLM-LLM agreement (κ = 0.750-0.755) substantially exceeded human-human agreement (κ = 0.422)
+59;Umer et al. 2026;PMID:42361541;https://pubmed.ncbi.nlm.nih.gov/42361541/;24 Interviews;were conducted with 12 patients with bipolar disorder and 12 family caregivers
+59;Umer et al. 2026;PMID:42361541;https://pubmed.ncbi.nlm.nih.gov/42361541/;Sprache;Interviews were transcribed in Roman Urdu
+59;Umer et al. 2026;PMID:42361541;https://pubmed.ncbi.nlm.nih.gov/42361541/;Bedeutungen gingen verloren;it frequently missed emotional nuances, idiomatic expressions, and culturally embedded meanings
+60;Lee et al. 2026;PMID:41967111;https://pubmed.ncbi.nlm.nih.gov/41967111/;35 Transkripte;Thirty-five de-identified RCA interview transcripts
+60;Lee et al. 2026;PMID:41967111;https://pubmed.ncbi.nlm.nih.gov/41967111/;Kappa;moderate agreement versus expert coding (κ = 0.56, 95% CI: 0.52-0.60)

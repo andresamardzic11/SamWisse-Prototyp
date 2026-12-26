@@ -6,6 +6,7 @@ Angepasst wird nur die äußere Form. Jede Anpassung wird gezählt und steht im 
   - Silbentrennung am Zeilenende wird aufgehoben (nur PDF)
   - Seitenzahlen, Zeilennummern und Zeilen, die auf jeder Seite gleich sind, fallen weg (nur PDF)
   - Zeitmarken am Anfang oder Ende eines Absatzes fallen weg, zum Beispiel #00:01:23-4#
+  - Bei Transkripten in Tabellenform kommt nach dem Kürzel ein Doppelpunkt dazu
   - Text vor dem ersten Redebeitrag wird zur Kommentarzeile
 
 PDF braucht das Programm "pdftotext" (Poppler) oder das Python-Paket "pypdf".
@@ -25,7 +26,7 @@ from xml.etree import ElementTree
 from .daten import SPRECHER, Eingabefehler
 
 FORMATE = (".docx", ".rtf", ".pdf", ".txt")
-ZEITMARKE = r"[#\[(]\s*\d{1,2}:\d{2}(?::\d{2})?(?:[.,-]\d+)?\s*[#\])]"
+ZEITMARKE = r"[#\[(]\s*\d{1,2}:\d{2}(?::\d{2})?(?:[.,-]\s?\d+)?\s*[#\])]"
 SEITENZAHL = re.compile(r"(?i)^(?:-\s*)?(?:seite\s*)?\d{1,4}(?:\s*(?:/|von)\s*\d{1,4})?(?:\s*-)?$")
 
 
@@ -172,9 +173,10 @@ def _pdf_seiten(pfad: Path) -> tuple[list[str], str]:
         raise Eingabefehler(f"{pfad.name} lässt sich nicht als PDF lesen: {e}") from e
 
 
-def lies_pdf(pfad: Path, aenderungen: Counter) -> tuple[list[str], str]:
+def lies_pdf(pfad: Path, aenderungen: Counter, hinweise: list[str]) -> tuple[list[str], str]:
     seiten, werkzeug = _pdf_seiten(pfad)
     seiten = _ohne_zeilennummern([[x for x in s.splitlines() if x.strip()] for s in seiten], aenderungen)
+    seiten = _doppelpunkt_ergaenzen(seiten, aenderungen)
     seiten = [z for z in ([" ".join(x.split()) for x in s if x.strip()] for s in seiten) if z]
     if not seiten:
         raise Eingabefehler(f"{pfad.name} enthält keinen Text. Wahrscheinlich ein Scan, dann ist vorher eine Texterkennung nötig.")
@@ -190,7 +192,7 @@ def lies_pdf(pfad: Path, aenderungen: Counter) -> tuple[list[str], str]:
             aenderungen["Kopfzeilen und Seitenzahlen entfernt"] += 1
             s = s[:-1]
         zeilen += s
-    return _verbinde(zeilen, aenderungen), werkzeug
+    return _verbinde(zeilen, aenderungen, hinweise), werkzeug
 
 
 def _ohne_zeilennummern(seiten: list[list[str]], aenderungen: Counter) -> list[list[str]]:
@@ -224,9 +226,39 @@ def _ohne_zeilennummern(seiten: list[list[str]], aenderungen: Counter) -> list[l
     return neu
 
 
-def _verbinde(zeilen: list[str], aenderungen: Counter) -> list[str]:
-    """Fügt umbrochene Zeilen wieder zu Redebeiträgen zusammen. Ein neuer Beitrag beginnt mit einem Kürzel."""
-    haeufig = {k for k, n in _zaehle_kuerzel(zeilen).items() if n >= 3}
+def _doppelpunkt_ergaenzen(seiten: list[list[str]], aenderungen: Counter) -> list[list[str]]:
+    """Transkripte als Tabelle haben im PDF oft nur "I   Text" statt "I: Text". Ergänzt dann den Doppelpunkt."""
+    mit = Counter(_grund(m.group(1)) for s in seiten for z in s if (m := SPRECHER.match(z)) and m.group(1)[0].isupper())
+    if sum(n >= 3 for n in mit.values()) >= 2:            # normale Schreibweise mit Doppelpunkt
+        return seiten
+    spalte = re.compile(r"^(\s*)([A-ZÄÖÜ][\w\-.]{0,9})(\s{2,})(?=\S)")
+    ohne = Counter(_grund(m[2]) for s in seiten for z in s if (m := spalte.match(z)))
+    kuerzel = {k for k, n in ohne.most_common(3) if n >= 3}
+    if len(kuerzel) < 2:
+        return seiten
+    neu = []
+    for s in seiten:
+        neu.append([])
+        for z in s:
+            m = spalte.match(z)
+            if m and _grund(m[2]) in kuerzel:
+                z = f"{m[1]}{m[2]}: {z[m.end():]}"
+                aenderungen["Doppelpunkt nach dem Kürzel ergänzt"] += 1
+            neu[-1].append(z)
+    return neu
+
+
+def _verbinde(zeilen: list[str], aenderungen: Counter, hinweise: list[str]) -> list[str]:
+    """Fügt umbrochene Zeilen wieder zu Redebeiträgen zusammen. Ein neuer Beitrag beginnt mit einem Kürzel.
+
+    "Sprechstundenhilfe:" kann zufällig am Zeilenanfang stehen. Als Kürzel gilt nur, was oft genug vorkommt.
+    Alles andere wird gemeldet, denn es könnte auch eine dritte Person sein, die selten spricht.
+    """
+    anzahl = _zaehle_kuerzel(zeilen)
+    haeufig = {k for k, n in anzahl.items() if n >= 3 and n >= 0.1 * max(anzahl.values())}
+    if haeufig and (selten := [f"„{k}:“ ({n}×)" for k, n in anzahl.items() if k not in haeufig]):
+        hinweise.append(f"Am Zeilenanfang stand auch {', '.join(selten[:8])}. Das gilt jetzt als normaler Text. "
+                        "Ist es eine sprechende Person, den Beitrag bitte von Hand abtrennen.")
     absaetze: list[str] = []
     for z in zeilen:
         m = SPRECHER.match(_ohne_zeitmarke(z))
@@ -266,13 +298,14 @@ def wandle_um(pfad: str | Path) -> Umwandlung:
         raise Eingabefehler(f"{pfad.name}: Format {endung or '(ohne Endung)'} wird nicht unterstützt. Möglich: {', '.join(FORMATE)}. "
                             "Alte Word-Dateien (.doc) vorher in Word als .docx speichern.")
     aenderungen: Counter = Counter()
+    hinweise: list[str] = []
     werkzeug = "eingebaut"
     if endung == ".docx":
         absaetze = lies_docx(pfad)
     elif endung == ".rtf":
         absaetze = lies_rtf(pfad)
     elif endung == ".pdf":
-        absaetze, werkzeug = lies_pdf(pfad, aenderungen)
+        absaetze, werkzeug = lies_pdf(pfad, aenderungen, hinweise)
     else:
         absaetze = pfad.read_text(encoding="utf-8-sig").splitlines()
     fertig = []
@@ -282,7 +315,7 @@ def wandle_um(pfad: str | Path) -> Umwandlung:
             aenderungen["Zeitmarken entfernt"] += 1
         if ohne:
             fertig.append(ohne)
-    u = Umwandlung(pfad.name, fertig, werkzeug, aenderungen, _zaehle_kuerzel(fertig))
+    u = Umwandlung(pfad.name, fertig, werkzeug, aenderungen, _zaehle_kuerzel(fertig), hinweise)
     if not fertig:
         raise Eingabefehler(f"{pfad.name} enthält keinen Text.")
     haupt = [k for k, n in u.kuerzel.most_common(2) if n >= 2] or [k for k, _ in u.kuerzel.most_common(2)]
@@ -299,6 +332,9 @@ def wandle_um(pfad: str | Path) -> Umwandlung:
     u.kuerzel = _zaehle_kuerzel(fertig)
     if selten := [f"„{k}“ ({n}×)" for k, n in u.kuerzel.items() if k not in haupt]:
         u.hinweise.append("Weitere Kürzel oder nur Doppelpunkte im Text, bitte ansehen: " + ", ".join(selten[:8]))
+    if u.woerter > 300 * max(1, sum(u.kuerzel.values())):
+        u.hinweise.append(f"Nur {sum(u.kuerzel.values())} Redebeiträge auf {u.woerter} Wörter erkannt. Vermutlich hat das Trennen nicht geklappt. "
+                          "Bei PDF-Tabellen hilft das Programm pdftotext oder die Word-Fassung.")
     mitten = sum(len(re.findall(ZEITMARKE, a)) for a in fertig if not a.startswith("#"))
     if mitten:
         u.hinweise.append(f"{mitten} Zeitmarken stehen mitten im Text und wurden nicht entfernt.")

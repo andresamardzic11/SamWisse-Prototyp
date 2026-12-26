@@ -10,6 +10,8 @@ from pathlib import Path
 SPRECHER = re.compile(r"^\s*(?:[\[(#]?\d{1,2}:\d{2}(?::\d{2})?(?:[.,-]\d+)?[\])#]?\s+)?"
                       r"((?:Frau|Herr)\s+\w+\.?|[A-Za-zÄÖÜäöüß][\w\-.]{0,20})\s*:\s*")
 SATZENDE = re.compile(r"(?<=[.!?…])\s+")
+# Nach "Dr.", "z. B." oder "am 3." endet kein Satz
+ABKUERZUNG = re.compile(r"(?:\b(?:Dr|Prof|Hr|Fr|St|Nr|ca|bzw|evtl|ggf|inkl|sog|vgl|Tel|Std|[A-Za-zÄÖÜ])|\b\d{1,2})\.$")
 KENNWORT_KUENSTLICH = "KÜNSTLICHER TEXT"
 
 
@@ -48,15 +50,21 @@ class Code:
     stichworte: tuple[str, ...] = ()   # nutzt nur der Platzhalter
 
 
+def teile_in_saetze(text: str) -> list[tuple[int, int]]:
+    """Positionen (Start, Ende) aller Sätze. Der Wortlaut bleibt unverändert."""
+    grenzen, pos = [], 0
+    for m in SATZENDE.finditer(text):
+        if not ABKUERZUNG.search(text, max(pos, m.start() - 12), m.start()):
+            grenzen.append((pos, m.start()))
+            pos = m.end()
+    return grenzen + [(pos, len(text))]
+
+
 def _teile_lange(text: str, max_woerter: int) -> list[tuple[int, int]]:
     """Teilt einen Redebeitrag am Satzende; liefert Positionen (Start, Ende)."""
     if len(text.split()) <= max_woerter:
         return [(0, len(text))]
-    grenzen, pos = [], 0
-    for treffer in SATZENDE.finditer(text):
-        grenzen.append((pos, treffer.start()))
-        pos = treffer.end()
-    grenzen.append((pos, len(text)))
+    grenzen = teile_in_saetze(text)
     teile, start, ende, woerter = [], grenzen[0][0], grenzen[0][1], 0
     for a, b in grenzen:
         n = len(text[a:b].split())

@@ -14,8 +14,9 @@ Stand: 26.12.2026 · Entwurf · Nummern in Klammern verweisen auf die Studientab
 1. Wie viele der von der KI angegebenen Zitate stehen nicht wörtlich im Transkript?
 2. Bei welchen Codes macht die KI Fehler, und welche Art von Fehlern?
 3. Wem gibt eine Fachperson recht, wenn Mensch und KI sich widersprechen und sie nicht weiß, von wem welche Codierung stammt?
+4. Verhindert eine einfache Schranke falsche Zitate, ohne die Codierung zu verschlechtern? Das Modell nennt dann nur die Nummer eines Satzes, den Wortlaut setzt das Programm ein.
 
-**Was daran neu ist.** Drei Dinge zusammen: deutschsprachige Patienteninterviews, ein menschlicher Vergleichswert aus zwei unabhängigen Codierungen und eine gemessene Zitattreue. Eine solche Studie habe ich nicht gefunden (siehe Urteil zur Forschungslücke). **Nicht neu** ist der Rechenweg: Eine deutsche Arbeit von 2026 nutzt ihn schon, an kurzen Texten von Studierenden (31).
+**Was daran neu ist.** Drei Dinge zusammen: deutschsprachige Patienteninterviews, ein menschlicher Vergleichswert aus zwei unabhängigen Codierungen und eine gemessene Zitattreue. Dazu Frage 4, für die ich in der qualitativen Forschung keinen Vergleich gefunden habe. Eine solche Studie habe ich nicht gefunden (siehe Urteil zur Forschungslücke). **Nicht neu** ist der Rechenweg: Eine deutsche Arbeit von 2026 nutzt ihn schon, an kurzen Texten von Studierenden (31).
 
 ## 2. Methode
 
@@ -40,7 +41,7 @@ Stand: 26.12.2026 · Entwurf · Nummern in Klammern verweisen auf die Studientab
 - 2 Interviews zum Abstimmen, 12 zum Testen. Die Aufteilung wird ausgelost.
 - Zum Üben dienen Ärzteinterviews desselben Projekts. So geht kein Patienteninterview verloren.
 
-**Textabschnitte.** Eine Einheit ist ein Redebeitrag der befragten Person. Beiträge über 120 Wörter werden am Satzende geteilt. Alle codieren dieselben, vorher festgelegten Abschnitte. Der Grund: In einer niederländischen Studie konnte ein Teil der schlechten KI-Werte daran liegen, dass Mensch und KI den Text verschieden zugeschnitten hatten (17). Interviewfragen werden als Zusammenhang gezeigt, aber nicht codiert.
+**Textabschnitte.** Eine Einheit ist ein Redebeitrag der befragten Person. Beiträge über 120 Wörter werden am Satzende geteilt. Alle codieren dieselben, vorher festgelegten Abschnitte. Der Grund: In einer niederländischen Studie konnte ein Teil der schlechten KI-Werte daran liegen, dass Mensch und KI den Text verschieden zugeschnitten hatten (17). Interviewfragen werden als Zusammenhang gezeigt, aber nicht codiert. Die Transkripte liegen als PDF vor. Das Programm wandelt sie in Text um und protokolliert jede Anpassung.
 
 **Reicht das?** Eine Simulation mit angenommenen Werten (`simulation_stichprobe.py`) ergibt für 12 Interviews mit 40–60 Abschnitten eine Unsicherheit von etwa ±0,04 bis ±0,05 beim Unterschied der Kappa-Werte. In echt wird sie eher größer sein. Einen Abstand ab etwa 0,10 kann die Studie also erkennen, kleine Unterschiede nicht. Aussagen über „alle Patienteninterviews“ sind mit dieser Stichprobe nicht möglich.
 
@@ -50,6 +51,8 @@ Stand: 26.12.2026 · Entwurf · Nummern in Klammern verweisen auf die Studientab
 
 Ausgangspunkt ist die veröffentlichte Codeliste des ChroMo-Projekts (18 Codes, 33 Untercodes, mit Definitionen). Für zwei Menschen und kleine Modelle ist das zu fein. Der Entwurf fasst sie zu **10 Codes** zusammen (`codebuch_entwurf.csv`).
 
+Die Regeln für schwierige Fälle stehen in der Codieranleitung (`07_startmaterial`). Mensch und KI bekommen dieselben Regeln.
+
 Jeder Code bekommt: Name, Definition, „gehört dazu“, „gehört nicht dazu“, ein Ankerbeispiel. Je Abschnitt sind mehrere Codes oder keiner möglich. Codes, die in den Testinterviews weniger als fünfmal vorkommen, werden berichtet, aber nicht in den Mittelwert gerechnet.
 
 Der Vorteil einer fremden Codeliste: Du als Nicht-Mediziner musst die Themen nicht selbst erfinden. Eine Person mit Erfahrung in qualitativer Gesundheitsforschung sollte die deutsche Fassung gegenlesen.
@@ -58,7 +61,7 @@ Der Vorteil einer fremden Codeliste: Du als Nicht-Mediziner musst die Themen nic
 
 - **Person 1:** du. **Person 2:** jemand mit Erfahrung in qualitativer Forschung, möglichst aus Pflege, Medizinsoziologie oder Psychologie.
 - **Training:** etwa 8 Stunden, einschließlich der Übungsinterviews.
-- **Startbedingung:** Krippendorffs α von mindestens 0,67 beim Abstimmen. Sonst Codebuch vereinfachen und noch einmal üben. Zum Vergleich: Eine Studie wertet α = 0,703 als annehmbar (17).
+- **Startbedingung:** Krippendorffs α von mindestens 0,67 beim Abstimmen. Sonst Codebuch vereinfachen und noch einmal üben. Das lohnt sich: In einer spanischen Studie stieg κ zwischen Mensch und KI in drei Runden von 0,46 auf 0,85 (53). Angepasst wird aber nur, was auch für Menschen unklar ist, nicht was der KI gefällt. Zum Vergleich: Eine Studie wertet α = 0,703 als annehmbar (17).
 - **Unabhängig:** Beide codieren alle 12 Interviews ohne Absprache und ohne KI-Ergebnisse.
 - **Konsens:** Erst danach werden Unterschiede besprochen. Die ursprünglichen Codierungen bleiben erhalten, denn sie liefern den menschlichen Vergleichswert.
 - **Werkzeug:** Codierblätter in Excel aus dem Prototyp. Eine Alternative ist [QualiPilot](https://zenodo.org/records/24582265) aus Witten/Herdecke, kostenlos und lokal. Übereinstimmungsmaße erwähnt dessen Beschreibung nicht; ausprobiert habe ich es nicht.
@@ -76,7 +79,9 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 
 **Mindestens** Stufe 1 und 2, Stufe 3 wenn möglich. Dazu ein **Stichwort-Verfahren** als einfache Vergleichslinie: Ist die KI nicht besser als eine Stichwortliste, lohnt sie sich nicht.
 
-**Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist. Ein Abschnitt pro Anfrage ist wichtig: In Studie 31 schafften drei von vier Modellen keinen vollständigen Durchgang durch das ganze Material, darunter Llama 3.1 8B (je ein Versuch).
+**Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Jedes Modell läuft zweimal: mit freien Zitaten (Hauptauswertung) und mit Satznummern (Frage 4). Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist. Ein Abschnitt pro Anfrage ist wichtig: In Studie 31 schafften drei von vier Modellen keinen vollständigen Durchgang durch das ganze Material, darunter Llama 3.1 8B (je ein Versuch). Eine andere Studie fand im Stapel ebenfalls schlechtere Ergebnisse als einzeln (58, Abstract).
+
+**Ankerbeispiele mitschicken oder nicht?** Sie helfen beim Verstehen, verleiten Modelle aber dazu, sie nachzusprechen (39, 54). Im Funktionstest gab ein kleines Modell sie sogar als Interviewzitate aus (`05_prototyp/funktionstest_sprachmodelle.md`, künstliche Texte, kein Forschungsergebnis). Entschieden wird je Modell an den zwei Abstimmungsinterviews, nach F1 gegen den Konsens.
 
 ## 7. Kennzahlen für die Übereinstimmung
 
@@ -88,6 +93,7 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 | Alle drei Codierenden zusammen | Krippendorffs α |
 | KI gegen Konsens | Trefferquote, Genauigkeit, F1 je Code |
 | Stabilität | Übereinstimmung der KI mit sich selbst über drei Durchläufe |
+| Freie Zitate gegen Satznummern | Unterschied im Kappa zwischen beiden Läufen mit 95-%-Bereich (Befehl `gegenueberstellen`) |
 | Unsicherheit | 95-%-Bereiche durch Neuziehen ganzer Interviews (Cluster-Bootstrap, 2.000 Ziehungen), ähnlich wie in Studie 31 |
 
 **Vorab festgelegte Entscheidung.** „Die KI codiert ähnlich wie ein zweiter Mensch“ gilt nur, wenn der Unterschied (KI–Mensch minus Mensch–Mensch) mit seinem ganzen 95-%-Bereich über −0,10 liegt. Liegt er ganz darunter, lautet das Ergebnis „schwächer“, sonst „nicht entscheidbar“. Die Grenze von 0,10 ist meine Setzung und sollte mit der betreuenden Person besprochen werden.
@@ -96,7 +102,7 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 
 ## 8. Prüfung erfundener Zitate
 
-Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klassen lehnen sich an Studie 21 an:
+Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klassen lehnen sich an Studie 21 an, „aus dem Codebuch“ kommt neu dazu:
 
 | Klasse | Bedeutung | Zählt als wörtlich? |
 |---|---|---|
@@ -105,11 +111,12 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 | gekürzt | Teile stimmen, Auslassung ist markiert | nein |
 | verändert | ähnlich, aber Wörter geändert | nein |
 | nicht gefunden | steht so nicht im Transkript | nein |
+| aus dem Codebuch | stammt aus dem Codebuch, meist ein Ankerbeispiel, nicht aus dem Interview | nein |
 | falsche Stelle | wörtlich, aber aus einem anderen Abschnitt oder aus der Frage | nein |
 
 **Hauptzahl:** Anteil der Zitate, die nicht wörtlich sind, mit 95-%-Bereich. Zitate unter drei Wörtern werden getrennt gezählt, weil sie sich leicht zufällig finden. Zusätzlich beurteilen beide Menschen bei 100 zufälligen wörtlichen Zitaten, ob sie den Code wirklich stützen. Denn auch wörtliche Zitate können unpassend sein (21).
 
-**Worauf ihr achten solltet.** Eine Studie fand drei Fehlerarten: Beispiele aus dem Prompt als angebliches Zitat, verwechselte Sprecher und ins Gegenteil verkehrte Aussagen (39, Abstract). Die ersten beiden erkennt das Programm, sie landen in „nicht gefunden“ und „falsche Stelle“. Die dritte erkennen nur Menschen.
+**Worauf ihr achten solltet.** Eine Studie fand drei Fehlerarten: Beispiele aus dem Prompt als angebliches Zitat, verwechselte Sprecher und ins Gegenteil verkehrte Aussagen (39, Abstract). Die ersten beiden erkennt das Programm, sie landen in „aus dem Codebuch“ und „falsche Stelle“. Die dritte erkennen nur Menschen.
 
 ## 9. Ethik
 
@@ -142,8 +149,8 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 | Woche | Aufgabe | Ergebnis |
 |---|---|---|
 | 1–2 | Betreuung finden; ChroMo-Team, Datenschutz und Ethik anfragen; in Witten/Herdecke nachfragen; Zöllner et al. lesen; Suche in LIVIVO und Scopus nachholen | **Entscheidung: weiter oder umplanen** |
-| 3–4 | Codebuch übersetzen und gegenlesen lassen, Plan hinterlegen | Codebuch 0.9 |
-| 5–6 | Üben und Abstimmen | Codebuch und Prompt 1.0, eingefroren |
+| 3–4 | Codebuch gegenlesen lassen, Präregistrierung vorbereiten | Codebuch 0.9 |
+| 5–6 | Üben und Abstimmen, danach Präregistrierung hinterlegen | Codebuch und Prompt 1.0, eingefroren |
 | 7–10 | Beide codieren 12 Interviews | zwei unabhängige Codierungen |
 | 9–10 | KI-Läufe, über Nacht | Rohdaten der KI |
 | 11 | Konsens bilden | Referenz |
