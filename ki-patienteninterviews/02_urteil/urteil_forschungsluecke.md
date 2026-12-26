@@ -25,7 +25,7 @@ Stand: 26.12.2026. Nummern in Klammern verweisen auf die Studientabelle.
 | 419 Forschende lehnen KI für deutende (reflexive) Verfahren ab. Kappa passt zu diesen Verfahren ohnehin nicht. | [Karhu et al. 2026](https://arxiv.org/abs/2605.00922), geöffnet; Original nicht geöffnet | Nur codebuchgestützte Inhaltsanalyse, keine reflexive Analyse |
 | Übereinstimmung ist nicht dasselbe wie Qualität. Eine Fachperson bevorzugte KI- und Menschen-Codes blind etwa gleich oft, obwohl die Übereinstimmung niedrig war. | 25 | Streitfälle zusätzlich blind beurteilen lassen |
 | KI-Fehler können bestimmte Gruppen stärker treffen. | 26 | Fehler nach Gruppen aufschlüsseln, soweit die Daten das erlauben |
-| Kleine Modelle, die auf deinen PC passen, sind auf Deutsch schwächer. Ein 3B-Modell erreichte ohne Beispiele κ = 0,47, GPT-4o 0,76. | 2 | Kleines Modell als Untergrenze testen, zusätzlich ein größeres offenes Modell |
+| Kleine Modelle, die auf deinen PC passen, sind auf Deutsch vermutlich schwächer. In einer Studie mit kurzen Umfrageantworten erreichte ein 3B-Modell ohne Beispiele κ = 0,47, GPT-4o 0,76. | 2 | Kleines Modell als Untergrenze testen, zusätzlich ein größeres offenes Modell |
 | Ergebnisse veralten mit jeder Modellgeneration. | eigene Einschätzung | Offene Modelle mit fester Version nutzen; Messverfahren und Code als bleibenden Beitrag anlegen |
 
 ## Was Vermutung ist
@@ -36,9 +36,9 @@ Stand: 26.12.2026. Nummern in Klammern verweisen auf die Studientabelle.
 
 ## Was offen ist
 
-- PubMed, Embase, Scopus, Web of Science, LIVIVO und Google Scholar konnte ich nicht direkt durchsuchen. Eine deutsche Arbeit kann mir entgangen sein.
+- PubMed, Embase, Scopus, Web of Science, LIVIVO und Google Scholar konnte ich nicht direkt durchsuchen. Die Übersichtsarbeiten 29 und 30 schlossen nicht-englische Artikel aus. Eine deutsche Arbeit kann uns allen entgangen sein.
 - 13 Hinweise ließen sich nicht öffnen (`01_forschungsstand/nicht_geoeffnet.csv`).
-- Für Oktober 2026 ist eine Metaanalyse zu KI und Fachleuten beim Codieren klinischer Texte angekündigt. Sie könnte die Lücke bald verkleinern.
+- Laut Suchauszug wurde im Oktober 2026 eine Metaanalyse zu KI und Fachleuten beim Codieren klinischer Texte registriert. Sie könnte die Lücke bald verkleinern.
 
 ## Folgerung: die Frage schärfen
 
@@ -46,7 +46,7 @@ Die ursprüngliche Frage ist zu breit. Drei engere Fassungen kamen infrage:
 
 | | Frage | Neu daran | Machbar für dich? |
 |---|---|---|---|
-| **A** (gewählt) | Wie gut wenden lokal betriebene offene Sprachmodelle ein festes Codebuch auf deutschsprachige Patienteninterviews an, verglichen mit zwei unabhängigen Menschen, und wie oft stehen die angegebenen Zitate nicht wörtlich im Transkript? | Deutsche Patientendaten, menschlicher Vergleichswert und Zitattreue in einer Studie | ja, mit Datenzugang und zweiter Person |
+| **A** (gewählt) | Wie gut wenden lokal betriebene offene Sprachmodelle ein festes Codebuch auf deutschsprachige Patienteninterviews an, verglichen mit zwei unabhängigen Menschen, und wie oft stehen die angegebenen Zitate nicht wörtlich im Transkript? | Deutsche Patientendaten, menschlicher Vergleichswert und Zitattreue in einer Studie | ja, mit zweiter Person; offene Daten gibt es (siehe `03_daten`) |
 | B | Verändert eine Übersetzung ins Englische die Codierung deutscher Patienteninterviews? | Direkter Sprachvergleich am selben Text | ja, aber Übersetzungsdienste sind ein Datenschutzproblem |
 | C | Bevorzugen Fachleute blind die Codierung von Menschen oder KI, wenn beide sich widersprechen? | Qualität statt Übereinstimmung | nur mit mehreren Fachleuten |
 

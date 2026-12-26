@@ -1,0 +1,64 @@
+﻿link;ergebnis;titel_oder_hinweis;kommt_vor_in
+https://arxiv.org/abs/2309.17147;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://arxiv.org/abs/2403.06607;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://arxiv.org/abs/2404.08488;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://arxiv.org/abs/2506.14634;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
+https://arxiv.org/abs/2605.00922;geprüft;PDF vorhanden;02_urteil/belege_urteil.csv, 02_urteil/urteil_forschungsluecke.md, 04_studienplan/studienplan.md
+https://arxiv.org/abs/2606.18019;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://arxiv.org/abs/2607.28890;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
+https://arxiv.org/abs/2611.19872;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10834543/;geprüft;Data processing in secure data processing environments using the example of MRI brain scans—a simultaneous plea for a legal provision for data processing for scientific research purposes;03_daten/belege_daten.csv, 03_daten/datenquellen.md
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11375389/;geprüft;Comparing GPT-4 and Human Researchers in Health Care Data Analysis: Qualitative Description Study;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11879832/;geprüft;Deductively coding psychosocial autopsy interview data using a few-shot learning large language model;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11997525/;geprüft;Exploring the Capacity of Large Language Models to Assess the Chronic Pain Experience: Algorithm Development and Validation;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12062757/;geprüft;Evaluating ChatGPT in Qualitative Thematic Analysis With Human Researchers in the Japanese Clinical Context and Its Cultural Interpretation Challenges: Comparative Qualitative Study;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12104976/;geprüft;The TRIPOD-LLM reporting guideline for studies using large language models;04_studienplan/studienplan.md
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12141523/;geprüft;When investigator meets large language models: a qualitative analysis of cancer patient decision-making journeys;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12202826/;geprüft;Prompts, Pearls, Imperfections: Comparing ChatGPT and a Human Researcher in Qualitative Data Analysis;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12343941/;geprüft;Development and validation of large language model rating scales for automatically transcribed psychological therapy sessions;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12504727/;geprüft;Evaluation of large language models within GenAI in qualitative research;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12508663/;geprüft;Extension of the Consolidated Criteria for Reporting Qualitative Research Guideline to Large Language Models (COREQ+LLM): Protocol for a Multiphase Study;04_studienplan/studienplan.md
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12688143/;geprüft;“If it’s necessary, it has to be done. And that’s for the physician to decide, not me.” Imaging techniques in monitoring routines in coronary heart disease and post-stroke patients: A qualitative interview study from the patients’ perspective;03_daten/belege_daten.csv, 03_daten/datenquellen.md, 04_studienplan/LIESMICH.md, 04_studienplan/studienplan.md, bericht/bericht.html
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12949038/;geprüft;Reflecting on LLM Support in Reflexive Thematic Analysis: An Exploratory Study;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13048440/;geprüft;Large language models for thematic analysis in healthcare research: A blinded mixed-methods comparison with human analysts;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13068697/;geprüft;Reflections on Epistemic Injustice to Advance Person-Centred Care Through the Experiences of Persons with Chronic Pain;03_daten/belege_daten.csv, 03_daten/datenquellen.md, 06_mails/Mailentwuerfe.md, bericht/bericht.html
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13232442/;geprüft;Integrating Large Language Models into Qualitative Methods in Health Services Research: A Proof-of-Concept Study;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/;geprüft;The use and methodological reporting of large language models in qualitative research: a scoping review;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13352772/;geprüft;Large language models for deductive qualitative content analysis in dementia-focused embedded pragmatic clinical trials: A comparative methodological study;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13365890/;geprüft;Using a Large Language Model to Support Thematic Analysis of Patient Experiences in Chronic Illness Management: Comparative Qualitative Study;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13472621/;geprüft;Analyzing Nurse Sentiment in a Dutch Regional Newspaper During the COVID-19 Pandemic: Comparative Content Analysis of GPT-5, Gemini 2.5 Pro, and Human Coding;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13520373/;geprüft;Advantages, limitations, and ethical concerns of AI-assisted qualitative research in nursing: insights from a human–AI comparative thematic analysis;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13536981/;geprüft;Generative Artificial Intelligence for Qualitative Methods in Health Research: Rapid Review;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13567794/;geprüft;Motivations, experiences and perspectives of physicians in Germany regarding monitoring routines in coronary heart disease and post-stroke patients: A qualitative interview study;03_daten/belege_daten.csv, 03_daten/datenquellen.md
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/;geprüft;Developing and evaluating human-led and large language model–assisted hybrid deductive–inductive workflows for qualitative analysis;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13724304/;geprüft;Clinical Decision‐Making Among Community Nurses: A Comparative Human and Generative AI‐Assisted Qualitative Analysis;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13838109/;geprüft;Evaluating ChatGPT and deepseek in phenomenological coding with human analysts in oncology nursing interviews: Comparative qualitative study;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13844754/;geprüft;Automated Assessment of Interventions in Personalized Cognitive Behavioural Therapy Using Large Language Models: Development and Validation of the LLM‐ITIS;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13851187/;geprüft;Evaluating Large Language Models for Qualitative Analysis in Medical and Health Research: Scoping Review;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/;geprüft;Enhancing patient-centered narrative analysis using AI: A hybrid framework for mapping decisional influence;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4716189/;geprüft;Experiences of food abstinence in patients with type 2 diabetes: a qualitative study;03_daten/belege_daten.csv, 03_daten/datenquellen.md
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5857676/;geprüft;Understanding the role of health information in patients’ experiences: secondary analysis of qualitative narrative interviews with people diagnosed with cancer in Germany;03_daten/belege_daten.csv, 03_daten/datenquellen.md
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7907857/;geprüft;Learning-by-doing: the importance of experiential knowledge sharing for meeting the information needs of people with colorectal cancer in Germany—a qualitative study;03_daten/belege_daten.csv, 03_daten/datenquellen.md
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8077133/;geprüft;Trust, medical expertise and humaneness: A qualitative study on people with cancer’ satisfaction with medical care;03_daten/belege_daten.csv, 03_daten/datenquellen.md
+http://www.krankheitserfahrungen.de;nicht geprüft;;03_daten/belege_daten.csv
+https://aclanthology.org/2024.nlp4dh-1.41/;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://akmaier.github.io/German-nursing-interviews/;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://alpchi.org/wp-content/uploads/2026/03/AlpCHI_Workshop_Fedosov_Kern_Barth.pdf;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://doi.org/10.1177/16094069261426100;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://doi.org/10.3233/SHTI240530;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://doi.org/10.3390/educsci16081314;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://doi.org/10.5281/zenodo.17415475;nicht geprüft;;03_daten/datenquellen.md, 04_studienplan/studienplan.md
+https://doi.org/10.5281/zenodo.17880631;nicht geprüft;;03_daten/belege_daten.csv, 03_daten/datenquellen.md
+https://equator-network.org/reporting-guidelines/under-development/coreq-llm-consolidated-criteria-for-reporting-qualitative-research-large-language-model-extension/;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://github.com/akmaier/German-nursing-interviews;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv, 03_daten/datenquellen.md
+https://ollama.com;nicht geprüft;;05_prototyp/README.md
+https://osf.io/z63bs/overview;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://pubmed.ncbi.nlm.nih.gov/42119101/;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://repositorium.meduniwien.ac.at/obvumwhs/content/titleinfo/10431267;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://www.qualidatanet.com/de/;nicht geprüft;;03_daten/datenquellen.md
+https://www.qualiservice.org/de/daten-nutzen.html;nicht geprüft;;03_daten/datenquellen.md
+https://www.qualitative-research.net/index.php/fqs/article/view/4252;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://zenodo.org/records/16992164;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://zenodo.org/records/16992298;nicht geprüft;;01_forschungsstand/nicht_geoeffnet.csv
+https://zenodo.org/records/17302270;nicht geprüft;;03_daten/datenquellen.md
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13558072/;nicht im offenen Archiv;;01_forschungsstand/nicht_geoeffnet.csv

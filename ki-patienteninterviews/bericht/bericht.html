@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Lohnt sich das Projekt? KI und deutsche Patienteninterviews</title>
+<style>
+@page{size:A4;margin:15mm 17mm 14mm 17mm}
+*{box-sizing:border-box}
+.neu{break-before:page;margin-top:0}
+body{font-family:"Liberation Sans",Arial,sans-serif;font-size:10.3pt;line-height:1.38;color:#1b2430;margin:0}
+h1{font-size:19pt;line-height:1.15;color:#1f3a5f;margin:0 0 1mm}
+.unter{color:#51606f;margin:0 0 3.5mm}
+h2{font-size:12.2pt;color:#1f3a5f;margin:4mm 0 1.2mm;break-after:avoid}
+p{margin:0 0 1.8mm} ul,ol{margin:0 0 1.6mm;padding-left:5mm} li{margin:0 0 .9mm}
+.kern{background:#eaf1f8;border-left:1.2mm solid #1f3a5f;padding:2.6mm 3.6mm;margin:0 0 3mm}
+.kern p:last-child{margin-bottom:0}
+a{color:#0b57a4;text-decoration:none}
+table{border-collapse:collapse;width:100%;margin:1mm 0 2mm;font-size:9.4pt;line-height:1.28}
+th{background:#1f3a5f;color:#fff;text-align:left;padding:1.1mm 1.8mm;font-weight:bold}
+td{border:.2mm solid #c5ccd6;padding:1.1mm 1.8mm;vertical-align:top}
+.nb{white-space:nowrap}
+.frage{font-style:italic}
+</style></head><body>
+<h1>Lohnt sich das Projekt? Ja, mit einer engeren Frage</h1>
+<p class="unter">KI und deutsche Patienteninterviews · Bericht vom 26.12.2026</p>
+
+<div class="kern">
+<p><b>Die allgemeine Frage ist weitgehend beantwortet.</b> Ob KI Interviews ähnlich codiert wie Menschen, haben schon Dutzende Studien untersucht. Offen ist der genaue Fall: deutsche <b>Patienten</b>interviews, ein festes Codebuch, zwei unabhängige Menschen als Vergleich und eine Messung, ob die Zitate stimmen. Dafür habe ich keine Studie gefunden. Mein Urteil zur Lücke: <b>teilweise offen</b>.</p>
+<p><b>Neue Frage:</b> <span class="frage">Wie gut wenden lokal betriebene offene Sprachmodelle ein festes Codebuch auf deutsche Patienteninterviews an, verglichen mit zwei unabhängigen Menschen, und wie oft stehen die angegebenen Zitate nicht wörtlich im Transkript?</span></p>
+</div>
+
+<h2>Was dafür spricht</h2>
+<ul>
+<li><b>Die Sprachlücke ist belegt.</b> Ein Review vom Dezember 2026 fand 16 Vergleichsstudien im Gesundheitsbereich, keine davon mit deutschen Daten (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13851187/">Wang et al.</a>). Ein zweites nennt andere Sprachen als Englisch ausdrücklich als Forschungsbedarf (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/">Kempny et al.</a>).</li>
+<li><b>Falsche Zitate sind ein echtes Problem.</b> In einer Studie mit Interviews zu Herzschwäche waren nur 68&nbsp;% der KI-Zitate wörtlich (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/">Bang et al.</a>). Ein kleines lokales Modell erfand bei norwegischem Text Zitate samt Seitenangaben (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12949038/">Vikan et al.</a>).</li>
+<li><b>Es gibt einen guten Vergleichswert.</b> Bei hebräischen Patienteninterviews lag die Übereinstimmung KI–Mensch bei κ&nbsp;=&nbsp;0,71 und Mensch–Mensch bei 0,74 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/">Shanwetter Levit et al.</a>). κ&nbsp;=&nbsp;1 heißt immer gleich, 0 heißt Zufall.</li>
+<li><b>Passende Daten sind frei zugänglich.</b> 14 deutsche Patienteninterviews der Universitäten Erlangen-Nürnberg und Marburg liegen offen auf Zenodo, dazu gibt es eine veröffentlichte Codeliste (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12688143/">Rink et al.</a>).</li>
+<li><b>Es passt zu deinem Budget.</b> Daten, Programme und lokale Modelle kosten nichts. Der Preis ist Zeit: etwa 60 Stunden Codieren pro Person.</li>
+</ul>
+
+<h2>Was dagegen spricht</h2>
+<ul>
+<li><b>Die Lücke ist eng.</b> Eine Arbeit von Zöllner, Mages und Maier testet laut Suchauszug 13 offene Modelle an deutschen <b>Pflege</b>interviews. Ich konnte sie nicht öffnen. Lies sie vor dem Start.</li>
+<li><b>Übereinstimmung ist nicht gleich Qualität.</b> In einer Studie waren sich KI und Menschen deutlich weniger einig als Menschen untereinander. Eine Fachperson, die die Herkunft nicht kannte, fand trotzdem beide etwa gleich gut (<a href="https://arxiv.org/abs/2607.28890">Liu et al.</a>). Der Plan enthält deshalb eine kleine Blindprüfung.</li>
+<li><b>Der Datensatz ist klein und einseitig:</b> 12 Männer, 2 Frauen, ein enges Thema. Nach meiner Simulation erkennt die Studie nur größere Unterschiede (ab etwa 0,10 bei κ).</li>
+<li><b>Modelle, die auf deinen PC passen, sind auf Deutsch vermutlich schwächer.</b> Bei kurzen Umfrageantworten erreichte ein 3B-Modell ohne Beispiele κ&nbsp;=&nbsp;0,47, GPT-4o 0,76 (<a href="https://arxiv.org/abs/2506.14634">von der Heyde et al.</a>).</li>
+</ul>
+
+<h2>Welche Daten du nutzen kannst</h2>
+<table><tr><th style="width:27%">Quelle</th><th style="width:43%">Zugang</th><th>Einschätzung</th></tr>
+<tr><td><b>ChroMo</b> (Erlangen, Marburg)</td><td>Offen auf Zenodo, kein Antrag. Frag trotzdem, ob die Einwilligung eine KI-Auswertung abdeckt.</td><td><b>Damit starten</b></td></tr>
+<tr><td><b>dipex.ch</b> (Zürich)</td><td>Anonymisierte Daten eventuell auf begründete Anfrage (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13068697/">Gabathuler et al.</a>)</td><td>Beste Reserve</td></tr>
+<tr><td><b>krankheitserfahrungen.de</b></td><td>Vier Fachartikel mit diesen Interviews geben keine weiteren Daten heraus</td><td>Nur mit Zusammenarbeit</td></tr>
+<tr><td><b>Qualiservice</b> (Bremen)</td><td>Vertrag über deine Hochschule, nur Forschung und Lehre <span class="nb">(Suchauszug)</span></td><td>Keine Patienteninterviews gefunden</td></tr></table>
+
+<h2 class="neu">So sähe die Studie aus</h2>
+<p>Zwei Menschen codieren unabhängig voneinander 12 Interviews mit 10 Codes. Dieselben Textabschnitte bekommen zwei bis drei offene Sprachmodelle und ein einfaches Stichwortverfahren. Verglichen wird, ob KI und Mensch sich so einig sind wie die beiden Menschen untereinander. Ein Programm prüft jedes KI-Zitat am Original. Alles läuft lokal, nichts geht an Online-Dienste.</p>
+
+<h2>Was fertig ist</h2>
+<ul>
+<li><b>Studientabelle</b> mit 30 im Volltext geöffneten Arbeiten und 136 wörtlichen Belegen.</li>
+<li><b>Studienplan</b> für 20 Wochen neben dem Studium, mit Codebuch-Entwurf (10 Codes).</li>
+<li><b>Prototyp</b> in Python. Er codiert, prüft jedes Zitat am Original und berechnet die Übereinstimmung. Alle 62 Tests bestehen. Getestet wurde nur mit einem Platzhalter und künstlichen Texten. <b>Das ist kein Forschungsergebnis</b> und sagt nichts darüber, wie gut KI ist.</li>
+<li><b>Zwei Mailentwürfe</b>, nicht abgesendet.</li>
+</ul>
+
+<h2>Deine drei Entscheidungen</h2>
+<ol>
+<li><b>Welche Frage?</b> Ich empfehle die engere Frage oben. Bleibst du bei der allgemeinen, ist der neue Beitrag gering.</li>
+<li><b>Welche Daten?</b> Ich empfehle ChroMo. Sobald die Autorinnen zugestimmt haben, kannst du beginnen. DIPEx Schweiz bietet längere, persönlichere Erzählungen, kostet aber Zeit und kann scheitern.</li>
+<li><b>Wer codiert mit, und wer betreut?</b> Du brauchst eine zweite Person mit Erfahrung in qualitativer Forschung für etwa 60 Stunden. Ohne sie fehlt der menschliche Vergleichswert. Dann rate ich vom Start ab.</li>
+</ol>
+
+<h2>Was ich nicht prüfen konnte</h2>
+<ul>
+<li><b>Gesperrte Seiten.</b> Meine Arbeitsumgebung ließ nur wenige Adressen zu. krankheitserfahrungen.de, dipex.ch, Qualiservice und Zenodo kenne ich nur aus Suchauszügen, ebenso 13 Hinweise auf weitere Arbeiten, darunter Zöllner et al. und Mayring 2025.</li>
+<li><b>Datenbanken.</b> PubMed, Scopus, Web of Science, LIVIVO und Google Scholar konnte ich nicht direkt durchsuchen. Eine deutsche Studie kann mir entgangen sein. Fertige Suchbefehle liegen bei.</li>
+<li><b>ChroMo-Daten.</b> Lizenz (CC BY 4.0), Sprache und Veröffentlichungsdatum stammen aus dem Suchauszug. Ob die Einwilligung die Nachnutzung mit KI umfasst, steht nicht im Artikel.</li>
+<li><b>Technik.</b> Kein Test mit einem echten Sprachmodell und keiner unter Windows. Was auf deiner Grafikkarte läuft, ist geschätzt.</li>
+<li><b>Recht.</b> Die Datenschutzhinweise ersetzen keine Prüfung durch deine Hochschule.</li>
+</ul>
+</body></html>

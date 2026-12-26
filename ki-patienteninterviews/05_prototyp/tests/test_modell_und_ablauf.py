@@ -10,7 +10,7 @@ from pathlib import Path
 from interviewcodierung.__main__ import main
 from interviewcodierung.codieren import antwortschema, baue_anfrage, codiere, lies_antwort, prompt_kennung
 from interviewcodierung.daten import lies_codebuch, lies_transkripte
-from interviewcodierung.modelle import FehlerPlatzhalter, Modellfehler, OllamaModell, StichwortPlatzhalter, erzeuge_modell
+from interviewcodierung.modelle import FehlerPlatzhalter, MitZwischenstand, Modellfehler, OllamaModell, StichwortPlatzhalter, erzeuge_modell
 from tests.hilfe import BEISPIELE, CODEBUCH, transkript
 
 T = transkript("I: Wie war das?\nB: Ich hatte Angst. Dann kam eine Tablette.")
@@ -65,6 +65,42 @@ class Platzhalter(unittest.TestCase):
     def test_unbekanntes_modell(self):
         with self.assertRaises(Modellfehler):
             erzeuge_modell("chatgpt")
+
+
+class Zwischenstand(unittest.TestCase):
+    class Zaehler(StichwortPlatzhalter):
+        name, ist_ki = "zaehler", True
+
+        def __init__(self, abbruch_nach=None):
+            self.n, self.abbruch_nach = 0, abbruch_nach
+
+        def antworte(self, anfrage):
+            if self.abbruch_nach is not None and self.n >= self.abbruch_nach:
+                raise Modellfehler("Strom weg")
+            self.n += 1
+            return super().antworte(anfrage)
+
+    def test_abgebrochener_lauf_wird_fortgesetzt(self):
+        transkripte, codebuch = lies_transkripte([BEISPIELE]), lies_codebuch(BEISPIELE / "KUENSTLICH_codebuch.csv")
+        with tempfile.TemporaryDirectory() as d:
+            datei = Path(d) / "neu" / "zwischenstand.jsonl"
+            with self.assertRaises(Modellfehler):
+                codiere(transkripte, codebuch, MitZwischenstand(self.Zaehler(abbruch_nach=10), datei))
+            with datei.open("a", encoding="utf-8") as f:
+                f.write('{"anfrage": "halb')                      # abgeschnittene Zeile
+            zaehler = self.Zaehler()
+            fortsetzung = MitZwischenstand(zaehler, datei)
+            lauf = codiere(transkripte, codebuch, fortsetzung)
+            self.assertEqual((fortsetzung.uebernommen, zaehler.n), (10, 17))
+            self.assertEqual(lauf.als_mengen(), codiere(transkripte, codebuch, StichwortPlatzhalter()).als_mengen())
+            self.assertEqual(len(lauf.rohantworten), 27)
+
+    def test_anderer_startwert_oder_anderes_codebuch_wird_neu_gefragt(self):
+        with tempfile.TemporaryDirectory() as d:
+            datei, zaehler = Path(d) / "z.jsonl", self.Zaehler()
+            for codebuch, startwert in ((CODEBUCH, 1), (CODEBUCH, 1), (CODEBUCH, 2), ({"K01": CODEBUCH["K01"]}, 1)):
+                codiere([T], codebuch, MitZwischenstand(zaehler, datei), startwert=startwert)
+            self.assertEqual(zaehler.n, 3)
 
 
 class _Nachbau(BaseHTTPRequestHandler):

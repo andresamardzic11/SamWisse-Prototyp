@@ -9,14 +9,14 @@ Stand: 26.12.2026. Alle Suchen fanden an diesem Tag statt.
 | Allgemeine Websuche, teils auf Domains beschränkt (PubMed/PMC, arXiv, medRxiv, JMIR, Springer/BMC, Zenodo, GitHub u. a.) | Finden | Liefert nur wenige Treffer je Anfrage. Nicht so reproduzierbar wie eine Datenbanksuche. |
 | PubMed Central, offener Datensatz des NCBI bei AWS | Öffnen im Volltext | Enthält nur frei lizenzierte Artikel |
 | arXiv, Datensatz der Cornell University bei Google Cloud | Öffnen im Volltext | Nur arXiv-Preprints |
-| Literaturlisten der geöffneten PMC-Artikel (Schneeballverfahren) | Finden | 256 verschiedene Einträge zu KI und qualitativer Auswertung durchgesehen; keine zusätzliche Studie mit deutschen Patienteninterviews |
+| Literaturlisten der geöffneten PMC-Artikel (Schneeballverfahren) | Finden | 256 verschiedene Einträge zu KI und qualitativer Auswertung per Skript gesammelt, alle nach Sprach- und Länderbegriffen durchsucht, rund 130 davon einzeln gelesen; keine zusätzliche Studie mit deutschen Patienteninterviews |
 
 **Nicht möglich:** direkte Suche in PubMed (Schnittstelle), Europe PMC, Embase, Scopus, Web of Science, LIVIVO und Google Scholar. Die Netzfreigabe der Arbeitsumgebung oder fehlende Lizenzen standen dem entgegen. Deshalb ist dies **keine systematische Übersicht**, sondern eine gezielte Suche. Unten stehen fertige Suchbefehle zum Nachholen.
 
 ## Ergebnis in Zahlen
 
-- 56 Suchanfragen
-- 92 Arbeiten im Volltext geöffnet (50 aus PMC, 42 von arXiv)
+- 93 Suchanfragen: 56 zum Forschungsstand, 4 zusätzlich zu Gegenargumenten, 33 zu Datenquellen
+- 115 Arbeiten im Volltext geöffnet (70 aus PMC, 45 von arXiv), davon 92 bei der Suche zum Forschungsstand
 - 30 davon in die Studientabelle aufgenommen
 - 13 Hinweise, die nicht geöffnet werden konnten (`nicht_geoeffnet.csv`)
 

@@ -36,6 +36,16 @@ class Transkripte(unittest.TestCase):
     def test_nummerierte_kuerzel(self):
         self.assertEqual(transkript("I: Frage?\nP-07: Antwort.").abschnitte[0].text, "Antwort.")
 
+    def test_eingerueckte_zeilen_und_zeitmarken(self):
+        t = transkript("\tI: Frage eins?\n   B: Antwort eins.\n[00:01:23] I: Frage zwei?\n00:01:30 B: Antwort zwei.\n#00:02:01-5# B: Antwort drei.")
+        self.assertEqual([(a.frage, a.text) for a in t.abschnitte],
+                         [("Frage eins?", "Antwort eins."), ("Frage zwei?", "Antwort zwei."), ("Frage zwei?", "Antwort drei.")])
+        self.assertTrue(all(t.text[a.start:a.ende] == a.text for a in t.abschnitte))
+
+    def test_doppelpunkt_im_satz_ist_kein_sprecher(self):
+        t = transkript("I: Frage?\nB: Er hat gesagt: nichts.\nund dann war es so: vorbei.")
+        self.assertEqual(len(t.abschnitte), 1)
+
     def test_unbekannte_sprecher_sind_ein_fehler(self):
         for zeile in ("A: Zwischenruf", "Ehefrau: Zwischenruf", "Frau C.: Zwischenruf"):
             with self.assertRaisesRegex(Eingabefehler, "unbekannte Sprecherkürzel"):

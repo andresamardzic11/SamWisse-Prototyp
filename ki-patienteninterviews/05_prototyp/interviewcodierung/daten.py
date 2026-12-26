@@ -6,8 +6,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-# Kürzel am Zeilenanfang, auch "P-07:" oder "Frau C.:"
-SPRECHER = re.compile(r"^((?:Frau|Herr)\s+\w+\.?|[A-Za-zÄÖÜäöüß][\w\-.]{0,20})\s*:\s*")
+# Kürzel am Zeilenanfang, auch eingerückt, mit Zeitmarke ("[00:01:23] B:"), "P-07:" oder "Frau C.:"
+SPRECHER = re.compile(r"^\s*(?:[\[(#]?\d{1,2}:\d{2}(?::\d{2})?(?:[.,-]\d+)?[\])#]?\s+)?"
+                      r"((?:Frau|Herr)\s+\w+\.?|[A-Za-zÄÖÜäöüß][\w\-.]{0,20})\s*:\s*")
 SATZENDE = re.compile(r"(?<=[.!?…])\s+")
 KENNWORT_KUENSTLICH = "KÜNSTLICHER TEXT"
 
@@ -82,7 +83,7 @@ def lies_transkript(pfad: str | Path, *, befragte=("B", "P"), interviewer=("I",)
     pos, unbekannt, kommentare = 0, [], []
     for nr, zeile in enumerate(text.split("\n"), 1):
         inhalt = zeile.strip()
-        if inhalt.startswith("#"):
+        if inhalt.startswith("#") and not SPRECHER.match(zeile):
             kommentare.append(inhalt)
         elif inhalt:
             m = SPRECHER.match(zeile)
@@ -98,7 +99,7 @@ def lies_transkript(pfad: str | Path, *, befragte=("B", "P"), interviewer=("I",)
         pos += len(zeile) + 1
     if unbekannt:
         raise Eingabefehler(f"{pfad.name}: unbekannte Sprecherkürzel ({', '.join(unbekannt[:5])}). "
-                            "Bitte mit --befragte oder --interviewer angeben.")
+                            "Bitte mit --befragte oder --interviewer angeben. Ist es normaler Text, die Zeile an die vorige anhängen.")
     abschnitte, fragen, frage = [], [], ""
     for sprecher, a, b in beitraege:
         if a >= b:

@@ -10,12 +10,14 @@ Vorhanden:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Protocol
 
 from .daten import SATZENDE, Abschnitt, Code
@@ -145,6 +147,39 @@ class OllamaModell:
             raise Modellfehler(f"Ollama ist unter {self.adresse} nicht erreichbar: {e}") from e
         except (KeyError, TypeError, ValueError) as e:
             raise Modellfehler("Ollama hat unerwartet geantwortet.") from e
+
+
+class MitZwischenstand:
+    """Merkt sich jede Antwort in einer Datei. Bricht ein langer Lauf ab, geht es beim nächsten Start dort weiter.
+
+    Eine gespeicherte Antwort gilt nur für genau dieselbe Anfrage: gleiches Modell, gleicher Startwert, gleicher Text.
+    """
+
+    def __init__(self, modell: Modell, datei: str | Path) -> None:
+        self.modell, self.datei = modell, Path(datei)
+        self.name, self.ist_ki = modell.name, modell.ist_ki
+        self.uebernommen = 0
+        self._bekannt: dict[str, str] = {}
+        if self.datei.exists():
+            for zeile in self.datei.read_text(encoding="utf-8").splitlines():
+                try:
+                    eintrag = json.loads(zeile)
+                    self._bekannt[eintrag["anfrage"]] = eintrag["antwort"]
+                except (ValueError, KeyError, TypeError):
+                    continue                                  # halb geschriebene letzte Zeile nach einem Abbruch
+
+    def antworte(self, anfrage: Anfrage) -> str:
+        inhalt = json.dumps([self.name, getattr(self.modell, "temperatur", None), anfrage.startwert, anfrage.system, anfrage.nutzer])
+        kennung = hashlib.sha256(inhalt.encode("utf-8")).hexdigest()
+        if kennung in self._bekannt:
+            self.uebernommen += 1
+            return self._bekannt[kennung]
+        antwort = self.modell.antworte(anfrage)
+        self.datei.parent.mkdir(parents=True, exist_ok=True)
+        with self.datei.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"abschnitt": anfrage.abschnitt.id, "anfrage": kennung, "antwort": antwort}, ensure_ascii=False) + "\n")
+        self._bekannt[kennung] = antwort
+        return antwort
 
 
 def erzeuge_modell(bezeichnung: str, *, adresse: str | None = None, server_erlaubt: bool = False) -> Modell:

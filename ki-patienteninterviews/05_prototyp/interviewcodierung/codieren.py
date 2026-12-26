@@ -39,6 +39,7 @@ class Codierlauf:
     erfundene_codes: list[tuple[str, str]] = field(default_factory=list)     # (Abschnitt, Code)
     ungueltig: list[tuple[str, str]] = field(default_factory=list)           # (Abschnitt, Grund)
     einheiten: list[str] = field(default_factory=list)
+    rohantworten: list[tuple[str, str]] = field(default_factory=list)        # (Abschnitt, unveränderte Antwort)
 
     def als_mengen(self) -> dict[str, set[str]]:
         """Codes je Abschnitt; auch Abschnitte ohne Code sind enthalten."""
@@ -113,7 +114,9 @@ def codiere(transkripte: list[Transkript], codebuch: dict[str, Code], modell: Mo
     for t in transkripte:
         for a in t.abschnitte:
             lauf.einheiten.append(a.id)
-            gueltig, erfunden, problem = lies_antwort(modell.antworte(baue_anfrage(codebuch, a, startwert)), codebuch)
+            roh = modell.antworte(baue_anfrage(codebuch, a, startwert))
+            lauf.rohantworten.append((a.id, roh))
+            gueltig, erfunden, problem = lies_antwort(roh, codebuch)
             if problem:
                 lauf.ungueltig.append((a.id, problem))
             lauf.erfundene_codes += [(a.id, c) for c in erfunden]

@@ -13,7 +13,7 @@ python -m interviewcodierung demo
 python -m unittest discover -s tests -t .
 ```
 
-Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 58 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
+Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 62 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
 
 ## Mit eigenen Texten arbeiten
 
@@ -24,7 +24,7 @@ I: Wie läuft die Kontrolle ab?
 B: Alle sechs Monate gehe ich zur Kardiologin.
 ```
 
-`I` ist die interviewende, `B` oder `P` die befragte Person. Andere Kürzel gibst du mit `--befragte` oder `--interviewer` an. Unbekannte Kürzel meldet das Programm als Fehler. PDF-Dateien vorher in Text umwandeln und kurz durchsehen.
+`I` ist die interviewende, `B` oder `P` die befragte Person. Andere Kürzel gibst du mit `--befragte` oder `--interviewer` an. Zeitmarken vor dem Kürzel wie `[00:01:23] B:` sind erlaubt. Unbekannte Kürzel meldet das Programm als Fehler. PDF-Dateien vorher in Text umwandeln und kurz durchsehen.
 
 **2. Codebuch** als CSV mit den Spalten `code;name;definition`, freiwillig auch `gehoert_dazu;gehoert_nicht_dazu;ankerbeispiel`.
 
@@ -44,7 +44,7 @@ python -m interviewcodierung codieren --transkripte transkripte --codebuch codeb
     --mensch1 person1.csv --mensch2 person2.csv --konsens konsens.csv --ausgabe ergebnisse
 ```
 
-Das `^` am Zeilenende gilt für Windows, unter Linux und macOS ist es `\`.
+Das `^` am Zeilenende gilt für Windows, unter Linux und macOS ist es `\`. Bricht ein langer Lauf ab, einfach denselben Befehl noch einmal starten: Fertige Antworten liegen in `zwischenstand.jsonl` und werden übernommen.
 
 ## Modell austauschen
 
@@ -66,7 +66,7 @@ Ein weiteres Modell braucht nur eine Klasse mit `name`, `ist_ki` und `antworte(a
 
 ## Was getestet ist und was nicht
 
-- ✔ 58 Tests unter Python 3.11, 3.12 und 3.13. 13 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 62 Tests unter Python 3.11, 3.12 und 3.13. 13 absichtlich eingebaute Programmfehler wurden alle erkannt.
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
 - ✘ **Nicht mit einem echten Sprachmodell getestet.** Die Ollama-Anbindung lief nur gegen einen Nachbau der Schnittstelle. Kleine Modelle werden vermutlich Anpassungen am Prompt brauchen.
 - ✘ Nicht unter Windows getestet, nur unter Linux.

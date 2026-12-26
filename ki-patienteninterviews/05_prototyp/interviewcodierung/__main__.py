@@ -8,7 +8,7 @@ from pathlib import Path
 from . import bericht
 from .codieren import codiere
 from .daten import Eingabefehler, lies_codebuch, lies_codierung, lies_transkripte, schreibe_vorlage
-from .modelle import FehlerPlatzhalter, Modellfehler, erzeuge_modell
+from .modelle import FehlerPlatzhalter, MitZwischenstand, Modellfehler, erzeuge_modell
 from .uebereinstimmung import gegen_konsens, stabilitaet, vergleiche
 
 BEISPIELE = Path(__file__).resolve().parent.parent / "beispiele"
@@ -61,10 +61,12 @@ def _codieren(a) -> int:
     laeufe = []
     for nr in range(1, a.laeufe + 1):
         modell = erzeuge_modell(a.modell, adresse=a.adresse, server_erlaubt=a.server_erlaubt)
+        if modell.ist_ki:
+            modell = MitZwischenstand(modell, Path(a.ausgabe) / "zwischenstand.jsonl")
         zeige = (lambda i, n, nr=nr: print(f"\r  Durchlauf {nr}: Abschnitt {i} von {n}", end="", flush=True)) if modell.ist_ki else None
         laeufe.append(codiere(transkripte, codebuch, modell, startwert=nr, fortschritt=zeige))
         if zeige:
-            print()
+            print(f" ({modell.uebernommen} aus dem Zwischenstand)" if modell.uebernommen else "")
     mengen = [l.als_mengen() for l in laeufe]
     vergleich = vergleiche(*menschen, mengen[0], einheiten, list(codebuch)) if menschen else None
     stabil = stabilitaet(mengen, list(codebuch)) if len(mengen) > 1 else None
