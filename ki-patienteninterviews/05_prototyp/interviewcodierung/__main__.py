@@ -178,6 +178,9 @@ def main(argumente: list[str] | None = None) -> int:
     except (Eingabefehler, Modellfehler, FileNotFoundError) as e:
         print(f"Fehler: {e}", file=sys.stderr)
         return 2
+    except PermissionError as e:
+        print(f"Fehler: Kein Zugriff auf {e.filename}. Ist die Datei noch in Excel oder Word geöffnet? Bitte schließen und noch einmal starten.", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

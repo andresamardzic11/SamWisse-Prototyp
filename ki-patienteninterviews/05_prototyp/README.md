@@ -15,7 +15,7 @@ python -m interviewcodierung demo
 python -m unittest discover -s tests -t .
 ```
 
-Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 112 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
+Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 118 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
 
 ## Mit eigenen Texten arbeiten
 
@@ -44,7 +44,7 @@ B: Alle sechs Monate gehe ich zur Kardiologin.
 python -m interviewcodierung vorlage --transkripte transkripte --ausgabe person1.csv
 ```
 
-In Excel die Spalte `codes` ausfüllen, zum Beispiel `K01, K05`. Leer heißt „geprüft, kein Code“. Fehlt eine Zeile, bricht das Programm ab. Regeln für schwierige Fälle stehen in der Codieranleitung (`07_startmaterial`).
+In Excel die Spalte `codes` ausfüllen, zum Beispiel `K01, K05`, und wieder als CSV speichern. Leer heißt „geprüft, kein Code“. Fehlt eine Zeile, bricht das Programm ab. Regeln für schwierige Fälle stehen in der Codieranleitung (`07_startmaterial`).
 
 **4. Die beiden Menschen vergleichen.** Zeigt, ob die Startbedingung erfüllt ist (Alpha mindestens 0,67), und schreibt eine Vorlage für den Konsens:
 
@@ -102,7 +102,7 @@ Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und 
 
 ## Was getestet ist und was nicht
 
-- ✔ 112 Tests unter Python 3.11, 3.12 und 3.13. 35 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 118 Tests unter Python 3.11, 3.12 und 3.13. 35 absichtlich eingebaute Programmfehler wurden alle erkannt.
 - ✔ Generalprobe in Studiengröße: 14 künstliche Interviews als PDF mit 707 Abschnitten, von der Umwandlung bis zum Bericht (mit Platzhalter).
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
 - ✔ Umwandlung: Zwölf mit Word-Bibliothek und LibreOffice erzeugte Dateien (mit Kopfzeilen, Zeilennummern, Zeitmarken, Tabellen) ergaben Wort für Wort den Ausgangstext.

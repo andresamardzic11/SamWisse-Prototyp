@@ -307,7 +307,12 @@ def wandle_um(pfad: str | Path) -> Umwandlung:
     elif endung == ".pdf":
         absaetze, werkzeug = lies_pdf(pfad, aenderungen, hinweise)
     else:
-        absaetze = pfad.read_text(encoding="utf-8-sig").splitlines()
+        roh = pfad.read_bytes()
+        try:
+            absaetze = roh.decode("utf-8-sig").splitlines()
+        except UnicodeDecodeError:
+            absaetze = roh.decode("cp1252", errors="replace").splitlines()
+            hinweise.append("Die Datei war nicht als UTF-8 gespeichert und wurde als alter Windows-Text gelesen. Bitte Umlaute prüfen.")
     fertig = []
     for a in absaetze:
         ohne = _ohne_zeitmarke(a).strip()

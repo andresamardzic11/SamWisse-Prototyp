@@ -85,8 +85,13 @@ def lies_transkript(pfad: str | Path, *, befragte=("B", "P"), interviewer=("I",)
     Zeilen mit # am Anfang sind Kommentare. Zeilen ohne Kürzel gehören zum vorigen Beitrag.
     """
     pfad = Path(pfad)
-    text = pfad.read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    try:
+        text = pfad.read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    except UnicodeDecodeError as e:
+        raise Eingabefehler(f"{pfad.name} ist nicht als UTF-8 gespeichert. Bitte zuerst den Befehl „umwandeln“ benutzen.") from e
     kennung = pfad.stem.removeprefix("KUENSTLICH_")
+    if kennung[:1].isdigit():            # Excel macht aus „3-012“ sonst ein Datum
+        kennung = "T" + kennung
     beitraege: list[list] = []          # [Sprecher, Start, Ende]
     pos, unbekannt, kommentare = 0, [], []
     for nr, zeile in enumerate(text.split("\n"), 1):
@@ -138,7 +143,13 @@ def lies_transkripte(pfade, **kw) -> list[Transkript]:
 
 
 def _lies_csv(pfad: str | Path) -> list[dict]:
-    with Path(pfad).open(encoding="utf-8-sig", newline="") as f:
+    """Liest auch Dateien, die ein deutsches Excel als einfaches CSV gespeichert hat (Zeichensatz Windows-1252)."""
+    try:
+        Path(pfad).read_text(encoding="utf-8-sig")
+        zeichensatz = "utf-8-sig"
+    except UnicodeDecodeError:
+        zeichensatz = "cp1252"
+    with Path(pfad).open(encoding=zeichensatz, newline="", errors="replace") as f:
         kopf = f.readline()
         f.seek(0)
         return list(csv.DictReader(f, delimiter=";" if kopf.count(";") >= kopf.count(",") else ","))
@@ -168,13 +179,14 @@ def lies_codierung(pfad: str | Path, einheiten: list[str], codebuch: dict[str, C
     Sonst würde eine vergessene Zeile wie eine Entscheidung gezählt.
     """
     codierung: dict[str, set[str]] = {}
+    kennungen = {c.casefold(): c for c in codebuch}
     for nr, z in enumerate(_lies_csv(pfad), 2):
         a = (z.get("abschnitt") or "").strip()
         if not a:
             continue
         if a in codierung:
             raise Eingabefehler(f"{Path(pfad).name}, Zeile {nr}: Abschnitt {a} kommt doppelt vor.")
-        codes = {c for c in re.split(r"[,\s|]+", (z.get("codes") or "").strip()) if c}
+        codes = {kennungen.get(c.casefold(), c) for c in re.split(r"[,;/\s|]+", (z.get("codes") or "").strip()) if c}
         if "?" in codes:
             raise Eingabefehler(f"{Path(pfad).name}, Zeile {nr}: Abschnitt {a} ist noch offen („?“). Bitte erst gemeinsam entscheiden.")
         falsch = codes - set(codebuch)
@@ -190,6 +202,11 @@ def lies_codierung(pfad: str | Path, einheiten: list[str], codebuch: dict[str, C
     return codierung
 
 
+def fuer_excel(text: str) -> str:
+    """Excel hält Text, der mit = + - oder @ beginnt, für eine Formel und zeigt einen Fehler. Ein Hochkomma verhindert das."""
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+
 def schreibe_vorlage(pfad: str | Path, transkripte: list[Transkript]) -> int:
     """Leeres Codierblatt für Menschen, mit denselben Abschnitten wie für die KI."""
     zeilen = 0
@@ -198,6 +215,6 @@ def schreibe_vorlage(pfad: str | Path, transkripte: list[Transkript]) -> int:
         w.writerow(["abschnitt", "frage", "text", "codes", "notiz"])
         for t in transkripte:
             for a in t.abschnitte:
-                w.writerow([a.id, a.frage, a.text, "", ""])
+                w.writerow([a.id, fuer_excel(a.frage), fuer_excel(a.text), "", ""])
                 zeilen += 1
     return zeilen

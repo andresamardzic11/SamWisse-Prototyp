@@ -14,9 +14,17 @@ OFFEN = ("www.qualitative-research.net", "aclanthology.org", "www.qualiservice.o
 _ncbi = threading.Lock()
 
 
-def hole(url: str, zeit: int = 60) -> bytes:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "linkpruefung/1.0"}), timeout=zeit) as r:
-        return r.read(200_000)
+def hole(url: str, zeit: int = 30, versuche: int = 3) -> bytes:
+    """Lädt eine Seite. Zeitüberschreitungen und Serverfehler werden zweimal wiederholt, "nicht gefunden" nicht."""
+    for rest in range(versuche - 1, -1, -1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "linkpruefung/1.0"}), timeout=zeit) as r:
+                return r.read(200_000)
+        except (urllib.error.URLError, OSError) as e:
+            if not rest or (isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429):
+                raise
+            time.sleep(3)
+    raise OSError("nicht erreichbar")
 
 
 def pruefe(url: str, alle: bool) -> tuple[str, str]:

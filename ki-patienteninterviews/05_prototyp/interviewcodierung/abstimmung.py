@@ -9,7 +9,7 @@ import csv
 from pathlib import Path
 
 from .bericht import prozentzahl, zahl
-from .daten import Code, Transkript
+from .daten import Code, Transkript, fuer_excel
 from .uebereinstimmung import Codierung, _mittel, cohen_kappa, gwet_ac1, krippendorff_alpha, prozent, vierfelder
 
 STARTBEDINGUNG = 0.67        # ab hier darf die Studie laut Plan beginnen
@@ -56,5 +56,5 @@ def schreibe_abstimmung(ordner: str | Path, transkripte: list[Transkript], codeb
         for t in transkripte:
             for a in t.abschnitte:
                 x, y = (", ".join(sorted(m[a.id])) for m in (m1, m2))
-                w.writerow([a.id, a.frage, a.text, x, y, x if x == y else OFFEN, ""])
+                w.writerow([a.id, fuer_excel(a.frage), fuer_excel(a.text), x, y, x if x == y else OFFEN, ""])
     return ordner / "bericht.md", e
