@@ -54,4 +54,5 @@ Literaturtabelle mit wörtlichen Belegen, Studienplan, Codebuch-Entwurf, Codiera
 - Shanwetter Levit et al. 2026: hebräische Patienteninterviews, KI–Mensch κ = 0,71 ([Artikel](https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/))
 - Bang et al. 2026: nur 68 % der KI-Zitate wörtlich ([Artikel](https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/))
 - Schork & Dippelhofer 2026: deutscher Methodenvergleich ([Preprint](https://zenodo.org/records/22980973))
+- Zhang et al. 2024 und Yi et al. 2025: Nummern statt freier Zitate als Beleg ([Preprint 1](https://arxiv.org/abs/2409.02897), [Preprint 2](https://arxiv.org/abs/2506.23998))
 - Rink et al. 2025: Datengrundlage ChroMo ([Artikel](https://pmc.ncbi.nlm.nih.gov/articles/PMC12688143/))
