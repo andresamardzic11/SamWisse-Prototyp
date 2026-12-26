@@ -1,13 +1,12 @@
 ﻿link;ergebnis;titel_oder_hinweis;kommt_vor_in
-https://zenodo.org/records/24582265;Fehler;The read operation timed out;02_urteil/urteil_forschungsluecke.md, 03_daten/belege_daten.csv, 04_studienplan/studienplan.md, 05_prototyp/README.md, 06_mails/Mailentwuerfe.md, bericht/bericht.html
 https://aclanthology.org/2024.nlp4dh-1.41.pdf;geprüft;PDF vorhanden;01_forschungsstand/belege.csv
 https://aclanthology.org/2024.nlp4dh-1.41/;geprüft;Exploring Large Language Models for Qualitative Data Analysis - ACL Anthology;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
 https://arxiv.org/abs/2309.17147;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
 https://arxiv.org/abs/2403.06607;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
 https://arxiv.org/abs/2404.08488;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
-https://arxiv.org/abs/2409.02897;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
+https://arxiv.org/abs/2409.02897;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, 07_startmaterial/1_Expose.md, bericht/bericht.html
 https://arxiv.org/abs/2506.14634;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, bericht/bericht.html
-https://arxiv.org/abs/2506.23998;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
+https://arxiv.org/abs/2506.23998;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, 07_startmaterial/1_Expose.md
 https://arxiv.org/abs/2601.14478;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
 https://arxiv.org/abs/2605.00922;geprüft;PDF vorhanden;02_urteil/belege_urteil.csv, 02_urteil/urteil_forschungsluecke.md, 04_studienplan/studienplan.md
 https://arxiv.org/abs/2606.07130;geprüft;PDF vorhanden;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
@@ -89,6 +88,7 @@ https://zenodo.org/records/17415476;geprüft;Transcripts interview study publica
 https://zenodo.org/records/17880631;geprüft;Transcripts interview study publication: Monitoring routines for people with chronic conditions: Motivations, experiences and perspectives of physicians from different specialties - a qualitative interview study;03_daten/belege_daten.csv
 https://zenodo.org/records/21108082;geprüft;Inductive Coding with LLMs;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv
 https://zenodo.org/records/22980973;geprüft;Mensch und Maschine als Kodierende: Reliabilität eines großen Sprachmodells in der qualitativen Inhaltsanalyse studentischer Hochschulvorstellungen;01_forschungsstand/belege.csv, 01_forschungsstand/studientabelle.csv, 07_startmaterial/1_Expose.md, bericht/bericht.html
+https://zenodo.org/records/24582265;geprüft;QualiPilot: Software for the local use of AI in qualitative research;02_urteil/urteil_forschungsluecke.md, 03_daten/belege_daten.csv, 04_studienplan/studienplan.md, 05_prototyp/README.md, 06_mails/Mailentwuerfe.md, bericht/bericht.html
 https://zenodo.org/records/6673833;geprüft;Viral Communication: Trajectories of Experience through the Pandemic - A Qualitative Longitudinal Dataset;03_daten/belege_daten.csv
 https://zenodo.org/records/7773846;geprüft;From Good Science to Good Practice: An Implementation Evaluation of a Home-based Exercise Intervention for COPD Patients;03_daten/belege_daten.csv
 https://zenodo.org/records/8329740;geprüft;Forschungsprojekt: Digitalisierung, Klassifikationen und Gesundheits-Apps. Dataset A - Transcript of interviews with health app users and developers;03_daten/belege_daten.csv, 03_daten/datenquellen.md
