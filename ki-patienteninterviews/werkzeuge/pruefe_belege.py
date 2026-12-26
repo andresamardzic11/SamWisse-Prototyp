@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prüft jedes Zitat aus belege.csv wörtlich am Original.
+"""Prüft alle Zitate aus den Dateien belege*.csv wörtlich am Original.
 
 Die Volltexte kommen aus den offiziellen offenen Archiven:
   - PubMed Central  (NCBI-Datensatz bei Amazon Web Services)
@@ -15,8 +15,8 @@ und typografische Varianten (z. B. gerade oder geschwungene Anführungszeichen).
 """
 import csv, json, pathlib, re, subprocess, sys, unicodedata, urllib.parse, urllib.request
 
-ORDNER = pathlib.Path(__file__).resolve().parent
-CACHE = ORDNER / ".volltexte"      # wird nicht mit gespeichert (siehe .gitignore)
+ORDNER = pathlib.Path(__file__).resolve().parent.parent
+CACHE = ORDNER / "werkzeuge" / ".volltexte"      # wird nicht mit gespeichert (siehe .gitignore)
 
 
 def lade(url: str) -> bytes:
@@ -68,8 +68,13 @@ def vergleichsform(text: str) -> str:
 
 def main() -> int:
     neu = "--neu" in sys.argv
-    zeilen = list(csv.DictReader((ORDNER / "belege.csv").open(encoding="utf-8-sig"), delimiter=";"))
-    texte, fehler, gefunden = {}, [], 0
+    zeilen = []
+    for datei in sorted(ORDNER.glob("0*/belege*.csv")):
+        with datei.open(encoding="utf-8-sig") as f:
+            for z in csv.DictReader(f, delimiter=";"):
+                z["datei"] = datei.name
+                zeilen.append(z)
+    texte, fehler, gefunden = {}, [], {}
     for z in zeilen:
         k = z["kennung"]
         if k not in texte:
@@ -81,12 +86,15 @@ def main() -> int:
         if texte[k] is None:
             fehler.append((z, "Quelle nicht ladbar"))
         elif vergleichsform(z["zitat_original"]) in texte[k]:
-            gefunden += 1
+            gefunden[z["datei"]] = gefunden.get(z["datei"], 0) + 1
         else:
             fehler.append((z, "Zitat nicht wörtlich gefunden"))
-    print(f"{gefunden} von {len(zeilen)} Zitaten wörtlich gefunden; {len(texte)} Quellen geöffnet.")
+    for name in sorted({z["datei"] for z in zeilen}):
+        gesamt = sum(1 for z in zeilen if z["datei"] == name)
+        print(f"{name}: {gefunden.get(name, 0)} von {gesamt} Zitaten wörtlich gefunden")
+    print(f"{len([t for t in texte.values() if t])} Quellen geöffnet, {len(fehler)} Fehler")
     for z, grund in fehler:
-        print(f"FEHLER  Studie {z['studie']} ({z['kennung']}): {grund}: {z['zitat_original'][:90]}")
+        print(f"FEHLER  {z['quelle']} ({z['kennung']}): {grund}: {z['zitat_original'][:90]}")
     return 1 if fehler else 0
 
 
