@@ -15,7 +15,7 @@ python -m interviewcodierung demo
 python -m unittest discover -s tests -t .
 ```
 
-Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 123 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
+Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 125 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
 
 ## Mit eigenen Texten arbeiten
 
@@ -59,7 +59,7 @@ In `konsens_vorlage.csv` ist alles ausgefüllt, wo beide gleich codiert haben. O
 
 ```
 python -m interviewcodierung codieren --transkripte transkripte --codebuch codebuch.csv ^
-    --modell ollama:llama3.2:3b --laeufe 3 ^
+    --modell ollama:llama3.2:3b ^
     --mensch1 person1.csv --mensch2 person2.csv --konsens konsens.csv --ausgabe ergebnisse
 ```
 
@@ -69,6 +69,7 @@ Das `^` am Zeilenende gilt für Windows, unter Linux und macOS ist es `\`. Brich
 |---|---|
 | `--zitate satz` | Das Modell nennt nur Satznummern, den Wortlaut setzt das Programm ein. Falsche Zitate sind damit ausgeschlossen |
 | `--ohne-beispiele` | Ankerbeispiele aus dem Codebuch werden nicht mitgeschickt |
+| `--laeufe 3 --temperatur 0,7` | Zeigt, wie stabil das Modell ist: drei Durchläufe, bei denen die Antworten schwanken dürfen. Bitte in einen eigenen Ordner schreiben. Für das Ergebnis genügt ein Durchlauf mit Temperatur 0 (Standard) |
 | `--kontext 8192` | Mehr Platz für lange Codebücher (Standard: 4096 Token). Reicht der Platz nicht, meldet sich das Programm |
 
 **6. Zwei Läufe gegenüberstellen,** zum Beispiel freie Zitate und Satznummern:
@@ -104,7 +105,7 @@ Belegt das Modell einen Code mit mehreren Zitaten, wird jedes geprüft. Für die
 
 ## Was getestet ist und was nicht
 
-- ✔ 123 Tests unter Python 3.11, 3.12 und 3.13. 46 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 125 Tests unter Python 3.11, 3.12 und 3.13. 48 absichtlich eingebaute Programmfehler wurden alle erkannt.
 - ✔ Generalprobe in Studiengröße: 14 künstliche Interviews als PDF mit 707 Abschnitten, von der Umwandlung bis zum Bericht (mit Platzhalter).
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
 - ✔ Umwandlung: Zwölf mit Word-Bibliothek und LibreOffice erzeugte Dateien (mit Kopfzeilen, Zeilennummern, Zeitmarken, Tabellen) ergaben Wort für Wort den Ausgangstext.

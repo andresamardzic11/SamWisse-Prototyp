@@ -188,6 +188,27 @@ class Ollama(unittest.TestCase):
         with self.assertRaisesRegex(Modellfehler, "Fassung ohne Denkmodus"):
             codiere([T], CODEBUCH, self.modell)
 
+    def test_temperatur(self):
+        _Nachbau.antwort = {"message": {"content": '{"codes": []}'}}
+        for wert in ("0", "0,7"):
+            with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["codieren", "--transkripte", str(BEISPIELE), "--codebuch", str(BEISPIELE / "KUENSTLICH_codebuch.csv"), "--modell",
+                                       "ollama:testmodell", "--adresse", self.modell.adresse, "--laeufe", "2", "--temperatur", wert, "--ausgabe", d]), 0)
+        self.assertEqual({a["options"]["temperature"] for _, a in _Nachbau.empfangen}, {0.0, 0.7})
+        with contextlib.redirect_stderr(io.StringIO()) as fehler, self.assertRaises(SystemExit):
+            main(["codieren", "--transkripte", "x", "--codebuch", "y", "--ausgabe", "z", "--temperatur", "heiß"])
+        self.assertIn("Zahl von 0 bis 2", fehler.getvalue())
+
+    def test_hinweis_zur_stabilitaet(self):
+        lauf = codiere([T], CODEBUCH, StichwortPlatzhalter())
+        lauf.ist_ki = True
+        for temperatur, erwartet in ((0.0, True), (0.7, False)):
+            lauf.steckbrief = {"temperatur": temperatur}
+            with tempfile.TemporaryDirectory() as d:
+                text = schreibe(d, [T], CODEBUCH, [lauf, lauf], stabil=1.0).read_text(encoding="utf-8")      # auch ohne Vergleich mit Menschen
+            self.assertIn("mit sich selbst über 2 Durchläufe (Kappa): 1,00", text)
+            self.assertEqual("Bei Temperatur 0 sind Wiederholungen fast immer gleich" in text, erwartet)
+
     def test_zu_langes_codebuch_wird_gemeldet(self):
         _Nachbau.antwort = {"message": {"content": '{"codes": []}'}, "prompt_eval_count": 3200}
         with self.assertRaisesRegex(Modellfehler, "3200 Token.*--kontext"):

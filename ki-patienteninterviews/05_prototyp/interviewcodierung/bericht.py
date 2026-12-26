@@ -107,8 +107,6 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
               f"- Unterschied im Kappa (Modell–Mensch minus Mensch–Mensch): {zahl(v.unterschied)}, 95-%-Bereich: {bereich}",
               f"- Vorab festgelegte Entscheidung: **{v.entscheidung}**"]
         z += [f"- Hinweis: {h}" for h in v.hinweise]
-        if stabil is not None:
-            z.append(f"- Stabilität des Modells über {len(laeufe)} Durchläufe (Kappa): {zahl(stabil)}")
         z += ["", "### Je Code", "", "| Code | Name | M1 | M2 | Modell | κ M1–M2 | κ Mo–M1 | κ Mo–M2 | AC1 M1–M2 | AC1 Mo–M1 | AC1 Mo–M2 |",
               "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         paare = list(v.mittel)
@@ -118,6 +116,12 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
             z.append(f"| {c}{stern} | {codebuch[c].name} | {j['mensch1']} | {j['mensch2']} | {j['modell']} | "
                      + " | ".join(zahl(j[p]["kappa"]) for p in paare) + " | " + " | ".join(zahl(j[p]["ac1"]) for p in paare) + " |")
         z += ["", "M1, M2 = Mensch 1 und 2, Mo = Modell. \\* zu selten, zählt nicht im Mittelwert. – = nicht berechenbar.", ""]
+
+    if stabil is not None:
+        z += ["## Stabilität", "", f"Übereinstimmung des Modells mit sich selbst über {len(laeufe)} Durchläufe (Kappa): {zahl(stabil)}."]
+        if lauf.ist_ki and lauf.steckbrief.get("temperatur") == 0:
+            z.append("Bei Temperatur 0 sind Wiederholungen fast immer gleich. Aussagekräftig ist die Stabilität erst, wenn die Antworten schwanken dürfen (`--temperatur 0,7`).")
+        z.append("")
 
     if konsens:
         z += ["## Modell gegen Konsens der Menschen", "", "| Code | Name | Konsens | Modell | Trefferquote | Genauigkeit | F1 |", "|---|---|---:|---:|---:|---:|---:|"]

@@ -23,6 +23,16 @@ def _liste(text: str) -> tuple[str, ...]:
     return tuple(x.strip() for x in text.split(",") if x.strip())
 
 
+def _temperatur(text: str) -> float:
+    try:
+        wert = float(text.replace(",", "."))
+    except ValueError:
+        wert = -1.0
+    if not 0 <= wert <= 2:
+        raise argparse.ArgumentTypeError(f"„{text}“ geht nicht. Bitte eine Zahl von 0 bis 2, zum Beispiel 0 oder 0,7.")
+    return wert
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m interviewcodierung", description="Interviews codieren, Zitate prüfen, Übereinstimmung berechnen")
     u = p.add_subparsers(dest="befehl", required=True)
@@ -61,6 +71,8 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--konsens", help="gemeinsame Codierung nach der Besprechung")
     c.add_argument("--ausgabe", required=True, help="Ordner für Bericht und Tabellen")
     c.add_argument("--adresse", help="Adresse von Ollama (Standard: eigener Rechner)")
+    c.add_argument("--temperatur", type=_temperatur, default=0.0,
+                   help="0 = immer dieselbe Antwort (Standard, für das Ergebnis); 0,7 = Antworten schwanken (für die Stabilität)")
     c.add_argument("--kontext", type=int, help="so viele Token sieht das Modell höchstens (Standard: 4096); größer braucht mehr Speicher")
     c.add_argument("--server-erlaubt", action="store_true", help="Daten dürfen an einen anderen Rechner gehen (nur nach Freigabe)")
 
@@ -114,7 +126,7 @@ def _codieren(a) -> int:
     laeufe, einstellung = [], Einstellung(a.zitate, not a.ohne_beispiele)
     beginn, neu = time.perf_counter(), 0
     for nr in range(1, a.laeufe + 1):
-        modell = erzeuge_modell(a.modell, adresse=a.adresse, server_erlaubt=a.server_erlaubt, kontext=a.kontext)
+        modell = erzeuge_modell(a.modell, adresse=a.adresse, server_erlaubt=a.server_erlaubt, kontext=a.kontext, temperatur=a.temperatur)
         if modell.ist_ki:
             modell = MitZwischenstand(modell, Path(a.ausgabe) / "zwischenstand.jsonl")
         zeige = (lambda i, n, nr=nr: print(f"\r  Durchlauf {nr}: Abschnitt {i} von {n}", end="", flush=True)) if modell.ist_ki else None

@@ -228,12 +228,13 @@ class MitZwischenstand:
         return antwort
 
 
-def erzeuge_modell(bezeichnung: str, *, adresse: str | None = None, server_erlaubt: bool = False, kontext: int | None = None) -> Modell:
+def erzeuge_modell(bezeichnung: str, *, adresse: str | None = None, server_erlaubt: bool = False, kontext: int | None = None,
+                   temperatur: float = 0.0) -> Modell:
     if bezeichnung == "platzhalter":
         return StichwortPlatzhalter()
     if bezeichnung == "platzhalter-fehler":
         return FehlerPlatzhalter()
     if re.fullmatch(r"ollama:.+", bezeichnung):
-        extra = {k: w for k, w in (("adresse", adresse), ("kontext", kontext)) if w}
+        extra = {k: w for k, w in (("adresse", adresse), ("kontext", kontext), ("temperatur", temperatur)) if w}
         return OllamaModell(bezeichnung.split(":", 1)[1], server_erlaubt=server_erlaubt, **extra)
     raise Modellfehler(f"Unbekanntes Modell „{bezeichnung}“. Möglich: platzhalter, platzhalter-fehler, ollama:<name>.")
