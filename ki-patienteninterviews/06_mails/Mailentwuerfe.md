@@ -1,6 +1,6 @@
 # Mailentwürfe
 
-**Nicht abgesendet.** Vor dem Senden die Angaben in eckigen Klammern ausfüllen und mit der betreuenden Person abstimmen. Beide Adressen sind öffentlich als Kontakt angegeben und an der Quelle geprüft.
+**Nicht abgesendet.** Vor dem Senden die Angaben in eckigen Klammern ausfüllen und mit der betreuenden Person abstimmen. Die Adressen in Mail 1 und 2 sind öffentlich als Kontakt angegeben und an der Quelle geprüft.
 
 ---
 
@@ -52,8 +52,38 @@ Vielen Dank und freundliche Grüße
 
 ---
 
+## 3. An eine mögliche Betreuung an deiner Hochschule
+
+**An:** [Name, Fachgebiet]
+**Betreff:** Anfrage: Betreuung einer Arbeit zu KI und Patienteninterviews
+**Anhang:** Exposé (zwei Seiten)
+
+Guten Tag [Name],
+
+ich studiere Wirtschaftsinformatik im [Zahl]. Semester und suche eine Betreuung für meine [Bachelorarbeit / Masterarbeit / Projektarbeit].
+
+Mein Thema: Wie gut wenden lokal betriebene Sprachmodelle ein festes Codebuch auf deutsche Patienteninterviews an, verglichen mit zwei Menschen, und stimmen die Zitate, die sie angeben?
+
+Literaturübersicht, Studienplan, Codebuch-Entwurf und ein getestetes Programm sind vorbereitet. Die Interviews sind bereits veröffentlicht. Ich lade sie erst herunter, wenn das Projektteam zugestimmt hat.
+
+Drei Dinge fehlen mir noch:
+
+1. Ihre Einschätzung, ob Frage und Umfang für die Arbeit passen
+2. eine zweite Person mit Erfahrung in qualitativer Forschung, die etwa 60 Stunden mitcodiert
+3. der richtige Weg zu Datenschutz und Ethikkommission
+
+Das Exposé hängt an. Hätten Sie in den nächsten Wochen 20 Minuten für ein Gespräch?
+
+Vielen Dank und freundliche Grüße
+[Name]
+[Studiengang, Hochschule]
+
+---
+
 *Hinweise für dich:*
 
-- *Mail 1 zuerst senden. Die Antwort entscheidet, ob die Hauptquelle nutzbar ist.*
+- *Reihenfolge: Zuerst Mail 3, dann Mail 1. Mail 1 nennt deine Betreuung, das wirkt verlässlicher. Findest du bis Mitte Januar niemanden, schick Mail 1 trotzdem ab und lass diese Zeile weg.*
+- *Von der Antwort auf Mail 1 hängt ab, ob die Hauptquelle nutzbar ist.*
+- *Für Mail 3 passt ein Fachgebiet der Wirtschaftsinformatik mit Schwerpunkt KI oder Gesundheit. Eine zweite codierende Person findest du eher in Pflege, Gesundheitswissenschaften, Soziologie oder Psychologie, auch an einer anderen Hochschule.*
 - *Die Adresse in Mail 2 steht als Kontakt im [Zenodo-Eintrag zu QualiPilot](https://zenodo.org/records/24582265). Kommt keine Antwort, schreib an PD Dr. Leonard Fehring, Kontaktperson für den Review und die Leitlinie COREQ+LLM: leonard.fehring@uni-wh.de.*
 - *Lehnt ChroMo ab, sind die nächsten Kontakte: Anja Frei, Universität Zürich, für die [COPD-Interviews](https://doi.org/10.5281/zenodo.7773846) und felix.gabathuler@uzh.ch für DIPEx Schweiz ([Artikel](https://pmc.ncbi.nlm.nih.gov/articles/PMC13068697/)). Mail 1 lässt sich dafür leicht anpassen.*

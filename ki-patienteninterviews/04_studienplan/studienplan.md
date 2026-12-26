@@ -3,7 +3,7 @@ title: "Studienplan"
 subtitle: "Wie gut wenden lokale Sprachmodelle ein Codebuch auf deutsche Patienteninterviews an, verglichen mit zwei Menschen?"
 ---
 
-Stand: 26.12.2026 · Entwurf · Nummern in Klammern verweisen auf die Studientabelle
+Stand: 26.12.2026 · Entschieden sind Frage, Datenquelle (ChroMo) und die Suche nach einer zweiten Person. Alles andere bleibt Entwurf, bis es in Woche 6 eingefroren wird. · Nummern in Klammern verweisen auf die Studientabelle
 
 ## 1. Worum es geht
 
@@ -165,7 +165,7 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 |---|---|
 | ChroMo-Team oder Datenschutz lehnt ab | Reserve: COPD-Interviews aus Zürich, DIPEx Schweiz, notfalls eigene Interviews |
 | Die Gruppe in Witten/Herdecke plant dasselbe | Zusammenarbeit anbieten oder den Schwerpunkt auf Zitattreue legen |
-| Zöllner et al. haben Patientendaten und Zitattreue bereits untersucht | Schwerpunkt auf Zitattreue und Streitfälle legen |
+| Zöllner et al. haben Patientendaten und Zitattreue bereits untersucht | Schwerpunkt auf den Vergleich mit Satznummern (Frage 4) und die Blindprüfung der Streitfälle (Frage 3) legen |
 | Menschen erreichen beim Abstimmen kein α von 0,67 | Codebuch auf 6–8 Codes verkleinern |
 | Keine zweite codierende Person | **Nicht starten.** Ohne menschlichen Vergleichswert fehlt der Kern der Studie |
 

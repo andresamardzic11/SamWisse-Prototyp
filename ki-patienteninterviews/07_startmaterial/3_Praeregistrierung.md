@@ -35,7 +35,7 @@ Alles Weitere gilt als Erkundung und wird so gekennzeichnet.
 
 | | Modell 1 | Modell 2 | Modell 3 |
 |---|---|---|---|
-| Name und Größe | [z. B. Llama 3.2 3B] | [z. B. Llama 3.1 8B] | [falls Rechner vorhanden] |
+| Name und Größe | Llama 3.2 3B | Llama 3.1 8B | [größeres Modell, falls ein Rechner der Hochschule bereitsteht] |
 | Prüfsumme (aus dem Bericht) | [ ] | [ ] | [ ] |
 | Komprimierung, Ollama-Version | [ ] | [ ] | [ ] |
 

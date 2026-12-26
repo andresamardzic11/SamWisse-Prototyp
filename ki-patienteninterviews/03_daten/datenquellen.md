@@ -6,7 +6,7 @@ Stand: 26.12.2026. Es wurden **keine Interviews heruntergeladen**, nur Beschreib
 
 ## Kurz gesagt
 
-1. **Beste Quelle: ChroMo (Uni Erlangen-Nürnberg und Uni Marburg).** 14 deutsche Patienteninterviews liegen offen auf Zenodo, dazu gibt es eine veröffentlichte Codeliste. Kein Antrag nötig.
+1. **Beste Quelle, am 26.12.2026 gewählt: ChroMo (Uni Erlangen-Nürnberg und Uni Marburg).** 14 deutsche Patienteninterviews liegen offen auf Zenodo, dazu gibt es eine veröffentlichte Codeliste. Kein Antrag nötig.
 2. **Schnelle Erweiterung: HOMEX (Uni Zürich).** Neun offene Interviews mit Menschen mit der Lungenkrankheit COPD. Auch hier kein Antrag nötig.
 3. **Beste Reserve auf Anfrage: DIPEx Schweiz.** Längere, persönlichere Erzählungen, Zusage offen.
 4. **krankheitserfahrungen.de** verbietet Speichern und Kopieren ohne schriftliche Genehmigung. Das geht nur in Zusammenarbeit mit dem Projektteam.
