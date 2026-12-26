@@ -233,6 +233,9 @@ class Bedienung(unittest.TestCase):
                 self.assertIn("nicht entscheidbar", bericht)
                 self.assertTrue(json.loads((Path(d) / unter / "ergebnis.json").read_text(encoding="utf-8"))["kuenstliche_daten"])
                 self.assertTrue((Path(d) / unter / "codierungen.csv").exists())
+            fehlerbericht = (Path(d) / "platzhalter_mit_fehlern" / "bericht.md").read_text(encoding="utf-8")
+            self.assertRegex(fehlerbericht, r"Nicht wörtlich: 13 von 28 \(46,4 %\)\.\*\* 95-%-Bereich: \d+,\d % bis \d+,\d %\. Bei nur 3 Interviews")
+            self.assertNotIn("Bei nur 3 Interviews ist dieser Bereich", (Path(d) / "platzhalter" / "bericht.md").read_text(encoding="utf-8"))      # keine Fehler, kein Bereich
 
     def test_vorlage_ueberschreibt_nichts(self):
         with tempfile.TemporaryDirectory() as d:

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .codieren import Codierlauf
 from .daten import Code, Transkript
-from .uebereinstimmung import Vergleich
+from .uebereinstimmung import MINDESTENS_INTERVIEWS, Vergleich, anteil_bereich
 from .zitate import GELTEN_ALS_WOERTLICH, KLASSEN, UMLAUTE
 
 BESCHRIFTUNG = {"woertlich": "wörtlich", "schreibweise": "nur Schreibweise anders", "gekuerzt": "gekürzt",
@@ -67,7 +67,16 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
 
     z += ["## Zitatprüfung", "", "| Klasse | Anzahl | Anteil |", "|---|---:|---:|"]
     z += [f"| {BESCHRIFTUNG[k]} | {zaehlung[k]} | {anteil(zaehlung[k], n)} |" for k in KLASSEN]
-    z += ["", f"**Nicht wörtlich: {n - woertlich} von {n} ({anteil(n - woertlich, n)}).**"]
+    falsch_ids = [c.abschnitt for c in lauf.codierungen if c.pruefung.klasse not in GELTEN_ALS_WOERTLICH]
+    alle_ids = [c.abschnitt for c in lauf.codierungen]
+    kennungen = [{a.id for a in t.abschnitte} for t in transkripte]
+    unsicher = anteil_bereich([(sum(i in k for i in falsch_ids), sum(i in k for i in alle_ids)) for k in kennungen]) if falsch_ids else None
+    zeile = f"**Nicht wörtlich: {n - woertlich} von {n} ({anteil(n - woertlich, n)}).**"
+    if unsicher:
+        zeile += f" 95-%-Bereich: {prozentzahl(unsicher[0])} bis {prozentzahl(unsicher[1])}."
+        if len(transkripte) < MINDESTENS_INTERVIEWS:
+            zeile += f" Bei nur {len(transkripte)} Interviews ist dieser Bereich nicht verlässlich."
+    z += ["", zeile]
     if umlaute := sum(c.pruefung.fundstelle == UMLAUTE for c in lauf.codierungen):
         z += ["", f"Bei {umlaute} davon stimmen nur Umlaute nicht (zum Beispiel „ö“ statt „ü“). Das ist eher ein technischer Fehler als ein erfundenes Zitat."]
     if satznummern:
@@ -122,6 +131,6 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
                 w.writerow([nr, c.abschnitt, c.code, c.zitat, p.klasse, p.aehnlichkeit, p.start if p.start is not None else "",
                             p.ende if p.ende is not None else "", p.fundstelle, "ja" if p.kurz else ""])
     roh = {"kuenstliche_daten": any(t.kuenstlich for t in transkripte), "ist_ki": lauf.ist_ki, "laeufe": [asdict(l) for l in laeufe],
-           "vergleich": asdict(vergleich) if vergleich else None, "gegen_konsens": konsens, "stabilitaet": stabil}
+           "vergleich": asdict(vergleich) if vergleich else None, "gegen_konsens": konsens, "stabilitaet": stabil, "bereich_falsche_zitate": unsicher}
     (ordner / "ergebnis.json").write_text(json.dumps(roh, ensure_ascii=False, indent=1), encoding="utf-8")
     return ordner / "bericht.md"

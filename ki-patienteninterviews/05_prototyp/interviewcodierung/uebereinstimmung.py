@@ -182,6 +182,22 @@ def gegen_konsens(konsens: Codierung, modell: Codierung, codes: list[str]) -> di
     return ergebnis
 
 
+def anteil_bereich(je_interview: list[tuple[int, int]], ziehungen: int = 2000, startwert: int = 1) -> tuple[float, float] | None:
+    """95-%-Bereich für einen Anteil, zum Beispiel falscher Zitate. Erwartet je Interview (falsche, alle).
+
+    Wie beim Kappa werden ganze Interviews neu gezogen: Fehler häufen sich oft bei einzelnen Personen.
+    """
+    if len(je_interview) < 2 or not sum(n for _, n in je_interview):
+        return None
+    zufall, werte = random.Random(startwert), []
+    for _ in range(ziehungen):
+        auswahl = zufall.choices(je_interview, k=len(je_interview))
+        if n := sum(x[1] for x in auswahl):
+            werte.append(sum(x[0] for x in auswahl) / n)
+    werte.sort()
+    return werte[int(0.025 * (len(werte) - 1))], werte[int(round(0.975 * (len(werte) - 1)))]
+
+
 def stabilitaet(laeufe: list[Codierung], codes: list[str]) -> float | None:
     """Mittleres Kappa zwischen mehreren Durchläufen desselben Modells, über Codes, die mindestens einmal vorkommen."""
     werte = []

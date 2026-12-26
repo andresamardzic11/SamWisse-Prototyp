@@ -23,7 +23,7 @@
 | nicht gefunden | 3 | 10,7 % |
 | kein Zitat angegeben | 2 | 7,1 % |
 
-**Nicht wörtlich: 13 von 28 (46,4 %).**
+**Nicht wörtlich: 13 von 28 (46,4 %).** 95-%-Bereich: 44,4 % bis 50,0 %. Bei nur 3 Interviews ist dieser Bereich nicht verlässlich.
 
 Ein Zitat hat weniger als drei Wörter. So kurze Stellen finden sich leicht zufällig, bitte von Hand prüfen.
 

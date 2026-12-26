@@ -31,7 +31,7 @@ def _parser() -> argparse.ArgumentParser:
         q.add_argument("--transkripte", nargs="+", required=True, help="Textdateien oder Ordner")
         q.add_argument("--befragte", type=_liste, default=("B", "P"), help="Sprecherkürzel der befragten Person (Standard: B,P)")
         q.add_argument("--interviewer", type=_liste, default=("I",), help="Sprecherkürzel der Interviewenden (Standard: I)")
-        q.add_argument("--max-woerter", type=int, default=120, help="längere Beiträge werden am Satzende geteilt")
+        q.add_argument("--max-woerter", type=int, default=120, help="längere Beiträge werden am Satzende geteilt (Standard: 120)")
 
     w = u.add_parser("umwandeln", help="Transkripte aus Word, RTF oder PDF in Textdateien umwandeln")
     w.add_argument("--eingabe", nargs="+", required=True, help=f"Dateien oder Ordner ({', '.join(FORMATE)})")

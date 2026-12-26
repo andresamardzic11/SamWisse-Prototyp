@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from interviewcodierung.uebereinstimmung import (cohen_kappa, gegen_konsens, gwet_ac1, krippendorff_alpha, prozent, stabilitaet,
+from interviewcodierung.uebereinstimmung import (anteil_bereich, cohen_kappa, gegen_konsens, gwet_ac1, krippendorff_alpha, prozent, stabilitaet,
                                                  treffer_genauigkeit_f1, vergleiche, vierfelder)
 
 
@@ -93,6 +93,16 @@ class Gesamtvergleich(unittest.TestCase):
         v = vergleiche({"a": {"X"}}, {"a": set()}, {"a": set()}, {"a": "T1"}, ["X"], ziehungen=10)
         self.assertEqual(v.entscheidung, "nicht entscheidbar")
         self.assertIsNone(v.unterschied)
+
+    def test_bereich_fuer_den_anteil_falscher_zitate(self):
+        self.assertEqual(anteil_bereich([(5, 10)] * 12), (0.5, 0.5))                 # überall gleich viele Fehler
+        self.assertEqual(anteil_bereich([(0, 10), (10, 10)]), (0.0, 1.0))            # alles bei einer Person
+        self.assertIsNone(anteil_bereich([(3, 10)]))
+        self.assertIsNone(anteil_bereich([(0, 0), (0, 0)]))
+        verteilt = anteil_bereich([(2, 10)] * 6 + [(4, 10)] * 6)
+        gehaeuft = anteil_bereich([(0, 10)] * 8 + [(9, 10)] * 4)                     # gleicher Anteil von 0,3, aber gehäuft
+        self.assertTrue(verteilt[0] < 0.3 < verteilt[1])
+        self.assertGreater(gehaeuft[1] - gehaeuft[0], 2 * (verteilt[1] - verteilt[0]))
 
     def test_tafel_konsens_stabilitaet(self):
         a, b = {"1": {"X"}, "2": set(), "3": {"X"}}, {"1": {"X"}, "2": {"X"}, "3": set()}
