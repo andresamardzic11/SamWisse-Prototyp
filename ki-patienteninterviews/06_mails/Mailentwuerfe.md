@@ -1,6 +1,6 @@
 # Mailentwürfe
 
-**Nicht abgesendet.** Vor dem Senden die Angaben in eckigen Klammern ausfüllen und mit der betreuenden Person abstimmen. Beide Adressen stehen als Kontakt in den geöffneten Fachartikeln.
+**Nicht abgesendet.** Vor dem Senden die Angaben in eckigen Klammern ausfüllen und mit der betreuenden Person abstimmen. Beide Adressen sind öffentlich als Kontakt angegeben und an der Quelle geprüft.
 
 ---
 
@@ -27,12 +27,12 @@ Vielen Dank und freundliche Grüße
 
 ---
 
-## 2. An eine Fachperson: PD Dr. Leonard Fehring, Universität Witten/Herdecke
+## 2. An eine Fachperson: Christian Kempny, Universität Witten/Herdecke
 
-**An:** leonard.fehring@uni-wh.de
-**Betreff:** Kurze Einschätzung erbeten: Sprachmodelle und deutsche Patienteninterviews
+**An:** info@ki-qualitative-forschung.de
+**Betreff:** Kurze Einschätzung erbeten: lokale Sprachmodelle und deutsche Patienteninterviews
 
-Guten Tag PD Dr. Fehring,
+Guten Tag Christian Kempny,
 
 in Ihrem Scoping Review in BMC Medical Research Methodology nennen Sie begrenzte Belege für nicht-englische Sprachen als Forschungsbedarf. Genau dort möchte ich ansetzen.
 
@@ -40,11 +40,11 @@ Ich studiere Wirtschaftsinformatik an der [Hochschule] und plane eine kleine Ver
 
 Hätten Sie 20 Minuten für ein Gespräch? Mich beschäftigen vor allem drei Fragen:
 
-1. Kennen Sie eine Arbeit, die das für deutsche Patienteninterviews schon untersucht hat?
-2. Ist die COREQ+LLM-Checkliste inzwischen verfügbar?
+1. Läuft oder plant Ihre Gruppe schon etwas Ähnliches mit deutschen Patienteninterviews? Dann würde ich lieber etwas beitragen als dasselbe noch einmal zu machen.
+2. Lassen sich mit QualiPilot feste Textabschnitte codieren und die Codierungen samt wörtlicher Textstelle ausgeben, sodass ich Kappa-Werte berechnen kann?
 3. Kennen Sie jemanden mit Erfahrung in qualitativer Gesundheitsforschung, der als zweite codierende Person infrage käme?
 
-Den Studienplan (vier Seiten) schicke ich Ihnen gern vorab.
+Den Studienplan schicke ich Ihnen gern vorab.
 
 Vielen Dank und freundliche Grüße
 [Name]
@@ -55,4 +55,5 @@ Vielen Dank und freundliche Grüße
 *Hinweise für dich:*
 
 - *Mail 1 zuerst senden. Die Antwort entscheidet, ob die Hauptquelle nutzbar ist.*
-- *Bei einer Absage wäre der nächste Kontakt das Institut für Biomedizinische Ethik der Universität Zürich (DIPEx Schweiz), im [Artikel](https://pmc.ncbi.nlm.nih.gov/articles/PMC13068697/) genannt: felix.gabathuler@uzh.ch.*
+- *Die Adresse in Mail 2 steht als Kontakt im [Zenodo-Eintrag zu QualiPilot](https://zenodo.org/records/24582265). Kommt keine Antwort, schreib an PD Dr. Leonard Fehring, Kontaktperson für den Review und die Leitlinie COREQ+LLM: leonard.fehring@uni-wh.de.*
+- *Lehnt ChroMo ab, sind die nächsten Kontakte: Anja Frei, Universität Zürich, für die [COPD-Interviews](https://doi.org/10.5281/zenodo.7773846) und felix.gabathuler@uzh.ch für DIPEx Schweiz ([Artikel](https://pmc.ncbi.nlm.nih.gov/articles/PMC13068697/)). Mail 1 lässt sich dafür leicht anpassen.*

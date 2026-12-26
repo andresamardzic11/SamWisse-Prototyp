@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Sammelt alle Links aus den Dokumenten und prüft PMC- und arXiv-Links am offiziellen Archiv.
+"""Sammelt alle Links aus den Dokumenten und prüft sie, soweit möglich, an der Quelle.
 
+Geprüft werden PMC, arXiv, PubMed, Zenodo, DOIs aus Europe PMC und die Seiten in OFFEN.
 Andere Adressen werden nur aufgelistet. Mit --alle versucht das Skript, auch sie zu öffnen
 (sinnvoll auf einem Rechner ohne Netzsperre).
 """
-import concurrent.futures as cf, csv, json, pathlib, re, sys, urllib.error, urllib.request
+import concurrent.futures as cf, csv, html, json, pathlib, re, sys, threading, time
+import urllib.error, urllib.parse, urllib.request
 
 ORDNER = pathlib.Path(__file__).resolve().parent.parent
 URL = re.compile(r"https?://[^\s)>|;\"'“”]+")
+OFFEN = ("www.qualitative-research.net", "aclanthology.org", "www.qualiservice.org", "www.krankheitserfahrungen.de")
+_ncbi = threading.Lock()
 
 
 def hole(url: str, zeit: int = 60) -> bytes:
@@ -26,6 +30,23 @@ def pruefe(url: str, alle: bool) -> tuple[str, str]:
         if m := re.search(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", url):
             d = json.loads(hole(f"https://storage.googleapis.com/storage/v1/b/arxiv-dataset/o?prefix=arxiv/arxiv/pdf/{m[1][:4]}/{m[1]}&maxResults=5"))
             return ("geprüft", "PDF vorhanden") if d.get("items") else ("nicht im Archiv", "")
+        if m := re.search(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)", url):
+            with _ncbi:                          # höchstens drei Anfragen je Sekunde erlaubt
+                time.sleep(0.4)
+                d = json.loads(hole(f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id={m[1]}&retmode=json"))
+            titel = d["result"].get(m[1], {}).get("title", "")
+            return ("geprüft", titel) if titel else ("nicht im Archiv", "")
+        if m := re.search(r"zenodo\.(?:org/records/)?(\d+)", url):
+            return "geprüft", json.loads(hole(f"https://zenodo.org/api/records/{m[1]}"))["metadata"]["title"]
+        if m := re.match(r"https?://(?:dx\.)?doi\.org/(10\..+)", url):
+            suche = urllib.parse.quote(f'DOI:"{m[1]}"')
+            d = json.loads(hole(f"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query={suche}&format=json&resultType=lite"))
+            if d["resultList"]["result"]:
+                return "geprüft", d["resultList"]["result"][0].get("title", "")
+        if any(f"//{h}/" in url for h in OFFEN):
+            seite = hole(url)
+            titel = re.search(rb"(?is)<title[^>]*>(.*?)</title>", seite)
+            return "geprüft", "PDF vorhanden" if seite[:5] == b"%PDF-" else " ".join(html.unescape(titel[1].decode("utf-8", "replace")).split()) if titel else ""
         if not alle:
             return "nicht geprüft", ""
         hole(url, 30)

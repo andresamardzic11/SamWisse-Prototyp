@@ -4,6 +4,8 @@ Das Programm liest ein Transkript und ein Codebuch, ordnet Codes zu, prüft **je
 
 > Alle mitgelieferten Texte und Codierungen sind **künstlich** und frei erfunden (Dateiname beginnt mit `KUENSTLICH_`). Zahlen daraus sind **kein Forschungsergebnis**.
 
+**Gibt es so etwas nicht schon?** Doch, zum Beispiel [QualiPilot](https://zenodo.org/records/24582265) von der Universität Witten/Herdecke: kostenlos, lokal, mit Oberfläche. Dieser Prototyp soll das nicht ersetzen. Er ist die Messstrecke für die Studie: gleiche Abschnitte für alle, Prüfung jedes Zitats, Übereinstimmung mit 95-%-Bereich.
+
 ## Ausprobieren
 
 Im Ordner `05_prototyp` eine Eingabeaufforderung öffnen:

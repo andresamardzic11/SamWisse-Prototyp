@@ -135,3 +135,72 @@
 30;Kempny et al. 2026;PMC13270661;https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/;Vergleiche offener Modelle fehlen;Studies comparing open-source alternatives (e.g., LLaMA, Mistral) with proprietary models would strengthen the evidence base
 30;Kempny et al. 2026;PMC13270661;https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/;Keine Qualitätsbewertung;no formal quality appraisal of included studies was conducted
 30;Kempny et al. 2026;PMC13270661;https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/;Nur englische Artikel;peer-reviewed journal articles published in English
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;174 Antworten, 35 Texte, drei Codierende;(N = 174 offene Antworten zu fünf Fragen) wendet ein Kategoriensystem auf eine 20 %-Stichprobe (n = 35 Texte) durch drei Instanzen parallel an
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;Mensch–KI 0,71, Mensch–Mensch 0,61;die Mensch-LLM-Übereinstimmung (κ = 0,71) liegt in dieser Fallstudie über der Mensch-Mensch-Übereinstimmung (κ = 0,61)
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;Unterschied 0,10 mit Bereich;"Δκ = 0,10 [95 %-KI 0,06; 0,15], p < 0,001"
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;Zweites Paar 0,69;κ = 0,69 zwischen menschlichem Zweitkodierer und Claude
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;Cluster-Bootstrap über Texte;"über einen Cluster-Bootstrap berechnet (einheitlich 10.000 Resamples; resampelte Einheit: Text)"
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;Andere Modelle ohne vollständigen Durchgang;Alle drei lieferten in jeweils einem Sondierungslauf keinen vollständigen, regelgeleitet auswertbaren Kodierdurchgang über das gesamte Material
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;Probelauf mit Llama 3.1 8B;Meta Llama 3.1 8B Instruct über AcademicCloud
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;Erstautorin schrieb Leitfaden und Prompt;Die Erstautorin ist zugleich Verfasserin des Kodierleitfadens, Erstkodiererin und Autorin des LLM-Prompts.
+31;Schork & Dippelhofer 2026;zenodo:22980973/ZeHf_Manuskript_Schork_NichtAnonym.docx;https://zenodo.org/records/22980973;Kein Beleg für höhere Qualität;Die höhere Mensch-LLM-Übereinstimmung ist daher kein Hinweis auf höhere Validität der LLM-Kodierung
+32;Dörfel & Ammoneit 2026;zenodo:21108082;https://zenodo.org/records/21108082;Interviews und Prompts auf Deutsch;Die den Analysen zugrunde liegenden Interviewdaten (Transkripte) sowie das Prompting und die Generierung der Codesysteme mit ChatGPT wurden vollständig in deutscher Sprache durchgeführt.
+32;Dörfel & Ammoneit 2026;zenodo:21108082;https://zenodo.org/records/21108082;Frei gebildete Codes;Vergleichsanalyse zweier induktiv entwickelter Codesysteme: eines durch ein Large Language Model (ChatGPT) und eines durch qualitative Content Analysis
+32;Dörfel & Ammoneit 2026;zenodo:21108082/Jaccard_per_transcript_GPT_CA.csv;https://zenodo.org/records/21108082;Transkript 7: keine Überschneidung;7,6,0,4,3,77,7,0
+32;Dörfel & Ammoneit 2026;zenodo:21108082/Jaccard_per_transcript_GPT_CA.csv;https://zenodo.org/records/21108082;Transkript 11: Jaccard 0,64;11,10,7,2,2,129,11,0.636363636363636
+32;Dörfel & Ammoneit 2026;zenodo:21108082/Final_1to1_mapping.csv;https://zenodo.org/records/21108082;Thema aus Codenamen;Raum- und Entwicklungsstereotype,Kontinente
+33;Mayring 2025;https://www.qualitative-research.net/index.php/fqs/article/download/4252/5162;https://www.qualitative-research.net/index.php/fqs/article/view/4252;Grobe Annäherungen und grobe Fehler;ChatGPT hat in beiden Versionen (3.5 und 4) Ergebnisse produziert, die zum Teil als grobe Annäherungen, zum Teil aber auch als grobe Fehler einzustufen sind.
+33;Mayring 2025;https://www.qualitative-research.net/index.php/fqs/article/download/4252/5162;https://www.qualitative-research.net/index.php/fqs/article/view/4252;Wenig geeignet;erscheinen sie wenig geeignet
+33;Mayring 2025;https://www.qualitative-research.net/index.php/fqs/article/download/4252/5162;https://www.qualitative-research.net/index.php/fqs/article/view/4252;Rund 10 Seiten aus sechs Interviews;mit ca. 10 Seiten Interviewtranskripten, Ausschnitten von sechs Interviews mit arbeitslosen Personen über ihre Belastung
+33;Mayring 2025;https://www.qualitative-research.net/index.php/fqs/article/download/4252/5162;https://www.qualitative-research.net/index.php/fqs/article/view/4252;Wiederholung am nächsten Tag gescheitert;Insgesamt muss man den Kodierübereinstimmungstest als gescheitert ansehen.
+33;Mayring 2025;https://www.qualitative-research.net/index.php/fqs/article/download/4252/5162;https://www.qualitative-research.net/index.php/fqs/article/view/4252;Prompts nicht ausgereizt;dass die Möglichkeiten des Arbeitens mit ChatGPT bei weitem nicht ausgereizt wurden
+34;Kempny et al. 2025a;zenodo:16992298/87.pdf;https://zenodo.org/records/16992298;Deutscher und englischer Datensatz;Zwei Interview-Datensätze (Deutsch und Englisch) wurden mithilfe von verschiedenen LLM analysiert
+34;Kempny et al. 2025a;zenodo:16992298/87.pdf;https://zenodo.org/records/16992298;Auch Codieren mit Codebuch;(2) Kodierung mit Codebuch
+34;Kempny et al. 2025a;zenodo:16992298/87.pdf;https://zenodo.org/records/16992298;Niedrige Temperatur, mehr Konsistenz;Niedrige Temperaturwerte und eine eingeschränkte Auswahlbreite führten zu einer erhöhten Konsistenz und einer stärkeren Orientierung am Ausgangstext.
+35;Kempny et al. 2025b;zenodo:16992164/196.pdf;https://zenodo.org/records/16992164;Modelle und Vergleich;Die simulierten Daten der KI-Modelle GPT-4o, Llama 3.3 70b und Mistral 8x7B wurden anschließend mit den Ergebnissen des realen Projektes verglichen.
+35;Kempny et al. 2025b;zenodo:16992164/196.pdf;https://zenodo.org/records/16992164;Schwächen;Schwächen bei der Erfassung feiner semantischer Nuancen sowie bei der tiefgehenden Interpretation von Texten
+36;Fischer & Biemann 2024;https://aclanthology.org/2024.nlp4dh-1.41.pdf;https://aclanthology.org/2024.nlp4dh-1.41/;Deutsch höchstens halb so gut;Even the best performing model, Gemma 2, achieves at most half the F1 score in German compared to English.
+36;Fischer & Biemann 2024;https://aclanthology.org/2024.nlp4dh-1.41.pdf;https://aclanthology.org/2024.nlp4dh-1.41/;Testdaten verschieden schwer;or reflect the increased difficulty of German LER
+36;Fischer & Biemann 2024;https://aclanthology.org/2024.nlp4dh-1.41.pdf;https://aclanthology.org/2024.nlp4dh-1.41/;Grobe Themen auf Deutsch gut;strong performance on German data for coarse-grained document classification
+36;Fischer & Biemann 2024;https://aclanthology.org/2024.nlp4dh-1.41.pdf;https://aclanthology.org/2024.nlp4dh-1.41/;Modellgrößen;with 8B, 9B, and 12B parameters, respectively
+37;Forster et al. 2026;PMID:42119101;https://pubmed.ncbi.nlm.nih.gov/42119101/;28 Interviews, fünf Forschende;The pipeline was applied to 28 semi-structured interview transcripts on health data donation and evaluated by five researchers who conducted the original manual analysis
+37;Forster et al. 2026;PMID:42119101;https://pubmed.ncbi.nlm.nih.gov/42119101/;12 und 73 Konzepte in 45 Minuten;The pipeline produced 12 higher-level and 73 lower-level concepts in 45 minutes
+37;Forster et al. 2026;PMID:42119101;https://pubmed.ncbi.nlm.nih.gov/42119101/;Überschneidung und Rückführbarkeit;strong thematic overlap with manual results, and all outputs traceable to source text
+38;Wosny & Hastings 2024;PMID:39176911;https://pubmed.ncbi.nlm.nih.gov/39176911/;Zwei Datensätze, Handauswertung;to topic modeling approaches and to manually identified themes across two different qualitative interview datasets
+39;He et al. 2026;PMID:43235444;https://pubmed.ncbi.nlm.nih.gov/43235444/;79 chinesische Interviews;We compared DeepSeek-R1-0528 with trained human analysts using a corpus of 79 Chinese interview transcripts
+39;He et al. 2026;PMID:43235444;https://pubmed.ncbi.nlm.nih.gov/43235444/;Kappa KI und Menschen;"matrix agreement (κ = 0.795 vs. 0.708; P = 0.184)"
+39;He et al. 2026;PMID:43235444;https://pubmed.ncbi.nlm.nih.gov/43235444/;Fehlerarten am Original;Source checks identified prompt examples presented as interview evidence, speaker misattribution and reversal of participant meaning.
+40;Boers et al. 2026;PMID:42901873;https://pubmed.ncbi.nlm.nih.gov/42901873/;26 portugiesische Interviews;We analyzed 26 semistructured interviews originally conducted in Portuguese
+40;Boers et al. 2026;PMID:42901873;https://pubmed.ncbi.nlm.nih.gov/42901873/;Sprachmodell als Prüfer;Model outputs were evaluated using an LLM-as-a-judge framework
+40;Boers et al. 2026;PMID:42901873;https://pubmed.ncbi.nlm.nih.gov/42901873/;Beispiele im Prompt halfen;Few-shot prompting consistently outperformed zero-shot and chain-of-thought approaches.
+41;Dai et al. 2026;PPR1318176;https://doi.org/10.64898/2026.09.07.26362410;20 chinesische Interviews;applied it to 20 Chinese-language interviews on fear of dementia
+41;Dai et al. 2026;PPR1318176;https://doi.org/10.64898/2026.09.07.26362410;Blind durch 16 Fachleute;were blindly evaluated by 16 relevant experts
+41;Dai et al. 2026;PPR1318176;https://doi.org/10.64898/2026.09.07.26362410;Keine lag durchgehend vorn;no output was consistently preferred
+42;Zeng et al. 2026;PMID:42235299;https://pubmed.ncbi.nlm.nih.gov/42235299/;15 Interviews;Semi-structured interviews (N = 15) with postoperative bone tumor patients
+42;Zeng et al. 2026;PMID:42235299;https://pubmed.ncbi.nlm.nih.gov/42235299/;Eine Person als Maßstab;human-coded analysis by an experienced qualitative researcher
+42;Zeng et al. 2026;PMID:42235299;https://pubmed.ncbi.nlm.nih.gov/42235299/;Kappa 0,89;(Cohen's κ = 0.89)
+43;Misgav et al. 2026;PMC12949043;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949043/;Hebräisch;the narratives were written in Hebrew
+43;Misgav et al. 2026;PMC12949043;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949043/;166 Erzählungen von 83 Studierenden;Each student provided two narratives, resulting in 166 narratives in total.
+43;Misgav et al. 2026;PMC12949043;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949043/;Kappa Überraschung 0,33;Surprise 31 .33 .65 .64
+43;Misgav et al. 2026;PMC12949043;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949043/;Kappa Geschlecht 0,93;Gender 3 .93 .96 .98
+43;Misgav et al. 2026;PMC12949043;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949043/;Handcodierung im Konsens;involving three coders working in a consensus-building iterative process
+43;Misgav et al. 2026;PMC12949043;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949043/;Modell;(Sonnet 3.5 version)
+44;Piussi et al. 2026;PMID:41707572;https://pubmed.ncbi.nlm.nih.gov/41707572/;Thema ohne Grundlage in den Daten;introduced a theme not grounded in the source data
+44;Piussi et al. 2026;PMID:41707572;https://pubmed.ncbi.nlm.nih.gov/41707572/;Nicht als einziges Werkzeug;Currently, GPT-4 should not be used as the only tool in a qualitative analysis of interview data.
+45;Lund-Tønnesen et al. 2025;PMC12663604;https://pmc.ncbi.nlm.nih.gov/articles/PMC12663604/;Dänisch, übersetzt;As the interviews were conducted in Danish, they were translated into English in Copilot
+45;Lund-Tønnesen et al. 2025;PMC12663604;https://pmc.ncbi.nlm.nih.gov/articles/PMC12663604/;Textstellen umformuliert;Copilot rephrased some of the meaning units
+45;Lund-Tønnesen et al. 2025;PMC12663604;https://pmc.ncbi.nlm.nih.gov/articles/PMC12663604/;Deutung schwächer;the interpretive analysis lacked nuances compared to the manual one
+46;Yashin et al. 2026;PPR1294060;https://doi.org/10.31234/osf.io/8psd9_v2;Vier offene Modelle, Russisch, 33 Personen;We evaluated four open-weight LLMs for deductive coding of Russian responses from a psychological human-robot interaction experiment (N = 33)
+46;Yashin et al. 2026;PPR1294060;https://doi.org/10.31234/osf.io/8psd9_v2;Konkordanz;DeepSeek-R1-32B with singular-code prompting (CCC = 0.71) and Qwen3-32B with fixed-sequence prompting (CCC = 0.69)
+46;Yashin et al. 2026;PPR1294060;https://doi.org/10.31234/osf.io/8psd9_v2;Zu viele Codes;Several models over-attributed codes relative to experts
+47;Schlegel et al. 2026;PPR1373726;https://doi.org/10.64898/2026.11.16.26368259;6.982 Beiträge;An LLM coded 6,982 Instagram and TikTok posts
+47;Schlegel et al. 2026;PPR1373726;https://doi.org/10.64898/2026.11.16.26368259;AC1 zwischen Menschen;rose from AC1 0.456 to 0.977 after two ambiguous rules were rewritten
+47;Schlegel et al. 2026;PPR1373726;https://doi.org/10.64898/2026.11.16.26368259;AC1 KI–Mensch;LLM–human agreement was 0.847 in the representative sample
+47;Schlegel et al. 2026;PPR1373726;https://doi.org/10.64898/2026.11.16.26368259;Fünf von acht unter der Schwelle;Five of eight conditional variables fell below the 0.80 threshold
+48;Butler et al. 2026;PMID:42723947;https://pubmed.ncbi.nlm.nih.gov/42723947/;Geriatrische Patienten;deidentified transcripts of interviews with geriatrics patients
+48;Butler et al. 2026;PMID:42723947;https://pubmed.ncbi.nlm.nih.gov/42723947/;Genauigkeit und Trefferquote;The cosine-similarity analysis showed a precision of 100% and a recall of 88%.
+48;Butler et al. 2026;PMID:42723947;https://pubmed.ncbi.nlm.nih.gov/42723947/;Arbeitsstunden;approximately 39 person-hours compared to 5 person-hours for the LLM analysis
+49;Fehring et al. 2026;PPR1334359;https://doi.org/10.64898/2026.10.01.26364479;31 Punkte in sieben Gruppen;The final checklist comprises 31 items grouped into seven categories
+49;Fehring et al. 2026;PPR1334359;https://doi.org/10.64898/2026.10.01.26364479;Fachleute in zwei Runden;"In the second Delphi round (N=115; retention rate 82%)"
+50;Seyler et al. 2025;PPR1133745;https://doi.org/10.31234/osf.io/gnx8p_v1;39 Studien;Thirty-nine studies met inclusion criteria.
+50;Seyler et al. 2025;PPR1133745;https://doi.org/10.31234/osf.io/gnx8p_v1;Median Kappa;median Cohen’s Kappa was 0.74 (range 0.38-0.82)

@@ -7,24 +7,33 @@ Stand: 26.12.2026. Alle Suchen fanden an diesem Tag statt.
 | Weg | Genutzt für | Grenze |
 |---|---|---|
 | Allgemeine Websuche, teils auf Domains beschränkt (PubMed/PMC, arXiv, medRxiv, JMIR, Springer/BMC, Zenodo, GitHub u. a.) | Finden | Liefert nur wenige Treffer je Anfrage. Nicht so reproduzierbar wie eine Datenbanksuche. |
+| PubMed (Schnittstelle des NCBI) | Finden, Abstracts lesen | Vier Suchbefehle, siehe unten |
+| Europe PMC (Schnittstelle des EMBL-EBI) | Finden, auch Preprints und Suche im Volltext | Volltextsuche nur bei frei lizenzierten Artikeln |
+| Zenodo und Zeitschrift „Forum Qualitative Sozialforschung“ (Seitensuche) | Finden, vor allem deutschsprachige Arbeiten und Datensätze | Einfache Suchfunktionen |
 | PubMed Central, offener Datensatz des NCBI bei AWS | Öffnen im Volltext | Enthält nur frei lizenzierte Artikel |
 | arXiv, Datensatz der Cornell University bei Google Cloud | Öffnen im Volltext | Nur arXiv-Preprints |
 | Literaturlisten der geöffneten PMC-Artikel (Schneeballverfahren) | Finden | 256 verschiedene Einträge zu KI und qualitativer Auswertung per Skript gesammelt, alle nach Sprach- und Länderbegriffen durchsucht, rund 130 davon einzeln gelesen; keine zusätzliche Studie mit deutschen Patienteninterviews |
 
-**Nicht möglich:** direkte Suche in PubMed (Schnittstelle), Europe PMC, Embase, Scopus, Web of Science, LIVIVO und Google Scholar. Die Netzfreigabe der Arbeitsumgebung oder fehlende Lizenzen standen dem entgegen. Deshalb ist dies **keine systematische Übersicht**, sondern eine gezielte Suche. Unten stehen fertige Suchbefehle zum Nachholen.
+**Nicht möglich:** direkte Suche in Embase, Scopus, Web of Science, LIVIVO und Google Scholar (Lizenz oder Netzfreigabe fehlte). Außerdem hat niemand Auswahl und Lesen ein zweites Mal geprüft. Deshalb ist dies **keine systematische Übersicht**, sondern eine gezielte Suche.
 
 ## Ergebnis in Zahlen
 
-- 93 Suchanfragen: 56 zum Forschungsstand, 4 zusätzlich zu Gegenargumenten, 33 zu Datenquellen
-- 115 Arbeiten im Volltext geöffnet (70 aus PMC, 45 von arXiv), davon 92 bei der Suche zum Forschungsstand
-- 30 davon in die Studientabelle aufgenommen
-- 13 Hinweise, die nicht geöffnet werden konnten (`nicht_geoeffnet.csv`)
+- 125 Suchanfragen: 100 in der Websuche, 4 in PubMed, 7 in Europe PMC, 11 auf Zenodo, 3 in der Zeitschrift FQS
+- PubMed: 189 verschiedene Treffer, alle Titel und 29 Abstracts gelesen. Europe PMC: 139 Treffer, alle Titel gelesen, dazu 11 Abstracts
+- Zenodo: 118 deutschsprachige Datensätze mit dem Wort „Interview“, alle Titel gelesen. Bei den übrigen Zenodo-Suchen nur die ersten 25 Treffer
+- 126 Arbeiten im Volltext geöffnet (75 aus PMC, 45 von arXiv, 6 von Zenodo, FQS und ACL Anthology)
+- 50 Einträge in der Studientabelle: 37 im Volltext geöffnet, 1 Datensatz, 12 nur als Abstract (dort markiert)
+- 9 Hinweise, die nicht geöffnet werden konnten (`nicht_geoeffnet.csv`)
 
-**Aufgenommen**, wenn mindestens eines zutraf: deutschsprachige Daten; andere nicht-englische Daten aus dem Gesundheitsbereich; Vergleich KI–Mensch mit Kennzahlen; Prüfung erfundener Zitate; Übersichtsarbeit zum Thema.
+**Was die Datenbanksuche gebracht hat:** keine Studie, die KI und Menschen mit Zahlen an deutschen Patienteninterviews vergleicht. Neu gefunden wurden auf Zenodo der engste deutsche Methodenvergleich (31) und mehrere offene deutsche Interviewdatensätze.
 
-**Geöffnet, aber nicht aufgenommen** (Auswahl mit Grund): Lalk et al. 2025 (PMC12098529; Gefühlserkennung in deutschen Therapietranskripten, keine Codierung) · Hallmen u. a. 2026 (arXiv 2610.08055; simulierte deutsche Beratungsgespräche, Notenvergabe) · MedQADE 2026 (arXiv 2607.01103; deutsche Prüfungsfragen) · Kondo et al. 2024 (PMC11704766) und PMC11716517 (japanische Gruppen, Sprache der Daten im Text nicht genannt) · PMC13695002 (Uganda, ins Englische übersetzt) · Bijker et al. 2024 (PMC11310599; Forenbeiträge) · Kirsten et al. 2025 (arXiv 2501.19275; Befragung von Forschenden) · reine Werkzeug- und Methodenbeiträge.
+**Aufgenommen**, wenn mindestens eines zutraf: deutschsprachige Daten; andere nicht-englische Daten aus dem Gesundheitsbereich; Vergleich KI–Mensch mit Kennzahlen; Prüfung erfundener Zitate; Übersichtsarbeit oder Berichtsleitlinie zum Thema.
 
-## Suchbegriffe
+**Geöffnet, aber nicht aufgenommen** (Auswahl mit Grund): Lalk et al. 2025 (PMC12098529; Gefühlserkennung in deutschen Therapietranskripten, keine Codierung) · Hallmen u. a. 2026 (arXiv 2610.08055; simulierte deutsche Beratungsgespräche, Notenvergabe) · MedQADE 2026 (arXiv 2607.01103; deutsche Prüfungsfragen) · Kondo et al. 2024 (PMC11704766) und PMC11716517 (japanische Gruppen, Sprache der Daten im Text nicht genannt) · PMC13695002 (Uganda, ins Englische übersetzt) · Bijker et al. 2024 (PMC11310599; Forenbeiträge) · Kirsten et al. 2025 (arXiv 2501.19275; Befragung von Forschenden) · Dhanoa et al. 2026 (PMC13293343; englisch, ärztliche Weiterbildung) · Arlinghaus et al. 2024 (Zenodo 13693979; kurze Aussagen zu Robotern) · reine Werkzeug- und Methodenbeiträge.
+
+**Nur als Abstract gelesen und nicht aufgenommen** (Auswahl): Kempny et al. 2026 (PubMed 41241637; deutschsprachiger Diskussionsbeitrag ohne eigene Daten) · Gewehr et al. 2026 (Europe PMC PPR1328544; KI beurteilt Aussagen aus Laborstudien, Sprache nicht genannt) · Cortal et al. 2026 (PubMed 42607290; Themen in Sprachproben, vier Sprachen, nicht Deutsch) · Nikiema et al. 2026 (PubMed 42175023; ein einziges Interview aus Québec).
+
+## Suchbegriffe der Websuche
 
 Deutsch:
 
@@ -57,19 +66,40 @@ Englisch (Auswahl, jeweils mit Varianten):
 24. fabricated quotes hallucinated quotations LLM thematic analysis verbatim check
 25. COREQ+LLM reporting guideline
 26. gezielte Suchen nach einzelnen Arbeiten und Gruppen (Zöllner/Mages/Maier, Mayring, Wosny/Hastings, Grespan/Stamm, Forster/Donsa, Fischer/Biemann, Fedosov u. a., Kivity, Butler)
+27. LLM als Zweitkodierer; Masterarbeit oder Dissertation zum Vergleich ChatGPT und menschliche Kodierung; einzelne Arbeiten (Dörfel/Ammoneit, Raucheger, Forster)
 
-## Fertige Suchbefehle zum Nachholen
+## Suchbefehle in den Datenbanken
 
-**PubMed**
+**PubMed 1: KI, qualitative Auswertung, Vergleich mit Menschen** (176 Treffer)
 
 ```
-("large language model*"[tiab] OR LLM[tiab] OR ChatGPT[tiab] OR "GPT-4*"[tiab] OR "generative AI"[tiab] OR "generative artificial intelligence"[tiab])
-AND ("qualitative content analysis"[tiab] OR "thematic analysis"[tiab] OR "qualitative analysis"[tiab] OR "qualitative coding"[tiab] OR codebook[tiab])
-AND (German*[tiab] OR Swiss[tiab] OR Austria*[tiab] OR Germany[ad] OR Switzerland[ad] OR Austria[ad])
-AND 2023:2026[dp]
+("large language model*"[tiab] OR LLM[tiab] OR LLMs[tiab] OR ChatGPT[tiab] OR "GPT-4*"[tiab] OR "GPT-5*"[tiab] OR "generative AI"[tiab] OR "generative artificial intelligence"[tiab]) AND ("qualitative content analysis"[tiab] OR "thematic analysis"[tiab] OR "qualitative analysis"[tiab] OR "qualitative data"[tiab] OR "qualitative coding"[tiab] OR "qualitative research"[tiab] OR codebook[tiab] OR "deductive coding"[tiab] OR "inductive coding"[tiab]) AND (human*[tiab] OR researcher*[tiab] OR coder*[tiab] OR manual*[tiab] OR kappa[tiab] OR agreement[tiab]) AND (transcript*[tiab] OR interview*[tiab] OR narrative*[tiab] OR "focus group*"[tiab]) AND (compar*[tiab] OR agreement[tiab] OR kappa[tiab] OR validat*[tiab] OR evaluat*[tiab]) AND 2023:2026[dp]
 ```
 
-**LIVIVO und Google Scholar**
+**PubMed 2: dasselbe für Deutschland, Österreich und die Schweiz** (17 Treffer)
+
+```
+("large language model*"[tiab] OR LLM[tiab] OR LLMs[tiab] OR ChatGPT[tiab] OR "GPT-4*"[tiab] OR "GPT-5*"[tiab] OR "generative AI"[tiab] OR "generative artificial intelligence"[tiab]) AND ("qualitative content analysis"[tiab] OR "thematic analysis"[tiab] OR "qualitative analysis"[tiab] OR "qualitative data"[tiab] OR "qualitative coding"[tiab] OR "qualitative research"[tiab] OR codebook[tiab] OR "deductive coding"[tiab] OR "inductive coding"[tiab]) AND (German*[tiab] OR Swiss[tiab] OR Switzerland[tiab] OR Austria*[tiab] OR Germany[ad] OR Switzerland[ad] OR Austria[ad]) AND (transcript*[tiab] OR interview*[tiab] OR narrative*[tiab]) AND (compar*[tiab] OR agreement[tiab] OR kappa[tiab] OR validat*[tiab] OR evaluat*[tiab] OR perform*[tiab]) AND 2023:2026[dp]
+```
+
+**PubMed 3: Mayring oder Kuckartz und KI** (3 Treffer) und **PubMed 4: Artikel in deutscher Sprache** (3 Treffer): dieselben KI-Begriffe, verknüpft mit den Namen oder mit `german[la]`.
+
+**Europe PMC im Volltext: deutsche Interviews in Studien zu KI und qualitativer Auswertung** (22 Treffer)
+
+```
+(TITLE_ABS: KI-Begriffe) AND (TITLE_ABS: Begriffe zur qualitativen Auswertung)
+AND ("German transcripts" OR "German-language interviews" OR "interviews in German" OR "conducted in German"
+     OR "translated from German" OR "Swiss German" OR …)
+AND (TITLE_ABS: compar* OR agreement OR human* OR researcher* OR evaluat*) AND FIRST_PDATE:[2023-01-01 TO 2026-12-31]
+```
+
+**Weitere Suchen in Europe PMC:** deutsche Interviews im Abstract (3), Mayring/Kuckartz mit Kappa (0), Artikel auf Deutsch (7), Preprints zu KI und qualitativer Auswertung (98), COREQ und KI (4), „German“ im Volltext bei Titeln zu KI und Interviews (5).
+
+**Zenodo, wichtigste Suche:** `language:deu AND resource_type.type:dataset AND (interview OR interviews OR Interviewtranskripte OR Transkripte)` (118 Treffer)
+
+## Noch nachzuholen
+
+Für LIVIVO und Google Scholar:
 
 ```
 ("Sprachmodell" OR "ChatGPT" OR "Large Language Model" OR "Künstliche Intelligenz")
@@ -77,4 +107,4 @@ AND ("qualitative Inhaltsanalyse" OR "thematische Analyse" OR Kodierung OR Codie
 AND (Patient* OR Erkrankte OR Krankheitserfahrung*) AND Interview*
 ```
 
-Vor einer Veröffentlichung sollte eine Person mit Bibliothekszugang diese Suche in mindestens PubMed, Scopus oder Web of Science und LIVIVO wiederholen.
+Vor einer Veröffentlichung sollte eine Person mit Bibliothekszugang die Suche in Scopus oder Web of Science und in LIVIVO wiederholen. Die PubMed-Befehle oben lassen sich dafür übernehmen.

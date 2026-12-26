@@ -16,8 +16,8 @@ Stand: 26.12.2026. **Ergebnis in einem Satz:** Das Projekt lohnt sich, wenn du d
 **Selbst nachprüfen**
 
 ```
-python werkzeuge/pruefe_belege.py          # alle wörtlichen Zitate am Original (braucht pdftotext für arXiv)
-python werkzeuge/pruefe_links.py --alle    # alle Links, auf einem Rechner ohne Netzsperre
+python werkzeuge/pruefe_belege.py          # alle wörtlichen Zitate am Original (braucht pdftotext für PDFs)
+python werkzeuge/pruefe_links.py --alle    # alle Links, am besten auf einem Rechner ohne Netzsperre
 ```
 
-**Regeln in diesem Ordner:** Quellen sind nur Arbeiten, die geöffnet wurden. Was nur als Suchauszug vorlag, ist als solches markiert. Beispieltexte im Prototyp sind künstlich, ihre Zahlen sind kein Forschungsergebnis. Es wurden keine Patienteninterviews heruntergeladen.
+**Regeln in diesem Ordner:** Quellen sind nur Arbeiten, die geöffnet wurden. Wo nur das Abstract gelesen wurde, steht das dabei. Was nur als Suchauszug vorlag, zählt nicht als Quelle und ist markiert. Beispieltexte im Prototyp sind künstlich, ihre Zahlen sind kein Forschungsergebnis. Es wurden keine Patienteninterviews heruntergeladen.

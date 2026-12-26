@@ -15,7 +15,7 @@ Stand: 26.12.2026 · Entwurf · Nummern in Klammern verweisen auf die Studientab
 2. Bei welchen Codes macht die KI Fehler, und welche Art von Fehlern?
 3. Wem gibt eine Fachperson recht, wenn Mensch und KI sich widersprechen und sie nicht weiß, von wem welche Codierung stammt?
 
-**Was daran neu ist.** Drei Dinge zusammen: deutschsprachige Patienteninterviews, ein menschlicher Vergleichswert aus zwei unabhängigen Codierungen und eine gemessene Zitattreue. Eine solche Studie habe ich nicht gefunden (siehe Urteil zur Forschungslücke).
+**Was daran neu ist.** Drei Dinge zusammen: deutschsprachige Patienteninterviews, ein menschlicher Vergleichswert aus zwei unabhängigen Codierungen und eine gemessene Zitattreue. Eine solche Studie habe ich nicht gefunden (siehe Urteil zur Forschungslücke). **Nicht neu** ist der Rechenweg: Eine deutsche Arbeit von 2026 nutzt ihn schon, an kurzen Texten von Studierenden (31).
 
 ## 2. Methode
 
@@ -44,7 +44,7 @@ Stand: 26.12.2026 · Entwurf · Nummern in Klammern verweisen auf die Studientab
 
 **Reicht das?** Eine Simulation mit angenommenen Werten (`simulation_stichprobe.py`) ergibt für 12 Interviews mit 40–60 Abschnitten eine Unsicherheit von etwa ±0,04 bis ±0,05 beim Unterschied der Kappa-Werte. In echt wird sie eher größer sein. Einen Abstand ab etwa 0,10 kann die Studie also erkennen, kleine Unterschiede nicht. Aussagen über „alle Patienteninterviews“ sind mit dieser Stichprobe nicht möglich.
 
-**Reserve,** falls die Autorinnen Bedenken gegen die Nachnutzung haben: anonymisierte Interviews von DIPEx Schweiz auf Anfrage.
+**Reserve,** falls das ChroMo-Team Bedenken gegen die Nachnutzung hat: neun offene Interviews mit COPD-Patienten aus Zürich ([Daten](https://doi.org/10.5281/zenodo.7773846)) oder anonymisierte Interviews von DIPEx Schweiz auf Anfrage. Die Zürcher Interviews stehen schon seit April 2023 im Netz, neuere Modelle könnten sie also aus dem Training kennen. Bleibt Zeit, eignen sie sich auch als **Erweiterung** mit einem zweiten Thema.
 
 ## 4. Codebuch
 
@@ -61,6 +61,7 @@ Der Vorteil einer fremden Codeliste: Du als Nicht-Mediziner musst die Themen nic
 - **Startbedingung:** Krippendorffs α von mindestens 0,67 beim Abstimmen. Sonst Codebuch vereinfachen und noch einmal üben. Zum Vergleich: Eine Studie wertet α = 0,703 als annehmbar (17).
 - **Unabhängig:** Beide codieren alle 12 Interviews ohne Absprache und ohne KI-Ergebnisse.
 - **Konsens:** Erst danach werden Unterschiede besprochen. Die ursprünglichen Codierungen bleiben erhalten, denn sie liefern den menschlichen Vergleichswert.
+- **Werkzeug:** Codierblätter in Excel aus dem Prototyp. Eine Alternative ist [QualiPilot](https://zenodo.org/records/24582265) aus Witten/Herdecke, kostenlos und lokal. Übereinstimmungsmaße erwähnt dessen Beschreibung nicht; ausprobiert habe ich es nicht.
 - **Aufwand:** etwa 60 Stunden pro Person (14 Interviews × 3 Stunden, plus Training und Konsens). Grundlage: 56,25 Stunden je Person für 18 Interviews in einer vergleichbaren Studie (12).
 
 ## 6. Modelle
@@ -71,11 +72,11 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 |---|---|---|---|
 | 1 | 3–4 Mrd. Parameter | Llama 3.2 3B: auf Deutsch ohne Beispiele κ = 0,47, mit Beispielen 0,68 (2) | ja, stark komprimiert (geschätzt) |
 | 2 | 7–9 Mrd. | Llama 3.1 8B: lokal mit deutschen Therapiegesprächen (3) | langsam, teils über den Arbeitsspeicher (geschätzt) |
-| 3 | 24–70 Mrd. | Mistral 3.1 und Qwen3 auf einer 48-GB-Karte (5), Llama 3 70B: κ = 0,68 auf Niederländisch (16) | nein, Rechner der Hochschule nötig |
+| 3 | 24–70 Mrd. | Mistral 3.1 und Qwen3 auf einer 48-GB-Karte (5), Llama 3 70B: κ = 0,68 auf Niederländisch (16); zwei 32B-Modelle auf Russisch so nah an Fachleuten wie diese untereinander (46, Abstract) | nein, Rechner der Hochschule nötig |
 
 **Mindestens** Stufe 1 und 2, Stufe 3 wenn möglich. Dazu ein **Stichwort-Verfahren** als einfache Vergleichslinie: Ist die KI nicht besser als eine Stichwortliste, lohnt sie sich nicht.
 
-**Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist.
+**Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist. Ein Abschnitt pro Anfrage ist wichtig: In Studie 31 schafften drei von vier Modellen keinen vollständigen Durchgang durch das ganze Material, darunter Llama 3.1 8B (je ein Versuch).
 
 ## 7. Kennzahlen für die Übereinstimmung
 
@@ -83,14 +84,15 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 |---|---|
 | **Hauptmaß** | Cohens κ je Code, dann Mittelwert über die Codes; für Mensch 1–Mensch 2, KI–Mensch 1, KI–Mensch 2 |
 | Ergänzung bei seltenen Codes | Gwets AC1 und Prozent-Übereinstimmung. κ kann bei seltenen Codes niedrig sein, obwohl fast alles übereinstimmt: In einer Studie standen κ = 0,34 und AC1 = 0,92 nebeneinander (19) |
+| **Strenger Nebenwert** | KI–Person 2 allein. Du schreibst Codebuch und Prompt und codierst selbst, das kann KI–Person 1 schönen. Diesen Fehler nennt Studie 31 für sich selbst |
 | Alle drei Codierenden zusammen | Krippendorffs α |
 | KI gegen Konsens | Trefferquote, Genauigkeit, F1 je Code |
 | Stabilität | Übereinstimmung der KI mit sich selbst über drei Durchläufe |
-| Unsicherheit | 95-%-Bereiche durch Neuziehen ganzer Interviews (Cluster-Bootstrap, 2.000 Ziehungen) |
+| Unsicherheit | 95-%-Bereiche durch Neuziehen ganzer Interviews (Cluster-Bootstrap, 2.000 Ziehungen), ähnlich wie in Studie 31 |
 
 **Vorab festgelegte Entscheidung.** „Die KI codiert ähnlich wie ein zweiter Mensch“ gilt nur, wenn der Unterschied (KI–Mensch minus Mensch–Mensch) mit seinem ganzen 95-%-Bereich über −0,10 liegt. Liegt er ganz darunter, lautet das Ergebnis „schwächer“, sonst „nicht entscheidbar“. Die Grenze von 0,10 ist meine Setzung und sollte mit der betreuenden Person besprochen werden.
 
-**Blindprüfung.** Bis zu 100 Abschnitte, bei denen KI und Konsens sich widersprechen, gehen an eine Fachperson. Sie sieht beide Vorschläge in zufälliger Reihenfolge ohne Herkunft und wählt: A, B, beide oder keiner. Vorbild ist Studie 25, in der Übereinstimmung und Qualität auseinanderfielen.
+**Blindprüfung.** Bis zu 100 Abschnitte, bei denen KI und Konsens sich widersprechen, gehen an eine Fachperson. Sie sieht beide Vorschläge in zufälliger Reihenfolge ohne Herkunft und wählt: A, B, beide oder keiner. Vorbilder sind Studie 25, in der Übereinstimmung und Qualität auseinanderfielen, und Studie 41 (Abstract).
 
 ## 8. Prüfung erfundener Zitate
 
@@ -107,9 +109,11 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 
 **Hauptzahl:** Anteil der Zitate, die nicht wörtlich sind, mit 95-%-Bereich. Zitate unter drei Wörtern werden getrennt gezählt, weil sie sich leicht zufällig finden. Zusätzlich beurteilen beide Menschen bei 100 zufälligen wörtlichen Zitaten, ob sie den Code wirklich stützen. Denn auch wörtliche Zitate können unpassend sein (21).
 
+**Worauf ihr achten solltet.** Eine Studie fand drei Fehlerarten: Beispiele aus dem Prompt als angebliches Zitat, verwechselte Sprecher und ins Gegenteil verkehrte Aussagen (39, Abstract). Die ersten beiden erkennt das Programm, sie landen in „nicht gefunden“ und „falsche Stelle“. Die dritte erkennen nur Menschen.
+
 ## 9. Ethik
 
-- Die Originalstudie hatte zwei Ethikvoten und schriftliche Einwilligungen (laut Artikel). Ob diese die Nachnutzung mit KI umfassen, steht dort nicht. **Deshalb zuerst die Autorinnen fragen.**
+- Die Originalstudie hatte zwei Ethikvoten und schriftliche Einwilligungen (laut Artikel). Ob diese die Nachnutzung mit KI umfassen, steht dort nicht. **Deshalb zuerst das ChroMo-Team fragen.**
 - Die Ethikkommission deiner Hochschule um eine kurze Einschätzung bitten. Die Regeln für studentische Arbeiten unterscheiden sich je Hochschule.
 - Zehn der 14 Befragten sind über 70 Jahre alt. Respektvoll zitieren, keine Urteile über einzelne Personen, keine medizinischen Schlüsse.
 - Interviews über Krankheit können belasten. Pausen und Austausch einplanen.
@@ -137,7 +141,7 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 
 | Woche | Aufgabe | Ergebnis |
 |---|---|---|
-| 1–2 | Betreuung finden, Autorinnen, Datenschutz und Ethik anfragen; Zöllner et al. lesen; Datenbanksuche nachholen | **Entscheidung: weiter oder umplanen** |
+| 1–2 | Betreuung finden; ChroMo-Team, Datenschutz und Ethik anfragen; in Witten/Herdecke nachfragen; Zöllner et al. lesen; Suche in LIVIVO und Scopus nachholen | **Entscheidung: weiter oder umplanen** |
 | 3–4 | Codebuch übersetzen und gegenlesen lassen, Plan hinterlegen | Codebuch 0.9 |
 | 5–6 | Üben und Abstimmen | Codebuch und Prompt 1.0, eingefroren |
 | 7–10 | Beide codieren 12 Interviews | zwei unabhängige Codierungen |
@@ -152,11 +156,12 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 
 | Situation | Reaktion |
 |---|---|
-| Autorinnen oder Datenschutz lehnen ab | Reserve DIPEx Schweiz oder eigene Interviews |
+| ChroMo-Team oder Datenschutz lehnt ab | Reserve: COPD-Interviews aus Zürich, DIPEx Schweiz, notfalls eigene Interviews |
+| Die Gruppe in Witten/Herdecke plant dasselbe | Zusammenarbeit anbieten oder den Schwerpunkt auf Zitattreue legen |
 | Zöllner et al. haben Patientendaten und Zitattreue bereits untersucht | Schwerpunkt auf Zitattreue und Streitfälle legen |
 | Menschen erreichen beim Abstimmen kein α von 0,67 | Codebuch auf 6–8 Codes verkleinern |
 | Keine zweite codierende Person | **Nicht starten.** Ohne menschlichen Vergleichswert fehlt der Kern der Studie |
 
 ## 14. Berichterstattung
 
-Orientierung an [TRIPOD-LLM](https://pmc.ncbi.nlm.nih.gov/articles/PMC12104976/) und an COREQ+LLM. Zu COREQ+LLM habe ich nur das [Protokoll](https://pmc.ncbi.nlm.nih.gov/articles/PMC12508663/) gelesen. Ob die fertige Checkliste erschienen ist, musst du prüfen.
+Leitfaden ist COREQ+LLM, die Berichtsleitlinie für qualitative Studien mit Sprachmodellen. Sie ist im Oktober 2026 als [Preprint](https://doi.org/10.64898/2026.10.01.26364479) erschienen und umfasst 31 Punkte in sieben Gruppen (49, Abstract). Die Checkliste selbst konnte ich nicht öffnen, lade sie vor dem Schreiben herunter. Ergänzend hilft [TRIPOD-LLM](https://pmc.ncbi.nlm.nih.gov/articles/PMC12104976/).
