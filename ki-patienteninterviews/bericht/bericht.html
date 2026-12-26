@@ -22,31 +22,33 @@ td{border:.2mm solid #c5ccd6;padding:1.1mm 1.8mm;vertical-align:top}
 <p class="unter">KI und deutsche Patienteninterviews · Bericht vom 26.12.2026</p>
 
 <div class="kern">
-<p><b>Die allgemeine Frage ist weitgehend beantwortet.</b> Ob KI Interviews ähnlich codiert wie Menschen, haben schon Dutzende Studien untersucht. Offen ist der genaue Fall: deutsche <b>Patienten</b>interviews, ein festes Codebuch, zwei unabhängige Menschen als Vergleich und eine Messung, ob die Zitate stimmen. Dafür habe ich keine Studie gefunden, auch nicht in PubMed. Mein Urteil zur Lücke: <b>teilweise offen</b>. Der neue Beitrag ist klein, aber klar abgrenzbar. Für eine Abschlussarbeit oder einen kurzen Fachartikel reicht er nach meiner Einschätzung.</p>
+<p><b>Die allgemeine Frage ist weitgehend beantwortet.</b> Ob KI Interviews ähnlich codiert wie Menschen, haben schon Dutzende Studien untersucht. Offen ist der genaue Fall: deutsche <b>Patienten</b>interviews, ein festes Codebuch, zwei unabhängige Menschen als Vergleich und eine Messung, ob die Zitate stimmen. Dafür habe ich keine Studie gefunden, auch nicht mit drei breiten Suchen in PubMed. Mein Urteil zur Lücke: <b>teilweise offen</b>. Der neue Beitrag ist klein, aber klar abgrenzbar. Für eine Abschlussarbeit oder einen kurzen Fachartikel reicht er nach meiner Einschätzung.</p>
 <p><b>Neue Frage:</b> <span class="frage">Wie gut wenden lokal betriebene offene Sprachmodelle ein festes Codebuch auf deutsche Patienteninterviews an, verglichen mit zwei unabhängigen Menschen, und wie oft stehen die angegebenen Zitate nicht wörtlich im Transkript?</span></p>
+<p><b>Neue Zusatzfrage:</b> <span class="frage">Verhindert eine einfache Schranke falsche Zitate, ohne die Codierung zu verschlechtern?</span> Das Modell nennt nur die Satznummer, das Programm setzt den Wortlaut ein.</p>
 </div>
 
 <h2>Was dafür spricht</h2>
 <ul>
 <li><b>Die Sprachlücke ist belegt.</b> Ein Review vom Dezember 2026 fand 16 Vergleichsstudien im Gesundheitsbereich, keine davon mit deutschen Daten (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13851187/">Wang et al.</a>). Ein zweites nennt andere Sprachen als Englisch ausdrücklich als Forschungsbedarf (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/">Kempny et al.</a>).</li>
-<li><b>Falsche Zitate sind ein echtes Problem.</b> In einer Studie mit Interviews zu Herzschwäche waren nur 68&nbsp;% der KI-Zitate wörtlich (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/">Bang et al.</a>). Ein kleines lokales Modell erfand bei norwegischem Text Zitate samt Seitenangaben (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12949038/">Vikan et al.</a>).</li>
-<li><b>Es gibt einen guten Vergleichswert.</b> Bei hebräischen Patienteninterviews lag die Übereinstimmung KI–Mensch bei κ&nbsp;=&nbsp;0,71 und Mensch–Mensch bei 0,74 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/">Shanwetter Levit et al.</a>). κ&nbsp;=&nbsp;1 heißt immer gleich, 0 heißt Zufall.</li>
+<li><b>Falsche Zitate sind ein echtes Problem.</b> In einer Übersicht über 107 Studien berichtet jede fünfte erfundene Inhalte (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13871140/">Zhang et al.</a>). In einer Studie waren nur 68&nbsp;% der KI-Zitate wörtlich (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/">Bang et al.</a>).</li>
+<li><b>Die Zusatzfrage hat direkten Nutzen.</b> Die Technik gibt es schon. Bei Frage-Antwort-Systemen machte sie die Antworten schlechter (<a href="https://arxiv.org/abs/2409.02897">LongCite</a>), für Interviews habe ich keine Messung gefunden.</li>
+<li><b>Es gibt einen guten Vergleichswert.</b> Bei hebräischen Patienteninterviews lag die Übereinstimmung KI–Mensch bei κ&nbsp;=&nbsp;0,71 und Mensch–Mensch bei 0,74 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/">Shanwetter Levit et al.</a>). κ&nbsp;=&nbsp;1 heißt gleich, 0 Zufall.</li>
 <li><b>Passende Daten sind frei zugänglich</b> und kosten nichts, ebenso Programme und lokale Modelle. Der Preis ist Zeit: etwa 60 Stunden Codieren pro Person.</li>
 </ul>
 
 <h2>Was dagegen spricht</h2>
 <ul>
-<li><b>Die Methode gibt es auf Deutsch schon.</b> Ein Preprint vom September 2026 vergleicht zwei Menschen und eine KI mit festem Kategoriensystem, aber an kurzen Texten von Studierenden. KI und Mensch waren sich dort sogar einiger (κ&nbsp;=&nbsp;0,71) als die beiden Menschen (0,61) (<a href="https://zenodo.org/records/22980973">Schork &amp; Dippelhofer</a>).</li>
-<li><b>Andere sind nah dran.</b> Zöllner, Mages und Maier testen laut Suchauszug 13 offene Modelle an deutschen <b>Pflege</b>interviews. Das konnte ich nicht öffnen, lies es vor dem Start. In Witten/Herdecke gibt es schon ein kostenloses lokales Codierprogramm (<a href="https://zenodo.org/records/24582265">QualiPilot</a>).</li>
-<li><b>Übereinstimmung ist nicht gleich Qualität.</b> In einer Studie waren sich KI und Menschen deutlich weniger einig als Menschen untereinander. Eine Fachperson, die die Herkunft nicht kannte, fand trotzdem beide etwa gleich gut (<a href="https://arxiv.org/abs/2607.28890">Liu et al.</a>). Der Plan enthält deshalb eine kleine Blindprüfung.</li>
+<li><b>Die Methode gibt es auf Deutsch schon.</b> Ein Preprint vom September 2026 vergleicht zwei Menschen und eine KI, aber an kurzen Texten von Studierenden. KI und Mensch waren sich dort sogar einiger (κ&nbsp;=&nbsp;0,71) als die beiden Menschen (0,61) (<a href="https://zenodo.org/records/22980973">Schork &amp; Dippelhofer</a>). In einer sächsischen Umfrage zur Pflege mussten Forschende 36&nbsp;% der KI-Zuordnungen korrigieren (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13046719/">Rau et al.</a>).</li>
+<li><b>Andere sind nah dran.</b> Zöllner, Mages und Maier testen laut Suchauszug 13 offene Modelle an deutschen <b>Pflege</b>interviews. Ich konnte das nicht öffnen, lies es vor dem Start. In Witten/Herdecke gibt es schon ein kostenloses lokales Codierprogramm (<a href="https://zenodo.org/records/24582265">QualiPilot</a>).</li>
+<li><b>Übereinstimmung ist nicht gleich Qualität.</b> In einer Studie war sie gering, trotzdem fand eine Fachperson beide Codierungen etwa gleich gut, ohne die Herkunft zu kennen (<a href="https://arxiv.org/abs/2607.28890">Liu et al.</a>). Der Plan prüft das mit.</li>
 <li><b>Der Datensatz ist klein und einseitig:</b> 12 Männer, 2 Frauen, ein enges Thema. Nach meiner Simulation erkennt die Studie nur größere Unterschiede (ab etwa 0,10 bei κ).</li>
 <li><b>Modelle, die auf deinen PC passen, sind auf Deutsch vermutlich schwächer.</b> Bei kurzen Umfrageantworten erreichte ein 3B-Modell ohne Beispiele κ&nbsp;=&nbsp;0,47, GPT-4o 0,76 (<a href="https://arxiv.org/abs/2506.14634">von der Heyde et al.</a>).</li>
 </ul>
 
 <h2>So sähe die Studie aus</h2>
-<p>Zwei Menschen codieren unabhängig voneinander 12 ChroMo-Interviews mit 10 Codes. Dieselben Textabschnitte bekommen zwei bis drei offene Sprachmodelle und ein einfaches Stichwortverfahren. Verglichen wird, ob KI und Mensch sich so einig sind wie die beiden Menschen untereinander. Ein Programm prüft jedes KI-Zitat am Original. Alles läuft lokal.</p>
+<p style="break-inside:avoid">Zwei Menschen codieren unabhängig voneinander 12 ChroMo-Interviews mit 10 Codes. Dieselben Textabschnitte bekommen zwei bis drei offene Sprachmodelle und ein einfaches Stichwortverfahren. Verglichen wird, ob KI und Mensch sich so einig sind wie die beiden Menschen untereinander. Ein Programm prüft jedes KI-Zitat am Original. Alles läuft lokal.</p>
 
-<h2 class="neu">Welche Daten du nutzen kannst</h2>
+<h2>Welche Daten du nutzen kannst</h2>
 <table><tr><th style="width:27%">Quelle</th><th style="width:46%">Zugang</th><th>Einschätzung</th></tr>
 <tr><td><b>ChroMo</b> (Erlangen, Marburg)</td><td>14 Interviews mit Herz- und Schlaganfallpatienten, offen auf Zenodo, dazu eine veröffentlichte Codeliste (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12688143/">Rink et al.</a>)</td><td><b>Damit starten</b></td></tr>
 <tr><td><b>HOMEX</b> (Zürich)</td><td>9 Interviews mit COPD-Patienten, ebenfalls offen (<a href="https://doi.org/10.5281/zenodo.7773846">Zenodo</a>), aber schon seit 2023 im Netz</td><td>Schnelle Erweiterung</td></tr>
@@ -56,26 +58,25 @@ td{border:.2mm solid #c5ccd6;padding:1.1mm 1.8mm;vertical-align:top}
 
 <h2>Was fertig ist</h2>
 <ul>
-<li><b>Studientabelle</b> mit 50 Einträgen: 37 im Volltext geöffnet, ein Datensatz, 12 nur als Abstract (markiert). Dazu 205 wörtliche Belege, alle am Original geprüft.</li>
-<li><b>Studienplan</b> für 20 Wochen neben dem Studium, mit Codebuch-Entwurf.</li>
-<li><b>Prototyp</b> in Python. Er codiert, prüft jedes Zitat und berechnet die Übereinstimmung. Alle 62 Tests bestehen. Getestet wurde nur mit einem Platzhalter und künstlichen Texten. <b>Das ist kein Forschungsergebnis</b> und sagt nichts darüber, wie gut KI ist.</li>
-<li><b>Zwei Mailentwürfe</b>, nicht abgesendet.</li>
+<li><b>Studientabelle</b> mit 63 Einträgen: 46 im Volltext geöffnet, ein Datensatz, 16 nur als Abstract (markiert). Dazu 312 wörtliche Belege, alle am Original geprüft.</li>
+<li><b>Studienplan</b> für 20 Wochen neben dem Studium, mit Codebuch-Entwurf. Dazu <b>Startmaterial</b> (Exposé, Codieranleitung, Präregistrierung, Ethik und Datenschutz) und zwei Mailentwürfe, nicht abgesendet.</li>
+<li><b>Prototyp</b> in Python. Er liest Transkripte (auch PDF und Word) und ein Codebuch, codiert, prüft jedes Zitat und berechnet die Übereinstimmung. Alle 122 Tests bestehen. Neu ist ein Funktionstest mit drei echten lokalen Modellen, nur an künstlichen Texten: Die Prüfung fand dabei echte falsche Zitate, meist aus dem Codebuch abgeschrieben. <b>Das ist kein Forschungsergebnis</b> und sagt nichts darüber, wie gut KI ist.</li>
 </ul>
 
 <h2>Deine drei Entscheidungen</h2>
 <ol>
-<li><b>Welche Frage?</b> Ich empfehle die engere Frage oben. Bleibst du bei der allgemeinen, ist der neue Beitrag gering.</li>
+<li><b>Welche Frage?</b> Ich empfehle die engere Frage oben. Bei der allgemeinen ist der neue Beitrag gering.</li>
 <li><b>Welche Daten?</b> Ich empfehle ChroMo. Sobald das Projektteam zugestimmt hat, kannst du beginnen. DIPEx Schweiz bietet längere, persönlichere Erzählungen, kostet aber Zeit und kann scheitern.</li>
 <li><b>Wer codiert mit, und wer betreut?</b> Du brauchst eine zweite Person mit Erfahrung in qualitativer Forschung für etwa 60 Stunden. Ohne sie fehlt der menschliche Vergleichswert, dann rate ich vom Start ab. Frag dazu früh in Witten/Herdecke nach (Mail 2).</li>
 </ol>
 
 <h2>Was ich nicht prüfen konnte</h2>
 <ul>
-<li><b>Zöllner et al.</b> ist die wichtigste offene Stelle, der Zugriff war gesperrt. Acht weitere Hinweise konnte ich ebenfalls nicht öffnen.</li>
-<li><b>Zwölf Arbeiten kenne ich nur als Abstract.</b> Zwei davon kommen aus Österreich und der Schweiz. Ob sie deutsche Interviews nutzten, steht dort nicht.</li>
+<li><b>Zöllner et al.</b> ist die wichtigste offene Stelle: Der Zugriff war gesperrt, einen Fachartikel dazu habe ich nicht gefunden. Zehn weitere Hinweise konnte ich ebenfalls nicht öffnen.</li>
+<li><b>Sechzehn Arbeiten kenne ich nur als Abstract.</b> Zwei davon kommen aus Österreich und der Schweiz. Ob sie deutsche Interviews nutzten, steht dort nicht.</li>
 <li><b>Datenbanken.</b> PubMed und Europe PMC habe ich durchsucht, Scopus, Web of Science, Embase, LIVIVO und Google Scholar nicht. Eine deutsche Studie kann mir entgangen sein.</li>
 <li><b>Einwilligung.</b> Ob die Befragten von ChroMo und HOMEX einer Auswertung mit KI zugestimmt haben, steht weder im Artikel noch bei Zenodo. Die Webseite dipex.ch war nicht erreichbar.</li>
-<li><b>Technik.</b> Kein Test mit einem echten Sprachmodell und keiner unter Windows. Was auf deiner Grafikkarte läuft, ist geschätzt.</li>
+<li><b>Technik.</b> Kein Test unter Windows, auf deiner Grafikkarte oder mit den echten Transkripten.</li>
 <li><b>Recht.</b> Die Datenschutzhinweise ersetzen keine Prüfung durch deine Hochschule.</li>
 </ul>
 </body></html>
