@@ -84,7 +84,7 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 |---|---|
 | **Hauptmaß** | Cohens κ je Code, dann Mittelwert über die Codes; für Mensch 1–Mensch 2, KI–Mensch 1, KI–Mensch 2 |
 | Ergänzung bei seltenen Codes | Gwets AC1 und Prozent-Übereinstimmung. κ kann bei seltenen Codes niedrig sein, obwohl fast alles übereinstimmt: In einer Studie standen κ = 0,34 und AC1 = 0,92 nebeneinander (19) |
-| **Strenger Nebenwert** | KI–Person 2 allein. Du schreibst Codebuch und Prompt und codierst selbst, das kann KI–Person 1 schönen. Diesen Fehler nennt Studie 31 für sich selbst |
+| **Strenger Nebenwert** | KI–Person 2 allein. Du schreibst Codebuch und Prompt und codierst selbst, das kann KI–Person 1 schönen. Diese mögliche Verzerrung räumt Studie 31 bei sich selbst ein |
 | Alle drei Codierenden zusammen | Krippendorffs α |
 | KI gegen Konsens | Trefferquote, Genauigkeit, F1 je Code |
 | Stabilität | Übereinstimmung der KI mit sich selbst über drei Durchläufe |
