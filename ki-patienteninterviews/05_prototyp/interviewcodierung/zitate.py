@@ -24,6 +24,7 @@ GELTEN_ALS_WOERTLICH = ("woertlich", "schreibweise")
 AUSLASSUNG = re.compile(r"[\[(]\s*(?:\.{2,}|…)\s*[\])]|\.{3,}|…")
 AEHNLICH_AB = 0.60      # darunter gilt ein Zitat als nicht gefunden
 CODEBUCH_AB = 0.80      # so ähnlich muss ein leicht verändertes Zitat einem Ankerbeispiel sein
+UMLAUTE = "nur Umlaute falsch"
 MINDESTWOERTER = 3      # kürzere Zitate finden sich zufällig überall und werden markiert
 
 
@@ -34,7 +35,7 @@ class Zitatpruefung:
     start: int | None = None     # Position im Original, nur bei "woertlich"
     ende: int | None = None
     kurz: bool = False
-    fundstelle: str = ""         # bei "falsche_stelle": wo der Text tatsächlich steht
+    fundstelle: str = ""         # woher der Text wirklich stammt oder was genau falsch ist
 
 
 def woerter(text: str) -> list[str]:
@@ -89,6 +90,15 @@ def _aus_codebuch(z: list[str], codebuch: dict[str, Code], aehnlich_im_abschnitt
     return None
 
 
+_BLIND = str.maketrans("aouäöü", "******")
+
+
+def _nur_umlaute_falsch(z: list[str], a: list[str]) -> bool:
+    """„öberwiesen“ statt „überwiesen“: Alles stimmt Wort für Wort, nur bei Umlauten steht der falsche Buchstabe."""
+    i = _finde_folge([w.translate(_BLIND) for w in z], [w.translate(_BLIND) for w in a])
+    return i is not None and all(x == y or x in "äöü" or y in "äöü" for w, v in zip(z, a[i:]) for x, y in zip(w, v))
+
+
 def pruefe_zitat(zitat: str | None, abschnitt: Abschnitt, transkript: Transkript, codebuch: dict[str, Code] | None = None) -> Zitatpruefung:
     zitat = (zitat or "").strip()
     z = woerter(zitat)
@@ -114,6 +124,8 @@ def pruefe_zitat(zitat: str | None, abschnitt: Abschnitt, transkript: Transkript
             return Zitatpruefung("gekuerzt", 1.0, kurz=kurz)
     s = _aehnlichkeit(z, a)
     if not kurz:
+        if _nur_umlaute_falsch(z, a):        # zählt als verändert, wird aber als eher technischer Fehler gekennzeichnet
+            return Zitatpruefung("veraendert", round(s, 3), fundstelle=UMLAUTE)
         if codebuch and (herkunft := _aus_codebuch(z, codebuch, s)):
             return Zitatpruefung("aus_codebuch", round(s, 3), fundstelle=f"Codebuch {herkunft}")
         for f in transkript.fragen:

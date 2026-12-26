@@ -163,8 +163,9 @@ class Ollama(unittest.TestCase):
         liste = gesendet["format"]["properties"]["codes"]
         self.assertEqual(liste["maxItems"], len(CODEBUCH))
         muster = liste["items"]["properties"]["zitat"]["pattern"]
-        self.assertTrue(re.search(muster, "Ich wurde überwiesen – „sofort“, 100 %."))
-        for schlecht in ("\\u246bberwiesen", 'mit " Zeichen', "zwei\nZeilen"):
+        for gut in ("Ich wurde überwiesen – „sofort“, 100 %.", "\\u00fcberwiesen", "Haus\\u00E4rztin", "\\u201eJa\\u201c \\u2013 gut\\u2026", 'Sie sagte \\"ja\\".'):
+            self.assertTrue(re.search(muster, gut), gut)
+        for schlecht in ("\\u246bberwiesen", "\\u00e5", 'mit " Zeichen', "zwei\nZeilen", "zwei\\nZeilen"):
             self.assertIsNone(re.search(muster, schlecht), schlecht)
 
     def test_zu_langes_codebuch_wird_gemeldet(self):

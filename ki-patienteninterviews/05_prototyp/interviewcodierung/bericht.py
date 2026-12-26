@@ -10,7 +10,7 @@ from pathlib import Path
 from .codieren import Codierlauf
 from .daten import Code, Transkript
 from .uebereinstimmung import Vergleich
-from .zitate import GELTEN_ALS_WOERTLICH, KLASSEN
+from .zitate import GELTEN_ALS_WOERTLICH, KLASSEN, UMLAUTE
 
 BESCHRIFTUNG = {"woertlich": "wörtlich", "schreibweise": "nur Schreibweise anders", "gekuerzt": "gekürzt",
                 "aus_codebuch": "aus dem Codebuch", "falsche_stelle": "falsche Stelle",
@@ -68,6 +68,8 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
     z += ["## Zitatprüfung", "", "| Klasse | Anzahl | Anteil |", "|---|---:|---:|"]
     z += [f"| {BESCHRIFTUNG[k]} | {zaehlung[k]} | {anteil(zaehlung[k], n)} |" for k in KLASSEN]
     z += ["", f"**Nicht wörtlich: {n - woertlich} von {n} ({anteil(n - woertlich, n)}).**"]
+    if umlaute := sum(c.pruefung.fundstelle == UMLAUTE for c in lauf.codierungen):
+        z += ["", f"Bei {umlaute} davon stimmen nur Umlaute nicht (zum Beispiel „ö“ statt „ü“). Das ist eher ein technischer Fehler als ein erfundenes Zitat."]
     if satznummern:
         z += ["", "Das Modell hat nur Satznummern genannt, den Wortlaut setzt das Programm ein. Erfundene Zitate sind so ausgeschlossen. "
               "Ob der Satz den Code wirklich stützt, muss trotzdem ein Mensch prüfen."]

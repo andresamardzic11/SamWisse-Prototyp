@@ -30,6 +30,12 @@ class Zitatklassen(unittest.TestCase):
         self.assertEqual(klasse("Die Tabletten waren in Maßen verträglich"), "woertlich")
         self.assertEqual(klasse("Die Tabletten waren in Massen verträglich"), "veraendert")
 
+    def test_reine_umlautfehler_werden_gekennzeichnet(self):
+        for falsch in ("Die Tabletten waren in Maßen vertraglich", "Die Tabletten waren in Maßen vertröglich", "Die Tabletten wären in Maßen verträglich"):
+            p = pruefe_zitat(falsch, A, T)
+            self.assertEqual((p.klasse, p.fundstelle), ("veraendert", "nur Umlaute falsch"), falsch)
+        self.assertEqual(pruefe_zitat("Die Tabletten woren in Maßen verträglich", A, T).fundstelle, "")      # kein Umlaut beteiligt
+
     def test_nur_schreibweise(self):
         self.assertEqual(klasse("„Ich habe keine Angst gehabt“"), "schreibweise")
         self.assertEqual(klasse("in Maßen verträglich, aber mir war oft schwindelig"), "schreibweise")   # Zeilenumbruch

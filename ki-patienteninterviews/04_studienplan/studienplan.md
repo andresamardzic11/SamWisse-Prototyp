@@ -109,7 +109,7 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 | wörtlich | Zeichen für Zeichen gleich | ja |
 | nur Schreibweise | Unterschied nur bei Leerzeichen, Anführungszeichen, Groß-/Kleinschreibung, Satzzeichen | ja, wird getrennt ausgewiesen |
 | gekürzt | Teile stimmen, Auslassung ist markiert | nein |
-| verändert | ähnlich, aber Wörter geändert | nein |
+| verändert | ähnlich, aber Wörter geändert. Reine Umlautfehler („öberwiesen“) werden gekennzeichnet | nein |
 | nicht gefunden | steht so nicht im Transkript | nein |
 | aus dem Codebuch | stammt aus dem Codebuch, meist ein Ankerbeispiel, nicht aus dem Interview | nein |
 | falsche Stelle | wörtlich, aber aus einem anderen Abschnitt oder aus der Frage | nein |

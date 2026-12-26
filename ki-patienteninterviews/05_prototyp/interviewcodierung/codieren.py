@@ -90,14 +90,16 @@ def saetze(abschnitt: Abschnitt) -> list[str]:
     return [abschnitt.text[a:b] for a, b in teile_in_saetze(abschnitt.text)]
 
 
-# Verbietet Zeichencodes wie \u00fc im Zitat. Kleine Modelle schreiben Umlaute gern so, treffen dabei manchmal das
-# falsche Zeichen und geraten in eine Endlosschleife. Ohne Codes schreiben sie einfach "ü".
-KLARTEXT = r'^[^"\\\x7F\x00-\x1F]*$'
+# Kleine Modelle schreiben Umlaute gern als Zeichencode (\u00fc für "ü"). Erwischen sie einen falschen Code, können sie
+# in einer Endlosschleife landen. Erlaubt sind deshalb nur ä, ö, ü, ß und übliche Satzzeichen. Ganz verbieten hilft nicht:
+# Dann schreiben sie "Hausarztin" statt "Hausärztin".
+ZITATMUSTER = (r'^([^"\\\x7F\x00-\x1F]|\\["]|\\u00([eE]4|[cC]4|[fF]6|[dD]6|[fF][cC]|[dD][cC]|[dD][fF])'
+               r'|\\u20(1[34]|1[89]|1[cCdDeE]|26))*$')
 
 
 def antwortschema(codebuch: dict[str, Code], satzzahl: int | None = None) -> dict:
     """Erlaubt dem Modell nur Codes aus dem Codebuch und höchstens so viele Einträge, wie es Codes gibt."""
-    beleg = ({"zitat": {"type": "string", "pattern": KLARTEXT}} if satzzahl is None
+    beleg = ({"zitat": {"type": "string", "pattern": ZITATMUSTER}} if satzzahl is None
              else {"satz": {"type": "integer", "enum": list(range(1, satzzahl + 1))}})
     return {"type": "object", "required": ["codes"], "properties": {"codes": {"type": "array", "maxItems": len(codebuch), "items": {
         "type": "object", "required": ["code", *beleg], "properties": {"code": {"type": "string", "enum": list(codebuch)}, **beleg}}}}}
