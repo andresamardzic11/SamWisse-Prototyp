@@ -53,7 +53,7 @@ Ausgangspunkt ist die veröffentlichte Codeliste des ChroMo-Projekts (18 Codes, 
 
 Die Regeln für schwierige Fälle stehen in der Codieranleitung (`07_startmaterial`). Mensch und KI bekommen dieselben Regeln.
 
-Jeder Code bekommt: Name, Definition, „gehört dazu“, „gehört nicht dazu“, ein Ankerbeispiel. Je Abschnitt sind mehrere Codes oder keiner möglich. Codes, die in den Testinterviews weniger als fünfmal vorkommen, werden berichtet, aber nicht in den Mittelwert gerechnet.
+Jeder Code bekommt: Name, Definition, „gehört dazu“, „gehört nicht dazu“, ein Ankerbeispiel. Die Beispiele bleiben erfunden, auch in der Studie. So lässt sich das Codebuch ganz veröffentlichen, und kein echtes Zitat gerät über den Prompt in andere Interviews. Je Abschnitt sind mehrere Codes oder keiner möglich. Codes, die in den Testinterviews weniger als fünfmal vorkommen, werden berichtet, aber nicht in den Mittelwert gerechnet.
 
 Der Vorteil einer fremden Codeliste: Du als Nicht-Mediziner musst die Themen nicht selbst erfinden. Eine Person mit Erfahrung in qualitativer Gesundheitsforschung sollte die deutsche Fassung gegenlesen.
 
