@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .codieren import Codierlauf
 from .daten import Code, Transkript
-from .uebereinstimmung import MINDESTENS_INTERVIEWS, Vergleich, anteil_bereich
+from .uebereinstimmung import MINDESTENS_INTERVIEWS, Vergleich, alle_codes_zusammen, anteil_bereich
 from .zitate import GELTEN_ALS_WOERTLICH, KLASSEN, UMLAUTE
 
 BESCHRIFTUNG = {"woertlich": "wörtlich", "schreibweise": "nur Schreibweise anders", "gekuerzt": "gekürzt",
@@ -120,6 +120,8 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
     if konsens:
         z += ["## Modell gegen Konsens der Menschen", "", "| Code | Name | Konsens | Modell | Trefferquote | Genauigkeit | F1 |", "|---|---|---:|---:|---:|---:|---:|"]
         z += [f"| {c} | {codebuch[c].name} | {k['konsens']} | {k['modell']} | {zahl(k['treffer'])} | {zahl(k['genauigkeit'])} | {zahl(k['f1'])} |" for c, k in konsens.items()]
+        g = alle_codes_zusammen(konsens)
+        z.append(f"| **alle** | alle Codes zusammen | {g['konsens']} | {g['modell']} | {zahl(g['treffer'])} | {zahl(g['genauigkeit'])} | **{zahl(g['f1'])}** |")
         z += ["", "Trefferquote: Wie viele der Konsens-Stellen findet das Modell? Genauigkeit: Wie viele seiner Vorschläge sind richtig?", ""]
     (ordner / "bericht.md").write_text("\n".join(z), encoding="utf-8")
     with (ordner / "codierungen.csv").open("w", encoding="utf-8-sig", newline="") as f:

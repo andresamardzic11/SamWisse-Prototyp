@@ -92,5 +92,6 @@ M1, M2 = Mensch 1 und 2, Mo = Modell. \* zu selten, zählt nicht im Mittelwert. 
 | K08 | Verantwortung und Mitbestimmung | 4 | 4 | 0,75 | 0,75 | 0,75 |
 | K09 | Leben mit der Krankheit heute | 5 | 3 | 0,60 | 1,00 | 0,75 |
 | K10 | Versorgung und Wünsche | 2 | 2 | 1,00 | 1,00 | 1,00 |
+| **alle** | alle Codes zusammen | 28 | 28 | 0,86 | 0,86 | **0,86** |
 
 Trefferquote: Wie viele der Konsens-Stellen findet das Modell? Genauigkeit: Wie viele seiner Vorschläge sind richtig?

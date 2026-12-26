@@ -178,8 +178,14 @@ def gegen_konsens(konsens: Codierung, modell: Codierung, codes: list[str]) -> di
     for c in codes:
         v = vierfelder(konsens, modell, c, list(konsens))
         treffer, genau, f1 = treffer_genauigkeit_f1(v)
-        ergebnis[c] = {"konsens": v[0] + v[1], "modell": v[0] + v[2], "treffer": treffer, "genauigkeit": genau, "f1": f1}
+        ergebnis[c] = {"konsens": v[0] + v[1], "modell": v[0] + v[2], "beide": v[0], "treffer": treffer, "genauigkeit": genau, "f1": f1}
     return ergebnis
+
+
+def alle_codes_zusammen(je_code: dict[str, dict]) -> dict:
+    """Ein Gesamtwert über alle Entscheidungen. Häufige Codes zählen dadurch mehr als seltene."""
+    k, m, b = (sum(z[feld] for z in je_code.values()) for feld in ("konsens", "modell", "beide"))
+    return {"konsens": k, "modell": m, "beide": b, "treffer": b / k if k else None, "genauigkeit": b / m if m else None, "f1": 2 * b / (k + m) if k + m else None}
 
 
 def anteil_bereich(je_interview: list[tuple[int, int]], ziehungen: int = 2000, startwert: int = 1) -> tuple[float, float] | None:

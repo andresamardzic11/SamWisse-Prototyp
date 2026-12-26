@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from interviewcodierung.uebereinstimmung import (anteil_bereich, cohen_kappa, gegen_konsens, gwet_ac1, krippendorff_alpha, prozent, stabilitaet,
+from interviewcodierung.uebereinstimmung import (alle_codes_zusammen, anteil_bereich, cohen_kappa, gegen_konsens, gwet_ac1, krippendorff_alpha, prozent, stabilitaet,
                                                  treffer_genauigkeit_f1, vergleiche, vierfelder)
 
 
@@ -109,6 +109,13 @@ class Gesamtvergleich(unittest.TestCase):
         self.assertEqual(vierfelder(a, b, "X", ["1", "2", "3"]), (1, 1, 1, 0))
         self.assertEqual(gegen_konsens(a, b, ["X"])["X"]["treffer"], 0.5)
         self.assertEqual(stabilitaet([a, a, a], ["X"]), 1)
+
+    def test_gesamtwert_gegen_konsens(self):
+        konsens = {"1": {"X", "Y"}, "2": {"X"}, "3": {"X"}, "4": set()}
+        modell = {"1": {"X"}, "2": {"X", "Y"}, "3": set(), "4": {"Y"}}      # 2 gemeinsam, Konsens 4, Modell 4
+        g = alle_codes_zusammen(gegen_konsens(konsens, modell, ["X", "Y"]))
+        self.assertEqual((g["treffer"], g["genauigkeit"], g["f1"]), (0.5, 0.5, 0.5))
+        self.assertIsNone(alle_codes_zusammen(gegen_konsens({"1": set()}, {"1": set()}, ["X"]))["f1"])
 
 
 if __name__ == "__main__":

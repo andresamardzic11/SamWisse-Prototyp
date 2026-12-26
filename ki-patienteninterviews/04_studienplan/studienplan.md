@@ -81,7 +81,7 @@ Nimm Fassungen ohne „Thinking“ im Namen: Sie denken sonst minutenlang laut n
 
 **Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Jedes Modell läuft zweimal: mit freien Zitaten (Hauptauswertung) und mit Satznummern (Frage 4). Bricht eine Antwort ab oder ist sie unlesbar, zählt der Abschnitt als „kein Code“, und die Anzahl wird berichtet. Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist. Ein Abschnitt pro Anfrage ist wichtig: In Studie 31 schafften drei von vier Modellen keinen vollständigen Durchgang durch das ganze Material, darunter Llama 3.1 8B (je ein Versuch). Eine andere Studie fand im Stapel ebenfalls schlechtere Ergebnisse als einzeln (58, Abstract).
 
-**Ankerbeispiele mitschicken oder nicht?** Sie helfen beim Verstehen, verleiten Modelle aber dazu, sie nachzusprechen (39, 54). Im Funktionstest gab ein kleines Modell sie sogar als Interviewzitate aus (`05_prototyp/funktionstest_sprachmodelle.md`, künstliche Texte, kein Forschungsergebnis). Entschieden wird je Modell an den zwei Abstimmungsinterviews, nach F1 gegen den Konsens.
+**Ankerbeispiele mitschicken oder nicht?** Sie helfen beim Verstehen, verleiten Modelle aber dazu, sie nachzusprechen (39, 54). Im Funktionstest gab ein kleines Modell sie sogar als Interviewzitate aus (`05_prototyp/funktionstest_sprachmodelle.md`, künstliche Texte, kein Forschungsergebnis). Entschieden wird je Modell an den zwei Abstimmungsinterviews, nach dem F1-Wert gegen den Konsens, über alle Codes zusammen.
 
 ## 7. Kennzahlen für die Übereinstimmung
 
