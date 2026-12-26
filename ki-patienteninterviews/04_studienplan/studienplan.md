@@ -73,11 +73,11 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 
 | Stufe | Größe | Beispiel aus der Literatur | Läuft auf deinem PC? |
 |---|---|---|---|
-| 1 | 3–4 Mrd. Parameter | Llama 3.2 3B: auf Deutsch ohne Beispiele κ = 0,47, mit Beispielen 0,68 (2) | ja, stark komprimiert (geschätzt) |
-| 2 | 7–9 Mrd. | Llama 3.1 8B: lokal mit deutschen Therapiegesprächen (3) | langsam, teils über den Arbeitsspeicher (geschätzt) |
+| 1 | 3–4 Mrd. Parameter | Llama 3.2 3B: auf Deutsch ohne Beispiele κ = 0,47, mit Beispielen 0,68 (2) | vermutlich ja: belegte im Funktionstest 2,9 GB Speicher, deine Karte hat üblicherweise 4 GB |
+| 2 | 7–9 Mrd. | Llama 3.1 8B: lokal mit deutschen Therapiegesprächen (3) | nur teilweise auf der Karte, also langsam: Schon die Modelldatei hat 4,9 GB |
 | 3 | 24–70 Mrd. | Mistral 3.1 und Qwen3 auf einer 48-GB-Karte (5), Llama 3 70B: κ = 0,68 auf Niederländisch (16); zwei 32B-Modelle auf Russisch so nah an Fachleuten wie diese untereinander (46, Abstract) | nein, Rechner der Hochschule nötig |
 
-**Mindestens** Stufe 1 und 2, Stufe 3 wenn möglich. Dazu ein **Stichwort-Verfahren** als einfache Vergleichslinie: Ist die KI nicht besser als eine Stichwortliste, lohnt sie sich nicht.
+Nimm Fassungen ohne „Thinking“ im Namen: Sie denken sonst minutenlang laut nach, ehe sie antworten. **Mindestens** Stufe 1 und 2, Stufe 3 wenn möglich. Dazu ein **Stichwort-Verfahren** als einfache Vergleichslinie: Ist die KI nicht besser als eine Stichwortliste, lohnt sie sich nicht.
 
 **Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Jedes Modell läuft zweimal: mit freien Zitaten (Hauptauswertung) und mit Satznummern (Frage 4). Bricht eine Antwort ab oder ist sie unlesbar, zählt der Abschnitt als „kein Code“, und die Anzahl wird berichtet. Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist. Ein Abschnitt pro Anfrage ist wichtig: In Studie 31 schafften drei von vier Modellen keinen vollständigen Durchgang durch das ganze Material, darunter Llama 3.1 8B (je ein Versuch). Eine andere Studie fand im Stapel ebenfalls schlechtere Ergebnisse als einzeln (58, Abstract).
 
