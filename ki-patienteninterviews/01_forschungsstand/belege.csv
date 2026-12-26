@@ -243,3 +243,7 @@
 62;Zhang et al. 2024;2409.02897;https://arxiv.org/abs/2409.02897;Antworten werden schlechter;Generating responses and citations in one pass via in-context learning hurts the long-context QA performance.
 62;Zhang et al. 2024;2409.02897;https://arxiv.org/abs/2409.02897;Kleine offene Modelle schwächer;Open-source LLMs, especially models with smaller sizes, have poor citation quality and lag far behind proprietary LLMs.
 62;Zhang et al. 2024;2409.02897;https://arxiv.org/abs/2409.02897;Sieben Modelle;We first evaluate 7 popular long-context LLMs
+63;Yi et al. 2025;2506.23998;https://arxiv.org/abs/2506.23998;Nummer je Redebeitrag;Each statement in the transcripts is tagged with a unique Quote ID to support reference and traceability during TA.
+63;Yi et al. 2025;2506.23998;https://arxiv.org/abs/2506.23998;Modell muss Nummern nennen;You MUST provide the unique Quote IDs and descriptions about the codes according to the context of the original text.
+63;Yi et al. 2025;2506.23998;https://arxiv.org/abs/2506.23998;Neun Gruppen, 42 Eltern;nine moderated focus groups involving 42 parents of children diagnosed with Anomalous Aortic Origin of a Coronary Artery
+63;Yi et al. 2025;2506.23998;https://arxiv.org/abs/2506.23998;Grenze;there may be multiple valid sets of right themes for the same transcript

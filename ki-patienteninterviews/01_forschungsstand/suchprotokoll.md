@@ -18,12 +18,12 @@ Stand: 26.12.2026. Alle Suchen fanden an diesem Tag statt.
 
 ## Ergebnis in Zahlen
 
-- 138 Suchanfragen: 106 in der Websuche, 6 in PubMed, 9 in Europe PMC, 14 auf Zenodo, 3 in der Zeitschrift FQS
+- 143 Suchanfragen: 107 in der Websuche, 6 in PubMed, 13 in Europe PMC, 14 auf Zenodo, 3 in der Zeitschrift FQS
 - PubMed: 885 verschiedene Treffer. Bei der engen Suche (189) alle Titel gelesen, bei den zwei breiteren (386 und 310 neue Treffer) nach einem Stichwortfilter 438 Titel. Dazu 40 Abstracts
 - Europe PMC: 139 Treffer der ersten Runde, alle Titel gelesen, dazu 11 Abstracts
 - Zenodo: 118 deutschsprachige Datensätze mit dem Wort „Interview“, alle Titel gelesen. Bei den übrigen Zenodo-Suchen nur die ersten 25 Treffer
-- 144 Arbeiten im Volltext geöffnet (88 aus PMC, 50 von arXiv, 6 von Zenodo, FQS und ACL Anthology)
-- 62 Einträge in der Studientabelle: 45 im Volltext geöffnet, 1 Datensatz, 16 nur als Abstract (dort markiert)
+- 146 Arbeiten im Volltext geöffnet (88 aus PMC, 52 von arXiv, 6 von Zenodo, FQS und ACL Anthology)
+- 63 Einträge in der Studientabelle: 46 im Volltext geöffnet, 1 Datensatz, 16 nur als Abstract (dort markiert)
 - 11 Hinweise, die nicht geöffnet werden konnten (`nicht_geoeffnet.csv`)
 
 **Was die Datenbanksuche gebracht hat:** keine Studie, die KI und Menschen mit Zahlen an deutschen Patienteninterviews vergleicht. Neu gefunden wurden auf Zenodo der engste deutsche Methodenvergleich (31) und mehrere offene deutsche Interviewdatensätze, mit der breiteren PubMed-Suche eine sächsische Pflegestudie (51) und die bisher größte Übersichtsarbeit (52).
@@ -69,7 +69,7 @@ Englisch (Auswahl, jeweils mit Varianten):
 24. fabricated quotes hallucinated quotations LLM thematic analysis verbatim check
 25. COREQ+LLM reporting guideline
 26. gezielte Suchen nach einzelnen Arbeiten und Gruppen (Zöllner/Mages/Maier, Mayring, Wosny/Hastings, Grespan/Stamm, Forster/Donsa, Fischer/Biemann, Fedosov u. a., Kivity, Butler)
-27. Satznummern oder Zeilennummern statt Zitate; erfundene und aus Beispielen übernommene Zitate (vier Suchen)
+27. Satznummern oder Zeilennummern statt Zitate; erfundene und aus Beispielen übernommene Zitate (fünf Suchen)
 28. LLM als Zweitkodierer; Masterarbeit oder Dissertation zum Vergleich ChatGPT und menschliche Kodierung; einzelne Arbeiten (Dörfel/Ammoneit, Raucheger, Forster)
 
 ## Suchbefehle in den Datenbanken

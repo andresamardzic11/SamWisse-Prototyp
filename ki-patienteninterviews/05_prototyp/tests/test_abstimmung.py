@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 
 from interviewcodierung.__main__ import main
-from interviewcodierung.abstimmung import vergleiche_menschen
+from interviewcodierung.abstimmung import schreibe_abstimmung, vergleiche_menschen
 from interviewcodierung.daten import Eingabefehler, lies_codebuch, lies_codierung, lies_transkripte
-from tests.hilfe import BEISPIELE
+from tests.hilfe import BEISPIELE, CODEBUCH, transkript
 
 BUCH = BEISPIELE / "KUENSTLICH_codebuch.csv"
 MENSCHEN = [BEISPIELE / f"KUENSTLICH_mensch{n}.csv" for n in "12"]
@@ -24,6 +24,14 @@ class Rechnung(unittest.TestCase):
         self.assertAlmostEqual(v["alpha"], 1 - 2 / (2 * 5 * 11 / 15))
         self.assertEqual(v["verschieden"], ["b"])
         self.assertEqual((v["je_code"]["X"]["person1"], v["je_code"]["X"]["person2"], v["je_code"]["X"]["beide"]), (2, 1, 1))
+
+    def test_startbedingung(self):
+        t = transkript("I: Eins?\nB: Ja, eins.\nI: Zwei?\nB: Ja, zwei.")
+        a, b = (x.id for x in t.abschnitte)
+        for m2, erwartet in (({a: {"K01"}, b: set()}, ", erfüllt)"), ({a: set(), b: {"K01"}}, ", nicht erfüllt)")):
+            with tempfile.TemporaryDirectory() as d:
+                pfad, _ = schreibe_abstimmung(d, [t], CODEBUCH, {a: {"K01"}, b: set()}, m2)
+                self.assertIn(erwartet, pfad.read_text(encoding="utf-8"))
 
     def test_gleich_heisst_eins(self):
         m = {"a": {"X"}, "b": set()}

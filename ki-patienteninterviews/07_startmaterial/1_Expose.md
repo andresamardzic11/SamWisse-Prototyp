@@ -17,7 +17,7 @@ Wie gut wenden lokal betriebene offene Sprachmodelle ein festes Codebuch auf deu
 
 ## Was neu ist und was nicht
 
-- **Neu:** deutsche Patienteninterviews, ein menschlicher Vergleichswert und eine gemessene Zitattreue in einer Studie. Dazu der Vergleich von freien Zitaten und Satznummern. Die Technik kennt man aus Frage-Antwort-Systemen (Zhang et al. 2024), ihre Wirkung beim Codieren von Interviews nicht.
+- **Neu:** deutsche Patienteninterviews, ein menschlicher Vergleichswert und eine gemessene Zitattreue in einer Studie. Dazu der Vergleich von freien Zitaten und Satznummern. Solche Nummern werden schon genutzt (Zhang et al. 2024, Yi et al. 2025). Wie sie beim Codieren wirken, hat nach meiner Suche noch niemand gemessen.
 - **Nicht neu:** der Rechenweg. Eine deutsche Arbeit vergleicht damit schon KI und Menschen, aber an kurzen Texten von Studierenden (Schork & Dippelhofer 2026).
 
 ## Vorgehen

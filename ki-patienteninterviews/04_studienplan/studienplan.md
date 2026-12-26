@@ -16,7 +16,7 @@ Stand: 26.12.2026 · Entwurf · Nummern in Klammern verweisen auf die Studientab
 3. Wem gibt eine Fachperson recht, wenn Mensch und KI sich widersprechen und sie nicht weiß, von wem welche Codierung stammt?
 4. Verhindert eine einfache Schranke falsche Zitate, ohne die Codierung zu verschlechtern? Das Modell nennt dann nur die Nummer eines Satzes, den Wortlaut setzt das Programm ein.
 
-**Was daran neu ist.** Drei Dinge zusammen: deutschsprachige Patienteninterviews, ein menschlicher Vergleichswert aus zwei unabhängigen Codierungen und eine gemessene Zitattreue. Eine solche Studie habe ich nicht gefunden (siehe Urteil zur Forschungslücke). Dazu kommt Frage 4: Satznummern als Beleg kennt man aus Frage-Antwort-Systemen. Dort litt teils die Qualität (61, 62). Für das Codieren von Interviews habe ich keinen solchen Vergleich gefunden. **Nicht neu** ist der Rechenweg: Eine deutsche Arbeit von 2026 nutzt ihn schon, an kurzen Texten von Studierenden (31).
+**Was daran neu ist.** Drei Dinge zusammen: deutschsprachige Patienteninterviews, ein menschlicher Vergleichswert aus zwei unabhängigen Codierungen und eine gemessene Zitattreue. Eine solche Studie habe ich nicht gefunden (siehe Urteil zur Forschungslücke). Dazu kommt Frage 4. Nummern als Beleg gibt es schon (62, 63), und in Frage-Antwort-Systemen litt dadurch teils die Qualität (61, 62). Für das Codieren von Interviews habe ich keinen gemessenen Vergleich gefunden. **Nicht neu** ist der Rechenweg: Eine deutsche Arbeit von 2026 nutzt ihn schon, an kurzen Texten von Studierenden (31).
 
 ## 2. Methode
 
@@ -114,7 +114,7 @@ Jedes KI-Zitat wird automatisch mit dem Originalabschnitt verglichen. Die Klasse
 | aus dem Codebuch | stammt aus dem Codebuch, meist ein Ankerbeispiel, nicht aus dem Interview | nein |
 | falsche Stelle | wörtlich, aber aus einem anderen Abschnitt oder aus der Frage | nein |
 
-**Hauptzahl:** Anteil der Zitate, die nicht wörtlich sind, mit 95-%-Bereich. Zitate unter drei Wörtern werden getrennt gezählt, weil sie sich leicht zufällig finden. Zusätzlich beurteilen beide Menschen bei 100 zufälligen wörtlichen Zitaten, ob sie den Code wirklich stützen. Denn auch wörtliche Zitate können unpassend sein (21).
+**Hauptzahl:** Anteil der Zitate, die nicht wörtlich sind, mit 95-%-Bereich. Zitate unter drei Wörtern werden getrennt gezählt, weil sie sich leicht zufällig finden. Zusätzlich beurteilen beide Menschen bei 100 zufälligen Belegen (je 50 frei zitiert und per Satznummer, Herkunft verdeckt), ob sie den Code wirklich stützen. Denn auch wörtliche Zitate können unpassend sein (21).
 
 **Worauf ihr achten solltet.** Eine Studie fand drei Fehlerarten: Beispiele aus dem Prompt als angebliches Zitat, verwechselte Sprecher und ins Gegenteil verkehrte Aussagen (39, Abstract). Die ersten beiden erkennt das Programm, sie landen in „aus dem Codebuch“ und „falsche Stelle“. Die dritte erkennen nur Menschen.
 
