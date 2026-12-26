@@ -17,7 +17,7 @@ Wie gut wenden lokal betriebene offene Sprachmodelle ein festes Codebuch auf deu
 
 ## Was neu ist und was nicht
 
-- **Neu:** deutsche Patienteninterviews, ein menschlicher Vergleichswert und eine gemessene Zitattreue in einer Studie. Dazu die Satznummern als Gegenmittel.
+- **Neu:** deutsche Patienteninterviews, ein menschlicher Vergleichswert und eine gemessene Zitattreue in einer Studie. Dazu der Vergleich von freien Zitaten und Satznummern. Die Technik kennt man aus Frage-Antwort-Systemen (Zhang et al. 2024), ihre Wirkung beim Codieren von Interviews nicht.
 - **Nicht neu:** der Rechenweg. Eine deutsche Arbeit vergleicht damit schon KI und Menschen, aber an kurzen Texten von Studierenden (Schork & Dippelhofer 2026).
 
 ## Vorgehen

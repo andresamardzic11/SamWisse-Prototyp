@@ -56,7 +56,8 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
     z += [f"- Modell: `{lauf.modell}`, Durchläufe: {len(laeufe)}, Startwert: {lauf.startwert}"]
     if s := lauf.steckbrief:
         z.append(f"- Genaue Fassung: Prüfsumme `{s.get('pruefsumme')}`, {s.get('groesse')} Parameter, Komprimierung {s.get('komprimierung')}, "
-                 f"Ollama {s.get('ollama')}, Temperatur {zahl(s.get('temperatur'), 1)}, Kontext {s.get('kontext')}")
+                 f"Ollama {s.get('ollama')}, Temperatur {zahl(s.get('temperatur'), 1)}, Kontext {s.get('kontext')}, "
+                 f"Antwort höchstens {s.get('antwortlaenge')} Token")
     z += [f"- Belege: {'Satznummern' if satznummern else 'Zitate frei formuliert'}, Ankerbeispiele {'mitgeschickt' if lauf.einstellung.beispiele else 'weggelassen'}",
           f"- Fassung von Anweisung und Codebuch: `{lauf.prompt_kennung}`",
           f"- Interviews: {len(transkripte)}, Abschnitte: {len(lauf.einheiten)}, Codes im Codebuch: {len(codebuch)}",

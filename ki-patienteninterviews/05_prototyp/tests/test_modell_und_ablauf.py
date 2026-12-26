@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import re
 import tempfile
 import threading
 import unittest
@@ -148,9 +149,29 @@ class Ollama(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             lauf = codiere([T], CODEBUCH, MitZwischenstand(self.modell, Path(d) / "z.jsonl"))
             text = schreibe(d, [T], CODEBUCH, [lauf]).read_text(encoding="utf-8")
-        self.assertEqual(lauf.steckbrief, {"pruefsumme": "abc123abc123abc1", "groesse": "3.2B", "komprimierung": "Q4_K_M", "ollama": "9.9", "temperatur": 0.0, "kontext": 4096})
+        self.assertEqual(lauf.steckbrief, {"pruefsumme": "abc123abc123abc1", "groesse": "3.2B", "komprimierung": "Q4_K_M", "ollama": "9.9", "temperatur": 0.0, "kontext": 4096,
+                                           "antwortlaenge": 1000})
         self.assertIn("Prüfsumme `abc123abc123abc1`, 3.2B Parameter, Komprimierung Q4_K_M, Ollama 9.9", text)
         self.assertIs(_Nachbau.empfangen[0][1]["think"], False)
+
+    def test_hoechstlaenge_und_keine_zeichencodes(self):
+        _Nachbau.antwort = {"message": {"content": '{"codes": [{"code": "K01", "zitat": "Ich hatte'}, "done_reason": "length"}
+        lauf = codiere([T], CODEBUCH, self.modell)
+        self.assertEqual(lauf.ungueltig, [(T.abschnitte[0].id, "Antwort bricht mittendrin ab")])
+        gesendet = _Nachbau.empfangen[0][1]
+        self.assertEqual(gesendet["options"]["num_predict"], 1000)
+        liste = gesendet["format"]["properties"]["codes"]
+        self.assertEqual(liste["maxItems"], len(CODEBUCH))
+        muster = liste["items"]["properties"]["zitat"]["pattern"]
+        self.assertTrue(re.search(muster, "Ich wurde überwiesen – „sofort“, 100 %."))
+        for schlecht in ("\\u246bberwiesen", 'mit " Zeichen', "zwei\nZeilen"):
+            self.assertIsNone(re.search(muster, schlecht), schlecht)
+
+    def test_zu_langes_codebuch_wird_gemeldet(self):
+        _Nachbau.antwort = {"message": {"content": '{"codes": []}'}, "prompt_eval_count": 3200}
+        with self.assertRaisesRegex(Modellfehler, "3200 Token.*--kontext"):
+            codiere([T], CODEBUCH, self.modell)
+        self.assertEqual(codiere([T], CODEBUCH, OllamaModell("x", adresse=self.modell.adresse, kontext=8192)).ungueltig, [])
 
     def test_ohne_steckbrief_laeuft_es_trotzdem(self):
         _Nachbau.antwort = {"message": {"content": '{"codes": []}'}}
@@ -171,6 +192,10 @@ class Ollama(unittest.TestCase):
         _Nachbau.antwort, _Nachbau.status = {"error": "nicht gefunden"}, 404
         with self.assertRaisesRegex(Modellfehler, "404"):
             codiere([T], CODEBUCH, self.modell)
+        for meldung, erwartet in (("request (1066 tokens) exceeds the available context size", "--kontext erhöhen"), ("out of memory", "Fehler 400.*out of memory")):
+            _Nachbau.antwort, _Nachbau.status = {"error": meldung}, 400
+            with self.assertRaisesRegex(Modellfehler, erwartet):
+                codiere([T], CODEBUCH, self.modell)
         _Nachbau.antwort, _Nachbau.status = {"unerwartet": 1}, 200
         with self.assertRaisesRegex(Modellfehler, "unerwartet"):
             codiere([T], CODEBUCH, self.modell)

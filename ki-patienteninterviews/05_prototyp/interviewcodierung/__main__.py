@@ -61,6 +61,7 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--konsens", help="gemeinsame Codierung nach der Besprechung")
     c.add_argument("--ausgabe", required=True, help="Ordner für Bericht und Tabellen")
     c.add_argument("--adresse", help="Adresse von Ollama (Standard: eigener Rechner)")
+    c.add_argument("--kontext", type=int, help="so viele Token sieht das Modell höchstens (Standard: 4096); größer braucht mehr Speicher")
     c.add_argument("--server-erlaubt", action="store_true", help="Daten dürfen an einen anderen Rechner gehen (nur nach Freigabe)")
 
     g = u.add_parser("gegenueberstellen", help="zwei fertige Läufe vergleichen, zum Beispiel freie Zitate und Satznummern")
@@ -113,7 +114,7 @@ def _codieren(a) -> int:
     laeufe, einstellung = [], Einstellung(a.zitate, not a.ohne_beispiele)
     beginn, neu = time.perf_counter(), 0
     for nr in range(1, a.laeufe + 1):
-        modell = erzeuge_modell(a.modell, adresse=a.adresse, server_erlaubt=a.server_erlaubt)
+        modell = erzeuge_modell(a.modell, adresse=a.adresse, server_erlaubt=a.server_erlaubt, kontext=a.kontext)
         if modell.ist_ki:
             modell = MitZwischenstand(modell, Path(a.ausgabe) / "zwischenstand.jsonl")
         zeige = (lambda i, n, nr=nr: print(f"\r  Durchlauf {nr}: Abschnitt {i} von {n}", end="", flush=True)) if modell.ist_ki else None

@@ -16,7 +16,7 @@ Stand: 26.12.2026 · Entwurf · Nummern in Klammern verweisen auf die Studientab
 3. Wem gibt eine Fachperson recht, wenn Mensch und KI sich widersprechen und sie nicht weiß, von wem welche Codierung stammt?
 4. Verhindert eine einfache Schranke falsche Zitate, ohne die Codierung zu verschlechtern? Das Modell nennt dann nur die Nummer eines Satzes, den Wortlaut setzt das Programm ein.
 
-**Was daran neu ist.** Drei Dinge zusammen: deutschsprachige Patienteninterviews, ein menschlicher Vergleichswert aus zwei unabhängigen Codierungen und eine gemessene Zitattreue. Dazu Frage 4, für die ich in der qualitativen Forschung keinen Vergleich gefunden habe. Eine solche Studie habe ich nicht gefunden (siehe Urteil zur Forschungslücke). **Nicht neu** ist der Rechenweg: Eine deutsche Arbeit von 2026 nutzt ihn schon, an kurzen Texten von Studierenden (31).
+**Was daran neu ist.** Drei Dinge zusammen: deutschsprachige Patienteninterviews, ein menschlicher Vergleichswert aus zwei unabhängigen Codierungen und eine gemessene Zitattreue. Eine solche Studie habe ich nicht gefunden (siehe Urteil zur Forschungslücke). Dazu kommt Frage 4: Satznummern als Beleg kennt man aus Frage-Antwort-Systemen. Dort litt teils die Qualität (61, 62). Für das Codieren von Interviews habe ich keinen solchen Vergleich gefunden. **Nicht neu** ist der Rechenweg: Eine deutsche Arbeit von 2026 nutzt ihn schon, an kurzen Texten von Studierenden (31).
 
 ## 2. Methode
 
@@ -79,7 +79,7 @@ Nur offene Modelle mit fester Version, lokal betrieben, veröffentlicht **vor de
 
 **Mindestens** Stufe 1 und 2, Stufe 3 wenn möglich. Dazu ein **Stichwort-Verfahren** als einfache Vergleichslinie: Ist die KI nicht besser als eine Stichwortliste, lohnt sie sich nicht.
 
-**Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Jedes Modell läuft zweimal: mit freien Zitaten (Hauptauswertung) und mit Satznummern (Frage 4). Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist. Ein Abschnitt pro Anfrage ist wichtig: In Studie 31 schafften drei von vier Modellen keinen vollständigen Durchgang durch das ganze Material, darunter Llama 3.1 8B (je ein Versuch). Eine andere Studie fand im Stapel ebenfalls schlechtere Ergebnisse als einzeln (58, Abstract).
+**Einstellungen:** Temperatur 0, fester Startwert, Prompt auf Deutsch, ein Abschnitt pro Anfrage, festes Ausgabeformat mit Code und wörtlichem Zitat. Jedes Modell läuft zweimal: mit freien Zitaten (Hauptauswertung) und mit Satznummern (Frage 4). Bricht eine Antwort ab oder ist sie unlesbar, zählt der Abschnitt als „kein Code“, und die Anzahl wird berichtet. Drei Durchläufe: Der erste ist das Ergebnis, die beiden anderen zeigen nur, wie stabil das Modell ist. Ein Abschnitt pro Anfrage ist wichtig: In Studie 31 schafften drei von vier Modellen keinen vollständigen Durchgang durch das ganze Material, darunter Llama 3.1 8B (je ein Versuch). Eine andere Studie fand im Stapel ebenfalls schlechtere Ergebnisse als einzeln (58, Abstract).
 
 **Ankerbeispiele mitschicken oder nicht?** Sie helfen beim Verstehen, verleiten Modelle aber dazu, sie nachzusprechen (39, 54). Im Funktionstest gab ein kleines Modell sie sogar als Interviewzitate aus (`05_prototyp/funktionstest_sprachmodelle.md`, künstliche Texte, kein Forschungsergebnis). Entschieden wird je Modell an den zwei Abstimmungsinterviews, nach F1 gegen den Konsens.
 

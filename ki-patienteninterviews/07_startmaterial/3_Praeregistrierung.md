@@ -39,7 +39,7 @@ Alles Weitere gilt als Erkundung und wird so gekennzeichnet.
 | Prüfsumme (aus dem Bericht) | [ ] | [ ] | [ ] |
 | Komprimierung, Ollama-Version | [ ] | [ ] | [ ] |
 
-- Alle Modelle erschienen vor dem 22.10.2025. Temperatur 0, Startwerte 1 bis 3, ein Abschnitt pro Anfrage.
+- Alle Modelle erschienen vor dem 22.10.2025. Temperatur 0, Startwerte 1 bis 3, ein Abschnitt pro Anfrage, Kontext 4096 Token, Antwort höchstens 1000 Token.
 - Fassung von Anweisung und Codebuch: [Kennung aus dem Bericht]
 - **Ankerbeispiele mitschicken?** Wird je Modell an den zwei Abstimmungsinterviews entschieden: Es gilt die Variante mit dem höheren F1-Wert gegen den Konsens der Menschen. Bei Gleichstand gewinnt die mit weniger falschen Zitaten.
 - Jedes Modell läuft auf den Testinterviews zweimal: mit freien Zitaten (Fragen 1 und 2) und mit Satznummern (Frage 3).

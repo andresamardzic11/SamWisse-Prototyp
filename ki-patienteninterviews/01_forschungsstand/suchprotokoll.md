@@ -18,13 +18,13 @@ Stand: 26.12.2026. Alle Suchen fanden an diesem Tag statt.
 
 ## Ergebnis in Zahlen
 
-- 136 Suchanfragen: 104 in der Websuche, 6 in PubMed, 9 in Europe PMC, 14 auf Zenodo, 3 in der Zeitschrift FQS
+- 138 Suchanfragen: 106 in der Websuche, 6 in PubMed, 9 in Europe PMC, 14 auf Zenodo, 3 in der Zeitschrift FQS
 - PubMed: 885 verschiedene Treffer. Bei der engen Suche (189) alle Titel gelesen, bei den zwei breiteren (386 und 310 neue Treffer) nach einem Stichwortfilter 438 Titel. Dazu 40 Abstracts
 - Europe PMC: 139 Treffer der ersten Runde, alle Titel gelesen, dazu 11 Abstracts
 - Zenodo: 118 deutschsprachige Datensätze mit dem Wort „Interview“, alle Titel gelesen. Bei den übrigen Zenodo-Suchen nur die ersten 25 Treffer
-- 140 Arbeiten im Volltext geöffnet (88 aus PMC, 46 von arXiv, 6 von Zenodo, FQS und ACL Anthology)
-- 60 Einträge in der Studientabelle: 43 im Volltext geöffnet, 1 Datensatz, 16 nur als Abstract (dort markiert)
-- 9 Hinweise, die nicht geöffnet werden konnten (`nicht_geoeffnet.csv`)
+- 144 Arbeiten im Volltext geöffnet (88 aus PMC, 50 von arXiv, 6 von Zenodo, FQS und ACL Anthology)
+- 62 Einträge in der Studientabelle: 45 im Volltext geöffnet, 1 Datensatz, 16 nur als Abstract (dort markiert)
+- 11 Hinweise, die nicht geöffnet werden konnten (`nicht_geoeffnet.csv`)
 
 **Was die Datenbanksuche gebracht hat:** keine Studie, die KI und Menschen mit Zahlen an deutschen Patienteninterviews vergleicht. Neu gefunden wurden auf Zenodo der engste deutsche Methodenvergleich (31) und mehrere offene deutsche Interviewdatensätze, mit der breiteren PubMed-Suche eine sächsische Pflegestudie (51) und die bisher größte Übersichtsarbeit (52).
 
@@ -32,7 +32,7 @@ Stand: 26.12.2026. Alle Suchen fanden an diesem Tag statt.
 
 **Aufgenommen**, wenn mindestens eines zutraf: deutschsprachige Daten; andere nicht-englische Daten aus dem Gesundheitsbereich; Vergleich KI–Mensch mit Kennzahlen; Prüfung erfundener Zitate; Übersichtsarbeit oder Berichtsleitlinie zum Thema.
 
-**Geöffnet, aber nicht aufgenommen** (Auswahl mit Grund): Lalk et al. 2025 (PMC12098529; Gefühlserkennung in deutschen Therapietranskripten, keine Codierung) · Hallmen u. a. 2026 (arXiv 2610.08055; simulierte deutsche Beratungsgespräche, Notenvergabe) · MedQADE 2026 (arXiv 2607.01103; deutsche Prüfungsfragen) · Kondo et al. 2024 (PMC11704766) und PMC11716517 (japanische Gruppen, Sprache der Daten im Text nicht genannt) · PMC13695002 (Uganda, ins Englische übersetzt) · Bijker et al. 2024 (PMC11310599; Forenbeiträge) · Kirsten et al. 2025 (arXiv 2501.19275; Befragung von Forschenden) · Dhanoa et al. 2026 (PMC13293343; englisch, ärztliche Weiterbildung) · Ohse et al. 2024 (PMC11649807) und eine Schweizer Studie (PMC12504582; beide schätzen Symptomstärken aus Interviews auf Deutsch) · PMC12684117 (Gefühle in deutschen Fehlermeldungen aus Kliniken) · PMC12427144 (deutsche Unterrichtstranskripte) · PMC11895178 (neun Modelle, Hautkrankheit) · PMC12391484 (Portugiesisch, Zusammenfassungen) · Arlinghaus et al. 2024 (Zenodo 13693979; kurze Aussagen zu Robotern) · reine Werkzeug- und Methodenbeiträge.
+**Geöffnet, aber nicht aufgenommen** (Auswahl mit Grund): Schreieder et al. 2025 (arXiv 2508.15396; Übersicht zu belegten KI-Antworten, nicht qualitativ) · Han et al. 2026 (arXiv 2604.00008; KI bewertet Deutungen von Interviews mit Lehrkräften, keine Codierung) · Lalk et al. 2025 (PMC12098529; Gefühlserkennung in deutschen Therapietranskripten, keine Codierung) · Hallmen u. a. 2026 (arXiv 2610.08055; simulierte deutsche Beratungsgespräche, Notenvergabe) · MedQADE 2026 (arXiv 2607.01103; deutsche Prüfungsfragen) · Kondo et al. 2024 (PMC11704766) und PMC11716517 (japanische Gruppen, Sprache der Daten im Text nicht genannt) · PMC13695002 (Uganda, ins Englische übersetzt) · Bijker et al. 2024 (PMC11310599; Forenbeiträge) · Kirsten et al. 2025 (arXiv 2501.19275; Befragung von Forschenden) · Dhanoa et al. 2026 (PMC13293343; englisch, ärztliche Weiterbildung) · Ohse et al. 2024 (PMC11649807) und eine Schweizer Studie (PMC12504582; beide schätzen Symptomstärken aus Interviews auf Deutsch) · PMC12684117 (Gefühle in deutschen Fehlermeldungen aus Kliniken) · PMC12427144 (deutsche Unterrichtstranskripte) · PMC11895178 (neun Modelle, Hautkrankheit) · PMC12391484 (Portugiesisch, Zusammenfassungen) · Arlinghaus et al. 2024 (Zenodo 13693979; kurze Aussagen zu Robotern) · reine Werkzeug- und Methodenbeiträge.
 
 **Nur als Abstract gelesen und nicht aufgenommen** (Auswahl): Kempny et al. 2026 (PubMed 41241637; deutschsprachiger Diskussionsbeitrag ohne eigene Daten) · Gewehr et al. 2026 (Europe PMC PPR1328544; KI beurteilt Aussagen aus Laborstudien, Sprache nicht genannt) · Cortal et al. 2026 (PubMed 42607290; Themen in Sprachproben, vier Sprachen, nicht Deutsch) · Nikiema et al. 2026 (PubMed 42175023; ein einziges Interview aus Québec).
 
@@ -69,7 +69,8 @@ Englisch (Auswahl, jeweils mit Varianten):
 24. fabricated quotes hallucinated quotations LLM thematic analysis verbatim check
 25. COREQ+LLM reporting guideline
 26. gezielte Suchen nach einzelnen Arbeiten und Gruppen (Zöllner/Mages/Maier, Mayring, Wosny/Hastings, Grespan/Stamm, Forster/Donsa, Fischer/Biemann, Fedosov u. a., Kivity, Butler)
-27. LLM als Zweitkodierer; Masterarbeit oder Dissertation zum Vergleich ChatGPT und menschliche Kodierung; einzelne Arbeiten (Dörfel/Ammoneit, Raucheger, Forster)
+27. Satznummern oder Zeilennummern statt Zitate; erfundene und aus Beispielen übernommene Zitate (vier Suchen)
+28. LLM als Zweitkodierer; Masterarbeit oder Dissertation zum Vergleich ChatGPT und menschliche Kodierung; einzelne Arbeiten (Dörfel/Ammoneit, Raucheger, Forster)
 
 ## Suchbefehle in den Datenbanken
 

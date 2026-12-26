@@ -236,3 +236,10 @@
 59;Umer et al. 2026;PMID:42361541;https://pubmed.ncbi.nlm.nih.gov/42361541/;Bedeutungen gingen verloren;it frequently missed emotional nuances, idiomatic expressions, and culturally embedded meanings
 60;Lee et al. 2026;PMID:41967111;https://pubmed.ncbi.nlm.nih.gov/41967111/;35 Transkripte;Thirty-five de-identified RCA interview transcripts
 60;Lee et al. 2026;PMID:41967111;https://pubmed.ncbi.nlm.nih.gov/41967111/;Kappa;moderate agreement versus expert coding (κ = 0.56, 95% CI: 0.52-0.60)
+61;Yeginbergen et al. 2026;2606.07130;https://arxiv.org/abs/2606.07130;Erzwungener Wortlaut;guarantees that the output is verbatim and follows the exactly defined structure
+61;Yeginbergen et al. 2026;2606.07130;https://arxiv.org/abs/2606.07130;Fast wörtlich ohne Zwang;LLMs often produce near-verbatim snippets that differ from the source document by a small number of tokens
+61;Yeginbergen et al. 2026;2606.07130;https://arxiv.org/abs/2606.07130;Bessere Fundstellen, aber schlechtere Passung;both the posthoc and constrained strategies improve evidence identification, yet this comes at the cost of reduced semantic alignment between the selected citations and their associated claims
+61;Yeginbergen et al. 2026;2606.07130;https://arxiv.org/abs/2606.07130;Zwei Modelle;experiments are conducted with only two openweight models (Qwen3-8B and Gemma-3-12B-it)
+62;Zhang et al. 2024;2409.02897;https://arxiv.org/abs/2409.02897;Antworten werden schlechter;Generating responses and citations in one pass via in-context learning hurts the long-context QA performance.
+62;Zhang et al. 2024;2409.02897;https://arxiv.org/abs/2409.02897;Kleine offene Modelle schwächer;Open-source LLMs, especially models with smaller sizes, have poor citation quality and lag far behind proprietary LLMs.
+62;Zhang et al. 2024;2409.02897;https://arxiv.org/abs/2409.02897;Sieben Modelle;We first evaluate 7 popular long-context LLMs

@@ -9,8 +9,9 @@ Stand: 26.12.2026. **Ergebnis in einem Satz:** Das Projekt lohnt sich, wenn du d
 | `02_urteil/` | Ist die Lücke offen? Belegtes, Vermutung, offene Punkte |
 | `03_daten/` | Datenquellen: Was ist erlaubt, wer bekommt Zugang, was ist anzufragen? |
 | `04_studienplan/` | Studienplan (Word, Markdown), Codebuch-Entwurf, Simulation zur Stichprobe |
-| `05_prototyp/` | Python-Programm mit Anleitung, Tests und künstlichen Beispieltexten |
+| `05_prototyp/` | Python-Programm mit Anleitung, Tests, künstlichen Beispieltexten und Funktionstest mit echten Sprachmodellen |
 | `06_mails/` | Zwei Mailentwürfe, nicht abgesendet |
+| `07_startmaterial/` | Entwürfe zum Loslegen: Exposé, Codieranleitung, Präregistrierung, Unterlagen für Ethik und Datenschutz (Word, Markdown) |
 | `werkzeuge/` | Skripte, die Zitate und Links erneut am Original prüfen |
 
 **Selbst nachprüfen**

@@ -121,7 +121,8 @@ class OllamaModell:
     adresse: str = "http://127.0.0.1:11434"
     server_erlaubt: bool = False
     temperatur: float = 0.0
-    kontext: int = 4096
+    kontext: int = 4096          # so viel Text (in Token) sieht das Modell höchstens, Anfrage und Antwort zusammen
+    antwortlaenge: int = 1000    # Obergrenze in Token, damit eine Endlosschleife nicht den ganzen Lauf aufhält
     zeitlimit: int = 600
     ist_ki: bool = field(default=True, init=False)
 
@@ -142,16 +143,29 @@ class OllamaModell:
             "stream": False,
             "think": False,              # Modelle wie Qwen3 "denken" sonst erst seitenlang laut nach
             "format": anfrage.schema,
-            "options": {"temperature": self.temperatur, "seed": anfrage.startwert, "num_ctx": self.kontext},
+            "options": {"temperature": self.temperatur, "seed": anfrage.startwert, "num_ctx": self.kontext,
+                        "num_predict": self.antwortlaenge},
         }
         try:
-            return self._frage("/api/chat", inhalt)["message"]["content"]
+            antwort = self._frage("/api/chat", inhalt)
+            text, laenge = antwort["message"]["content"], int(antwort.get("prompt_eval_count") or 0)
         except urllib.error.HTTPError as e:
-            raise Modellfehler(f"Ollama meldet Fehler {e.code}. Ist das Modell „{self.modell}“ installiert?") from e
+            raise Modellfehler(self._erklaere(e.code, e.read().decode("utf-8", errors="replace")[:300])) from e
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             raise Modellfehler(f"Ollama ist unter {self.adresse} nicht erreichbar: {e}") from e
         except (KeyError, TypeError, ValueError) as e:
             raise Modellfehler("Ollama hat unerwartet geantwortet.") from e
+        if laenge + self.antwortlaenge > self.kontext:       # sonst fällt der Anfang der Anfrage womöglich unbemerkt weg
+            raise Modellfehler(f"Codebuch und Abschnitt brauchen {laenge} Token, für die Antwort sind {self.antwortlaenge} reserviert. "
+                               f"Das passt nicht in den Kontext von {self.kontext}. Bitte --kontext erhöhen oder das Codebuch kürzen.")
+        return text
+
+    def _erklaere(self, code: int, meldung: str) -> str:
+        if code == 404:
+            return f"Ollama kennt das Modell „{self.modell}“ nicht (Fehler 404). Erst laden mit: ollama pull {self.modell}"
+        if "context" in meldung.lower():
+            return f"Codebuch und Abschnitt passen nicht in den Kontext von {self.kontext} Token. Bitte --kontext erhöhen oder das Codebuch kürzen."
+        return f"Ollama meldet Fehler {code}: {meldung}"
 
     def _frage(self, pfad: str, inhalt: dict | None = None) -> dict:
         req = urllib.request.Request(self.adresse.rstrip("/") + pfad, json.dumps(inhalt).encode("utf-8") if inhalt else None,
@@ -169,7 +183,8 @@ class OllamaModell:
             eintrag = next(m for m in self._frage("/api/tags")["models"] if m.get("name") == name)
             d = eintrag.get("details", {})
             return {"pruefsumme": eintrag["digest"][:16], "groesse": d.get("parameter_size"), "komprimierung": d.get("quantization_level"),
-                    "ollama": self._frage("/api/version").get("version"), "temperatur": self.temperatur, "kontext": self.kontext}
+                    "ollama": self._frage("/api/version").get("version"), "temperatur": self.temperatur, "kontext": self.kontext,
+                    "antwortlaenge": self.antwortlaenge}
         except (urllib.error.URLError, OSError, KeyError, TypeError, ValueError, StopIteration):
             return {}                    # fehlt der Steckbrief, soll der Lauf trotzdem gehen
 
@@ -195,8 +210,8 @@ class MitZwischenstand:
                     continue                                  # halb geschriebene letzte Zeile nach einem Abbruch
 
     def antworte(self, anfrage: Anfrage) -> str:
-        fassung = [self.name, self.steckbrief.get("pruefsumme"), getattr(self.modell, "temperatur", None), getattr(self.modell, "kontext", None)]
-        inhalt = json.dumps([*fassung, anfrage.startwert, anfrage.system, anfrage.nutzer])
+        fassung = [self.name, self.steckbrief.get("pruefsumme"), *(getattr(self.modell, x, None) for x in ("temperatur", "kontext", "antwortlaenge"))]
+        inhalt = json.dumps([*fassung, anfrage.startwert, anfrage.system, anfrage.nutzer, anfrage.schema], sort_keys=True)
         kennung = hashlib.sha256(inhalt.encode("utf-8")).hexdigest()
         if kennung in self._bekannt:
             self.uebernommen += 1
@@ -209,12 +224,12 @@ class MitZwischenstand:
         return antwort
 
 
-def erzeuge_modell(bezeichnung: str, *, adresse: str | None = None, server_erlaubt: bool = False) -> Modell:
+def erzeuge_modell(bezeichnung: str, *, adresse: str | None = None, server_erlaubt: bool = False, kontext: int | None = None) -> Modell:
     if bezeichnung == "platzhalter":
         return StichwortPlatzhalter()
     if bezeichnung == "platzhalter-fehler":
         return FehlerPlatzhalter()
     if re.fullmatch(r"ollama:.+", bezeichnung):
-        extra = {"adresse": adresse} if adresse else {}
+        extra = {k: w for k, w in (("adresse", adresse), ("kontext", kontext)) if w}
         return OllamaModell(bezeichnung.split(":", 1)[1], server_erlaubt=server_erlaubt, **extra)
     raise Modellfehler(f"Unbekanntes Modell „{bezeichnung}“. Möglich: platzhalter, platzhalter-fehler, ollama:<name>.")

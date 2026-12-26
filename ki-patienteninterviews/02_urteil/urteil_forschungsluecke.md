@@ -43,7 +43,7 @@ Stand: 26.12.2026. Nummern in Klammern verweisen auf die Studientabelle. „Abst
 ## Was offen ist
 
 - Embase, Scopus, Web of Science, LIVIVO und Google Scholar konnte ich nicht durchsuchen. Die Übersichtsarbeiten 29 und 30 schlossen nicht-englische Artikel aus. Eine deutsche Arbeit kann uns allen entgangen sein.
-- Sechzehn Arbeiten der Tabelle kenne ich nur als Abstract. Neun weitere Hinweise konnte ich nicht öffnen (`01_forschungsstand/nicht_geoeffnet.csv`).
+- Sechzehn Arbeiten der Tabelle kenne ich nur als Abstract. Elf weitere Hinweise konnte ich nicht öffnen (`01_forschungsstand/nicht_geoeffnet.csv`).
 - Laut Suchauszug wurde im Oktober 2026 eine Metaanalyse zu KI und Fachleuten beim Codieren klinischer Texte registriert. Sie könnte die Lücke bald verkleinern.
 
 ## Folgerung: die Frage schärfen
@@ -58,4 +58,4 @@ Die ursprüngliche Frage ist zu breit. Drei engere Fassungen kamen infrage:
 
 **A** ist am besten machbar und liefert auch bei schlechtem KI-Ergebnis eine brauchbare Aussage. Aus C übernehme ich eine kleine Blindprüfung der Streitfälle. B bleibt eine mögliche Erweiterung.
 
-**Zusatzfrage mit praktischem Nutzen:** Verhindert eine einfache Schranke falsche Zitate, ohne die Codierung zu verschlechtern? Statt ein Zitat zu schreiben, nennt das Modell nur die Nummer eines Satzes, und das Programm setzt den Wortlaut ein. Die Idee ist aus anderen Bereichen bekannt. Einen Vergleich in der qualitativen Forschung habe ich in zwei gezielten Suchen nicht gefunden. Anlass war der Funktionstest des Prototyps: Dort gab ein kleines Modell reihenweise Beispiele aus dem Codebuch als Interviewzitate aus (`05_prototyp/funktionstest_sprachmodelle.md`).
+**Zusatzfrage mit praktischem Nutzen:** Verhindert eine einfache Schranke falsche Zitate, ohne die Codierung zu verschlechtern? Statt ein Zitat zu schreiben, nennt das Modell nur die Nummer eines Satzes, und das Programm setzt den Wortlaut ein. Die Technik ist aus Frage-Antwort-Systemen bekannt (61, 62), und eine Studie verlangte bei einer Gruppendiskussion schon Zitat und Abschnittsnummer zugleich (19). In Frage-Antwort-Systemen hatte der Zwang zum Beleg aber einen Preis: Die Antworten wurden schlechter (62), oder die Belege passten schlechter zur Aussage (61). Ob das beim Codieren von Interviews auch so ist, hat nach meiner Suche noch niemand gemessen. Ich habe dafür vier gezielte Suchen gemacht und alle geöffneten Volltexte durchgesehen. Anlass war der Funktionstest des Prototyps: Dort gab ein kleines Modell reihenweise Beispiele aus dem Codebuch als Interviewzitate aus (`05_prototyp/funktionstest_sprachmodelle.md`).

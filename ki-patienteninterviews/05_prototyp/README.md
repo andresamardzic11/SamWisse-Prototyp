@@ -15,7 +15,7 @@ python -m interviewcodierung demo
 python -m unittest discover -s tests -t .
 ```
 
-Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 108 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
+Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 110 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
 
 ## Mit eigenen Texten arbeiten
 
@@ -69,6 +69,7 @@ Das `^` am Zeilenende gilt für Windows, unter Linux und macOS ist es `\`. Brich
 |---|---|
 | `--zitate satz` | Das Modell nennt nur Satznummern, den Wortlaut setzt das Programm ein. Falsche Zitate sind damit ausgeschlossen |
 | `--ohne-beispiele` | Ankerbeispiele aus dem Codebuch werden nicht mitgeschickt |
+| `--kontext 8192` | Mehr Platz für lange Codebücher (Standard: 4096 Token). Reicht der Platz nicht, meldet sich das Programm |
 
 **6. Zwei Läufe gegenüberstellen,** zum Beispiel freie Zitate und Satznummern:
 
@@ -89,6 +90,8 @@ Ein weiteres Modell braucht nur eine Klasse mit `name`, `ist_ki` und `antworte(a
 
 Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und Version. So lässt sich später genau sagen, womit gerechnet wurde.
 
+**Schutz vor Aussetzern:** Kleine Modelle schreiben Umlaute gern als Zeichencode (`\u00fc` für „ü“) und treffen dabei manchmal das falsche Zeichen. Das Programm verbietet solche Codes und begrenzt jede Antwort auf 1000 Token. Bricht eine Antwort trotzdem ab, zählt der Abschnitt als „kein Code“ und steht im Bericht.
+
 **Datenschutz:** Die Ollama-Anbindung spricht nur mit dem eigenen Rechner. Andere Adressen sind gesperrt, bis du `--server-erlaubt` angibst. Das `.gitignore` hält `transkripte/`, `daten/` und `ergebnisse*/` aus dem Repository heraus.
 
 ## Was geprüft wird
@@ -99,7 +102,7 @@ Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und 
 
 ## Was getestet ist und was nicht
 
-- ✔ 108 Tests unter Python 3.11, 3.12 und 3.13. 26 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 110 Tests unter Python 3.11, 3.12 und 3.13. 26 absichtlich eingebaute Programmfehler wurden alle erkannt.
 - ✔ Generalprobe in Studiengröße: 14 künstliche Interviews als PDF mit 707 Abschnitten, von der Umwandlung bis zum Bericht (mit Platzhalter).
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
 - ✔ Umwandlung: Zwölf mit Word-Bibliothek und LibreOffice erzeugte Dateien (mit Kopfzeilen, Zeilennummern, Zeitmarken, Tabellen) ergaben Wort für Wort den Ausgangstext.
