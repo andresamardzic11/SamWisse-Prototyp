@@ -4,6 +4,7 @@ Klassen (angelehnt an Bang et al. 2026, JAMIA):
     woertlich       Zeichen für Zeichen gleich
     schreibweise    Unterschied nur bei Leerzeichen, Anführungszeichen, Satzzeichen, Groß/klein
     gekuerzt        alle Teile vorhanden, Auslassung ist mit ... oder […] markiert
+    aus_codebuch    stammt aus dem Codebuch, meist ein Ankerbeispiel, nicht aus dem Interview
     falsche_stelle  steht wörtlich da, aber in einem anderen Abschnitt oder in der Interviewfrage
     veraendert      ähnlich, aber Wörter wurden geändert, ergänzt oder weggelassen
     nicht_gefunden  steht so nicht im Transkript
@@ -16,12 +17,13 @@ import unicodedata
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
-from .daten import Abschnitt, Transkript
+from .daten import Abschnitt, Code, Transkript
 
-KLASSEN = ("woertlich", "schreibweise", "gekuerzt", "falsche_stelle", "veraendert", "nicht_gefunden", "kein_zitat")
+KLASSEN = ("woertlich", "schreibweise", "gekuerzt", "aus_codebuch", "falsche_stelle", "veraendert", "nicht_gefunden", "kein_zitat")
 GELTEN_ALS_WOERTLICH = ("woertlich", "schreibweise")
 AUSLASSUNG = re.compile(r"[\[(]\s*(?:\.{2,}|…)\s*[\])]|\.{3,}|…")
 AEHNLICH_AB = 0.60      # darunter gilt ein Zitat als nicht gefunden
+CODEBUCH_AB = 0.80      # so ähnlich muss ein leicht verändertes Zitat einem Ankerbeispiel sein
 MINDESTWOERTER = 3      # kürzere Zitate finden sich zufällig überall und werden markiert
 
 
@@ -75,7 +77,19 @@ def _aehnlichkeit(teil: list[str], ganz: list[str]) -> float:
     return bester
 
 
-def pruefe_zitat(zitat: str | None, abschnitt: Abschnitt, transkript: Transkript) -> Zitatpruefung:
+def _aus_codebuch(z: list[str], codebuch: dict[str, Code], aehnlich_im_abschnitt: float) -> str | None:
+    """Kennung des Codes, aus dessen Beschreibung das Zitat stammt. Das Modell sieht das Codebuch in jeder Anfrage."""
+    for c in codebuch.values():
+        if any(_finde_folge(z, woerter(t)) is not None for t in (c.beispiel, c.definition, c.dazu, c.nicht_dazu)):
+            return c.code
+    for c in codebuch.values():
+        s = _aehnlichkeit(z, woerter(c.beispiel))
+        if s >= CODEBUCH_AB and s > aehnlich_im_abschnitt:
+            return c.code
+    return None
+
+
+def pruefe_zitat(zitat: str | None, abschnitt: Abschnitt, transkript: Transkript, codebuch: dict[str, Code] | None = None) -> Zitatpruefung:
     zitat = (zitat or "").strip()
     z = woerter(zitat)
     if not z:
@@ -98,12 +112,14 @@ def pruefe_zitat(zitat: str | None, abschnitt: Abschnitt, transkript: Transkript
             ab = i + len(t)
         if alle:
             return Zitatpruefung("gekuerzt", 1.0, kurz=kurz)
+    s = _aehnlichkeit(z, a)
     if not kurz:
+        if codebuch and (herkunft := _aus_codebuch(z, codebuch, s)):
+            return Zitatpruefung("aus_codebuch", round(s, 3), fundstelle=f"Codebuch {herkunft}")
         for f in transkript.fragen:
             if _finde_folge(z, woerter(f)) is not None:
                 return Zitatpruefung("falsche_stelle", 0.0, fundstelle="Interviewfrage")
         for anderer in transkript.abschnitte:
             if anderer.id != abschnitt.id and _finde_folge(z, woerter(anderer.text)) is not None:
                 return Zitatpruefung("falsche_stelle", 0.0, fundstelle=anderer.id)
-    s = _aehnlichkeit(z, a)
     return Zitatpruefung("veraendert" if s >= AEHNLICH_AB else "nicht_gefunden", round(s, 3), kurz=kurz)

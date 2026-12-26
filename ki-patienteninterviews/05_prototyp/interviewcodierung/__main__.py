@@ -3,13 +3,16 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
+from collections import Counter
 from pathlib import Path
 
 from . import bericht
-from .codieren import codiere
+from .codieren import Einstellung, codiere
 from .daten import Eingabefehler, lies_codebuch, lies_codierung, lies_transkripte, schreibe_vorlage
 from .modelle import FehlerPlatzhalter, MitZwischenstand, Modellfehler, erzeuge_modell
 from .uebereinstimmung import gegen_konsens, stabilitaet, vergleiche
+from .umwandeln import FORMATE, wandle_alle_um
 
 BEISPIELE = Path(__file__).resolve().parent.parent / "beispiele"
 
@@ -28,6 +31,10 @@ def _parser() -> argparse.ArgumentParser:
         q.add_argument("--interviewer", type=_liste, default=("I",), help="Sprecherkürzel der Interviewenden (Standard: I)")
         q.add_argument("--max-woerter", type=int, default=120, help="längere Beiträge werden am Satzende geteilt")
 
+    w = u.add_parser("umwandeln", help="Transkripte aus Word, RTF oder PDF in Textdateien umwandeln")
+    w.add_argument("--eingabe", nargs="+", required=True, help=f"Dateien oder Ordner ({', '.join(FORMATE)})")
+    w.add_argument("--ausgabe", required=True, help="Ordner für die Textdateien und das Protokoll")
+
     v = u.add_parser("vorlage", help="leeres Codierblatt für Menschen erzeugen")
     gemeinsam(v)
     v.add_argument("--ausgabe", required=True, help="CSV-Datei, wird neu angelegt")
@@ -36,6 +43,9 @@ def _parser() -> argparse.ArgumentParser:
     gemeinsam(c)
     c.add_argument("--codebuch", required=True)
     c.add_argument("--modell", default="platzhalter", help="platzhalter, platzhalter-fehler oder ollama:<name>")
+    c.add_argument("--zitate", choices=("frei", "satz"), default="frei",
+                   help="frei: Modell schreibt das Zitat selbst (so lässt sich messen, wie oft es falsch zitiert); satz: es nennt nur Satznummern")
+    c.add_argument("--ohne-beispiele", action="store_true", help="Ankerbeispiele nicht an das Modell schicken")
     c.add_argument("--laeufe", type=int, default=1, help="Anzahl Durchläufe; der erste zählt, die anderen zeigen die Stabilität")
     c.add_argument("--mensch1", help="unabhängige Codierung der ersten Person")
     c.add_argument("--mensch2", help="unabhängige Codierung der zweiten Person")
@@ -49,6 +59,19 @@ def _parser() -> argparse.ArgumentParser:
     return p
 
 
+def _umwandeln(a) -> int:
+    ergebnisse = wandle_alle_um(a.eingabe, a.ausgabe)
+    for u in ergebnisse:
+        print(f"{u.quelle}: {sum(u.kuerzel.values())} Redebeiträge, {u.woerter} Wörter")
+        for h in u.hinweise:
+            print(f"  Bitte ansehen: {h}")
+    haeufig = sum((u.kuerzel for u in ergebnisse), Counter()).most_common(4)
+    print(f"\nHäufigste Kürzel: {', '.join(f'{k} ({n})' for k, n in haeufig) or 'keine'}. "
+          "Wer davon fragt, gehört zu --interviewer, wer antwortet, zu --befragte.")
+    print(f"Protokoll: {Path(a.ausgabe) / 'umwandlung_protokoll.md'}")
+    return 0
+
+
 def _codieren(a) -> int:
     transkripte = lies_transkripte(a.transkripte, befragte=a.befragte, interviewer=a.interviewer, max_woerter=a.max_woerter)
     codebuch = lies_codebuch(a.codebuch)
@@ -58,13 +81,15 @@ def _codieren(a) -> int:
     if a.laeufe < 1:
         raise Eingabefehler("--laeufe muss mindestens 1 sein.")
     menschen = [lies_codierung(m, list(einheiten), codebuch) for m in (a.mensch1, a.mensch2) if m]
-    laeufe = []
+    laeufe, einstellung = [], Einstellung(a.zitate, not a.ohne_beispiele)
+    beginn, neu = time.perf_counter(), 0
     for nr in range(1, a.laeufe + 1):
         modell = erzeuge_modell(a.modell, adresse=a.adresse, server_erlaubt=a.server_erlaubt)
         if modell.ist_ki:
             modell = MitZwischenstand(modell, Path(a.ausgabe) / "zwischenstand.jsonl")
         zeige = (lambda i, n, nr=nr: print(f"\r  Durchlauf {nr}: Abschnitt {i} von {n}", end="", flush=True)) if modell.ist_ki else None
-        laeufe.append(codiere(transkripte, codebuch, modell, startwert=nr, fortschritt=zeige))
+        laeufe.append(codiere(transkripte, codebuch, modell, startwert=nr, fortschritt=zeige, einstellung=einstellung))
+        neu += len(einheiten) - getattr(modell, "uebernommen", len(einheiten))
         if zeige:
             print(f" ({modell.uebernommen} aus dem Zwischenstand)" if modell.uebernommen else "")
     mengen = [l.als_mengen() for l in laeufe]
@@ -76,6 +101,9 @@ def _codieren(a) -> int:
         print("ACHTUNG: künstliche Beispieltexte, kein Forschungsergebnis.")
     n, z = len(laeufe[0].codierungen), bericht.zitat_zaehlung(laeufe[0])
     print(f"{len(einheiten)} Abschnitte, {n} Codes vergeben, {n - z['woertlich'] - z['schreibweise']} Zitate nicht wörtlich.")
+    if neu:
+        dauer = time.perf_counter() - beginn
+        print(f"Rechenzeit: {bericht.zahl(dauer / 60, 1)} Minuten, {bericht.zahl(dauer / neu, 1)} Sekunden je Abschnitt.")
     print(f"Bericht: {pfad}")
     return 0
 
@@ -108,7 +136,7 @@ def main(argumente: list[str] | None = None) -> int:
             t = lies_transkripte(a.transkripte, befragte=a.befragte, interviewer=a.interviewer, max_woerter=a.max_woerter)
             print(f"{schreibe_vorlage(a.ausgabe, t)} Abschnitte geschrieben: {a.ausgabe}")
             return 0
-        return _codieren(a) if a.befehl == "codieren" else _demo(a)
+        return {"umwandeln": _umwandeln, "codieren": _codieren, "demo": _demo}[a.befehl](a)
     except (Eingabefehler, Modellfehler, FileNotFoundError) as e:
         print(f"Fehler: {e}", file=sys.stderr)
         return 2

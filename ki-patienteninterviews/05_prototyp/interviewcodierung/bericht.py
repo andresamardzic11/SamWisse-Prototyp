@@ -12,7 +12,8 @@ from .daten import Code, Transkript
 from .uebereinstimmung import Vergleich
 from .zitate import GELTEN_ALS_WOERTLICH, KLASSEN
 
-BESCHRIFTUNG = {"woertlich": "wörtlich", "schreibweise": "nur Schreibweise anders", "gekuerzt": "gekürzt", "falsche_stelle": "falsche Stelle",
+BESCHRIFTUNG = {"woertlich": "wörtlich", "schreibweise": "nur Schreibweise anders", "gekuerzt": "gekürzt",
+                "aus_codebuch": "aus dem Codebuch", "falsche_stelle": "falsche Stelle",
                 "veraendert": "verändert", "nicht_gefunden": "nicht gefunden", "kein_zitat": "kein Zitat angegeben"}
 
 
@@ -48,10 +49,15 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
     ordner = Path(ordner)
     ordner.mkdir(parents=True, exist_ok=True)
     lauf = laeufe[0]
+    satznummern = lauf.einstellung.zitatart == "satz"
     n, zaehlung = len(lauf.codierungen), zitat_zaehlung(lauf)
     woertlich = sum(zaehlung[k] for k in GELTEN_ALS_WOERTLICH)
     z = ["# Ergebnisbericht", ""] + warnhinweis(transkripte, lauf)
-    z += [f"- Modell: `{lauf.modell}`, Durchläufe: {len(laeufe)}, Startwert: {lauf.startwert}",
+    z += [f"- Modell: `{lauf.modell}`, Durchläufe: {len(laeufe)}, Startwert: {lauf.startwert}"]
+    if s := lauf.steckbrief:
+        z.append(f"- Genaue Fassung: Prüfsumme `{s.get('pruefsumme')}`, {s.get('groesse')} Parameter, Komprimierung {s.get('komprimierung')}, "
+                 f"Ollama {s.get('ollama')}, Temperatur {zahl(s.get('temperatur'), 1)}, Kontext {s.get('kontext')}")
+    z += [f"- Belege: {'Satznummern' if satznummern else 'Zitate frei formuliert'}, Ankerbeispiele {'mitgeschickt' if lauf.einstellung.beispiele else 'weggelassen'}",
           f"- Fassung von Anweisung und Codebuch: `{lauf.prompt_kennung}`",
           f"- Interviews: {len(transkripte)}, Abschnitte: {len(lauf.einheiten)}, Codes im Codebuch: {len(codebuch)}",
           f"- Vergebene Codes: {n}, ungültige Antworten: {len(lauf.ungueltig)}, erfundene Codes: {len(lauf.erfundene_codes)}", ""]
@@ -61,6 +67,9 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
     z += ["## Zitatprüfung", "", "| Klasse | Anzahl | Anteil |", "|---|---:|---:|"]
     z += [f"| {BESCHRIFTUNG[k]} | {zaehlung[k]} | {anteil(zaehlung[k], n)} |" for k in KLASSEN]
     z += ["", f"**Nicht wörtlich: {n - woertlich} von {n} ({anteil(n - woertlich, n)}).**"]
+    if satznummern:
+        z += ["", "Das Modell hat nur Satznummern genannt, den Wortlaut setzt das Programm ein. Erfundene Zitate sind so ausgeschlossen. "
+              "Ob der Satz den Code wirklich stützt, muss trotzdem ein Mensch prüfen."]
     kurze = sum(1 for c in lauf.codierungen if c.pruefung.kurz)
     if kurze:
         z += ["", ("Ein Zitat hat" if kurze == 1 else f"{kurze} Zitate haben") + " weniger als drei Wörter. So kurze Stellen finden sich leicht zufällig, bitte von Hand prüfen."]

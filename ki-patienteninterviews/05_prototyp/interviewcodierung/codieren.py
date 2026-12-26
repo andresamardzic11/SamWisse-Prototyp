@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from .daten import Abschnitt, Code, Transkript
+from .daten import SATZENDE, Abschnitt, Code, Transkript
 from .modelle import Anfrage, Modell
 from .zitate import Zitatpruefung, pruefe_zitat
 
@@ -16,9 +16,29 @@ Regeln:
 1. Verwende nur Codes aus dem Codebuch. Erfinde keine neuen Codes.
 2. Vergib einen Code nur, wenn die Definition im Abschnitt klar erfüllt ist. Mehrere Codes sind möglich.
 3. Passt kein Code, gib eine leere Liste zurück.
-4. Belege jeden Code mit einem Zitat. Kopiere den Wortlaut Zeichen für Zeichen aus dem Abschnitt. Ändere, kürze und ergänze nichts.
-5. Zitiere nie aus der Interviewfrage. Sie dient nur zum Verständnis.
+{belege}
 6. Antworte nur im vorgegebenen JSON-Format."""
+
+BELEGE = {
+    "frei": """4. Belege jeden Code mit einem Zitat. Kopiere den Wortlaut Zeichen für Zeichen aus dem ABSCHNITT. Ändere, kürze und ergänze nichts.
+5. Zitiere nie aus dem Codebuch und nie aus der Interviewfrage. Die Beispiele im Codebuch stammen von anderen Personen.""",
+    "satz": """4. Belege jeden Code mit der Nummer des Satzes im ABSCHNITT, der ihn am besten zeigt.
+5. Die Beispiele im Codebuch stammen von anderen Personen. Entscheide nur nach dem ABSCHNITT.""",
+}
+
+
+@dataclass(frozen=True)
+class Einstellung:
+    """Was das Modell zu sehen bekommt. Gehört zum eingefrorenen Teil der Studie."""
+    zitatart: str = "frei"       # "frei": Modell schreibt das Zitat selbst; "satz": es nennt nur eine Satznummer
+    beispiele: bool = True       # Ankerbeispiele aus dem Codebuch mitschicken?
+
+    def __post_init__(self) -> None:
+        if self.zitatart not in BELEGE:
+            raise ValueError(f"Unbekannte Zitatart „{self.zitatart}“. Möglich: {', '.join(BELEGE)}.")
+
+
+STANDARD = Einstellung()
 
 
 @dataclass(frozen=True)
@@ -40,6 +60,8 @@ class Codierlauf:
     ungueltig: list[tuple[str, str]] = field(default_factory=list)           # (Abschnitt, Grund)
     einheiten: list[str] = field(default_factory=list)
     rohantworten: list[tuple[str, str]] = field(default_factory=list)        # (Abschnitt, unveränderte Antwort)
+    einstellung: Einstellung = STANDARD
+    steckbrief: dict = field(default_factory=dict)                           # genaue Modellfassung, für den Bericht
 
     def als_mengen(self) -> dict[str, set[str]]:
         """Codes je Abschnitt; auch Abschnitte ohne Code sind enthalten."""
@@ -49,7 +71,7 @@ class Codierlauf:
         return mengen
 
 
-def codebuch_als_text(codebuch: dict[str, Code]) -> str:
+def codebuch_als_text(codebuch: dict[str, Code], beispiele: bool = True) -> str:
     zeilen = []
     for c in codebuch.values():
         z = f"{c.code} | {c.name}: {c.definition}"
@@ -57,33 +79,42 @@ def codebuch_als_text(codebuch: dict[str, Code]) -> str:
             z += f"\n   Gehört dazu: {c.dazu}"
         if c.nicht_dazu:
             z += f"\n   Gehört nicht dazu: {c.nicht_dazu}"
-        if c.beispiel:
+        if c.beispiel and beispiele:
             z += f"\n   Beispiel: „{c.beispiel}“"
         zeilen.append(z)
     return "\n".join(zeilen)
 
 
-def antwortschema(codebuch: dict[str, Code]) -> dict:
+def saetze(abschnitt: Abschnitt) -> list[str]:
+    return SATZENDE.split(abschnitt.text)
+
+
+def antwortschema(codebuch: dict[str, Code], satzzahl: int | None = None) -> dict:
+    beleg = {"zitat": {"type": "string"}} if satzzahl is None else {"satz": {"type": "integer", "enum": list(range(1, satzzahl + 1))}}
     return {"type": "object", "required": ["codes"], "properties": {"codes": {"type": "array", "items": {
-        "type": "object", "required": ["code", "zitat"],
-        "properties": {"code": {"type": "string", "enum": list(codebuch)}, "zitat": {"type": "string"}}}}}}
+        "type": "object", "required": ["code", *beleg], "properties": {"code": {"type": "string", "enum": list(codebuch)}, **beleg}}}}}
 
 
-def baue_anfrage(codebuch: dict[str, Code], abschnitt: Abschnitt, startwert: int = 1) -> Anfrage:
-    nutzer = (f"CODEBUCH\n{codebuch_als_text(codebuch)}\n\n"
+def baue_anfrage(codebuch: dict[str, Code], abschnitt: Abschnitt, startwert: int = 1, einstellung: Einstellung = STANDARD) -> Anfrage:
+    satzliste = saetze(abschnitt) if einstellung.zitatart == "satz" else None
+    text = abschnitt.text if satzliste is None else "\n".join(f"[{i}] {s}" for i, s in enumerate(satzliste, 1))
+    muster = '{"code": "...", "zitat": "..."}' if satzliste is None else '{"code": "...", "satz": 1}'
+    nutzer = (f"CODEBUCH\n{codebuch_als_text(codebuch, einstellung.beispiele)}\n\n"
               f"INTERVIEWFRAGE (nur zum Verständnis, nicht zitieren)\n{abschnitt.frage or '(keine)'}\n\n"
-              f"ABSCHNITT\n{abschnitt.text}\n\n"
-              'ANTWORT als JSON: {"codes": [{"code": "...", "zitat": "..."}]}')
-    return Anfrage(SYSTEM, nutzer, antwortschema(codebuch), abschnitt, codebuch, startwert)
+              f"ABSCHNITT\n{text}\n\n"
+              f'ANTWORT als JSON: {{"codes": [{muster}]}}')
+    return Anfrage(SYSTEM.format(belege=BELEGE[einstellung.zitatart]), nutzer, antwortschema(codebuch, satzliste and len(satzliste)),
+                   abschnitt, codebuch, startwert, tuple(satzliste or ()))
 
 
-def prompt_kennung(codebuch: dict[str, Code]) -> str:
+def prompt_kennung(codebuch: dict[str, Code], einstellung: Einstellung = STANDARD) -> str:
     """Kurzer Fingerabdruck von Anweisung und Codebuch. Ändert sich eines davon, ändert sich die Kennung."""
-    return hashlib.sha256((SYSTEM + codebuch_als_text(codebuch)).encode("utf-8")).hexdigest()[:12]
+    text = SYSTEM + BELEGE[einstellung.zitatart] + codebuch_als_text(codebuch, einstellung.beispiele)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
-def lies_antwort(roh: str, codebuch: dict[str, Code]) -> tuple[list[tuple[str, str]], list[str], str | None]:
-    """Liefert (gültige Codes mit Zitat, erfundene Codes, Problem oder None)."""
+def lies_antwort(roh: str, codebuch: dict[str, Code], satzliste: tuple[str, ...] = ()) -> tuple[list[tuple[str, str]], list[str], str | None]:
+    """Liefert (gültige Codes mit Zitat, erfundene Codes, Problem oder None). Satznummern werden zum Wortlaut des Satzes."""
     text = re.sub(r"^\s*```(?:json)?|```\s*$", "", roh.strip(), flags=re.IGNORECASE).strip()
     if not text.startswith("{"):
         a, b = text.find("{"), text.rfind("}")
@@ -99,7 +130,9 @@ def lies_antwort(roh: str, codebuch: dict[str, Code]) -> tuple[list[tuple[str, s
     for e in eintraege:
         if not isinstance(e, dict) or not isinstance(e.get("code"), str):
             return [], [], "Eintrag ohne Code"
-        code, zitat = e["code"].strip(), e.get("zitat")
+        code, zitat, nummer = e["code"].strip(), e.get("zitat"), e.get("satz")
+        if satzliste:
+            zitat = satzliste[nummer - 1] if isinstance(nummer, int) and 1 <= nummer <= len(satzliste) else ""
         if code not in codebuch:
             erfunden.append(code)
         elif code not in gesehen:
@@ -108,19 +141,22 @@ def lies_antwort(roh: str, codebuch: dict[str, Code]) -> tuple[list[tuple[str, s
     return gueltig, erfunden, None
 
 
-def codiere(transkripte: list[Transkript], codebuch: dict[str, Code], modell: Modell, startwert: int = 1, fortschritt=None) -> Codierlauf:
-    lauf = Codierlauf(modell.name, modell.ist_ki, startwert, prompt_kennung(codebuch))
+def codiere(transkripte: list[Transkript], codebuch: dict[str, Code], modell: Modell, startwert: int = 1, fortschritt=None,
+            einstellung: Einstellung = STANDARD) -> Codierlauf:
+    lauf = Codierlauf(modell.name, modell.ist_ki, startwert, prompt_kennung(codebuch, einstellung), einstellung=einstellung,
+                      steckbrief=dict(getattr(modell, "steckbrief", None) or {}))
     gesamt = sum(len(t.abschnitte) for t in transkripte)
     for t in transkripte:
         for a in t.abschnitte:
             lauf.einheiten.append(a.id)
-            roh = modell.antworte(baue_anfrage(codebuch, a, startwert))
+            anfrage = baue_anfrage(codebuch, a, startwert, einstellung)
+            roh = modell.antworte(anfrage)
             lauf.rohantworten.append((a.id, roh))
-            gueltig, erfunden, problem = lies_antwort(roh, codebuch)
+            gueltig, erfunden, problem = lies_antwort(roh, codebuch, anfrage.saetze)
             if problem:
                 lauf.ungueltig.append((a.id, problem))
             lauf.erfundene_codes += [(a.id, c) for c in erfunden]
-            lauf.codierungen += [Codierung(a.id, c, z, pruefe_zitat(z, a, t)) for c, z in gueltig]
+            lauf.codierungen += [Codierung(a.id, c, z, pruefe_zitat(z, a, t, codebuch)) for c, z in gueltig]
             if fortschritt:
                 fortschritt(len(lauf.einheiten), gesamt)
     return lauf

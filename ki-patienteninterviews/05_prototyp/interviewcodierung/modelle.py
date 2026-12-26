@@ -17,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 from typing import Protocol
 
@@ -31,6 +32,7 @@ class Anfrage:
     abschnitt: Abschnitt         # nur für regelbasierte Verfahren
     codebuch: dict[str, Code]
     startwert: int = 1
+    saetze: tuple[str, ...] = ()  # gefüllt, wenn das Modell Satznummern statt Zitate nennen soll
 
 
 class Modell(Protocol):
@@ -50,7 +52,10 @@ class StichwortPlatzhalter:
     ist_ki = False
 
     def antworte(self, anfrage: Anfrage) -> str:
-        return json.dumps({"codes": self._treffer(anfrage)}, ensure_ascii=False)
+        treffer = self._treffer(anfrage)
+        if anfrage.saetze:
+            treffer = [{"code": t["code"], "satz": anfrage.saetze.index(t["zitat"]) + 1} for t in treffer]
+        return json.dumps({"codes": treffer}, ensure_ascii=False)
 
     @staticmethod
     def _treffer(anfrage: Anfrage) -> list[dict]:
@@ -65,28 +70,32 @@ class StichwortPlatzhalter:
 class FehlerPlatzhalter(StichwortPlatzhalter):
     """Baut der Reihe nach bekannte Fehler ein. So lässt sich zählen, ob die Zitatprüfung alle findet."""
     name = "platzhalter-fehler"
-    ARTEN = ("nicht_gefunden", "veraendert", "gekuerzt", "falsche_stelle", "kein_zitat")
+    ARTEN = ("nicht_gefunden", "veraendert", "gekuerzt", "falsche_stelle", "kein_zitat", "aus_codebuch")
 
     def __init__(self) -> None:
         self.eingebaut: list[tuple[str, str, str]] = []     # (Abschnitt, Code, erwartete Klasse)
         self._n = 0
 
     def antworte(self, anfrage: Anfrage) -> str:
+        if anfrage.saetze:
+            raise Modellfehler("„platzhalter-fehler“ baut falsche Zitate ein. Das geht nur mit --zitate frei.")
         liste = self._treffer(anfrage)
         for eintrag in liste:
             self._n += 1
             if self._n % 2:                                 # jedes zweite Zitat bleibt richtig
                 continue
             art = self.ARTEN[(self._n // 2 - 1) % len(self.ARTEN)]
-            neu = self._verfaelsche(eintrag["zitat"], art, anfrage)
+            neu = self._verfaelsche(eintrag["zitat"], art, anfrage, eintrag["code"])
             if neu is not None:
                 eintrag["zitat"] = neu
                 self.eingebaut.append((anfrage.abschnitt.id, eintrag["code"], art))
         return json.dumps({"codes": liste}, ensure_ascii=False)
 
     @staticmethod
-    def _verfaelsche(zitat: str, art: str, anfrage: Anfrage) -> str | None:
+    def _verfaelsche(zitat: str, art: str, anfrage: Anfrage, code: str) -> str | None:
         w = zitat.split()
+        if art == "aus_codebuch":
+            return anfrage.codebuch[code].beispiel or None
         if art == "nicht_gefunden":
             return "Das ganze Verfahren fand ich damals würdelos und viel zu teuer."
         if art == "kein_zitat":
@@ -130,23 +139,38 @@ class OllamaModell:
             "model": self.modell,
             "messages": [{"role": "system", "content": anfrage.system}, {"role": "user", "content": anfrage.nutzer}],
             "stream": False,
+            "think": False,              # Modelle wie Qwen3 "denken" sonst erst seitenlang laut nach
             "format": anfrage.schema,
             "options": {"temperature": self.temperatur, "seed": anfrage.startwert, "num_ctx": self.kontext},
         }
-        req = urllib.request.Request(self.adresse.rstrip("/") + "/api/chat", json.dumps(inhalt).encode("utf-8"),
-                                     {"Content-Type": "application/json"})
-        # Kein Proxy: Anfragen an den eigenen Rechner dürfen nicht über fremde Server laufen.
-        oeffner = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         try:
-            with oeffner.open(req, timeout=self.zeitlimit) as antwort:
-                daten = json.loads(antwort.read().decode("utf-8"))
-            return daten["message"]["content"]
+            return self._frage("/api/chat", inhalt)["message"]["content"]
         except urllib.error.HTTPError as e:
             raise Modellfehler(f"Ollama meldet Fehler {e.code}. Ist das Modell „{self.modell}“ installiert?") from e
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             raise Modellfehler(f"Ollama ist unter {self.adresse} nicht erreichbar: {e}") from e
         except (KeyError, TypeError, ValueError) as e:
             raise Modellfehler("Ollama hat unerwartet geantwortet.") from e
+
+    def _frage(self, pfad: str, inhalt: dict | None = None) -> dict:
+        req = urllib.request.Request(self.adresse.rstrip("/") + pfad, json.dumps(inhalt).encode("utf-8") if inhalt else None,
+                                     {"Content-Type": "application/json"})
+        # Kein Proxy: Anfragen an den eigenen Rechner dürfen nicht über fremde Server laufen.
+        oeffner = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with oeffner.open(req, timeout=self.zeitlimit) as antwort:
+            return json.loads(antwort.read().decode("utf-8"))
+
+    @cached_property
+    def steckbrief(self) -> dict:
+        """Genaue Fassung des Modells. Der Name allein reicht nicht: „llama3.2:3b“ kann sich nach einem Update ändern."""
+        try:
+            name = self.modell if ":" in self.modell else self.modell + ":latest"
+            eintrag = next(m for m in self._frage("/api/tags")["models"] if m.get("name") == name)
+            d = eintrag.get("details", {})
+            return {"pruefsumme": eintrag["digest"][:16], "groesse": d.get("parameter_size"), "komprimierung": d.get("quantization_level"),
+                    "ollama": self._frage("/api/version").get("version"), "temperatur": self.temperatur, "kontext": self.kontext}
+        except (urllib.error.URLError, OSError, KeyError, TypeError, ValueError, StopIteration):
+            return {}                    # fehlt der Steckbrief, soll der Lauf trotzdem gehen
 
 
 class MitZwischenstand:
@@ -158,6 +182,7 @@ class MitZwischenstand:
     def __init__(self, modell: Modell, datei: str | Path) -> None:
         self.modell, self.datei = modell, Path(datei)
         self.name, self.ist_ki = modell.name, modell.ist_ki
+        self.steckbrief = getattr(modell, "steckbrief", {})
         self.uebernommen = 0
         self._bekannt: dict[str, str] = {}
         if self.datei.exists():
@@ -169,7 +194,8 @@ class MitZwischenstand:
                     continue                                  # halb geschriebene letzte Zeile nach einem Abbruch
 
     def antworte(self, anfrage: Anfrage) -> str:
-        inhalt = json.dumps([self.name, getattr(self.modell, "temperatur", None), anfrage.startwert, anfrage.system, anfrage.nutzer])
+        fassung = [self.name, self.steckbrief.get("pruefsumme"), getattr(self.modell, "temperatur", None), getattr(self.modell, "kontext", None)]
+        inhalt = json.dumps([*fassung, anfrage.startwert, anfrage.system, anfrage.nutzer])
         kennung = hashlib.sha256(inhalt.encode("utf-8")).hexdigest()
         if kennung in self._bekannt:
             self.uebernommen += 1
