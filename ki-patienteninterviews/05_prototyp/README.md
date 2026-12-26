@@ -92,7 +92,7 @@ Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und 
 
 **Schutz vor Aussetzern:** Kleine Modelle schreiben Umlaute gern als Zeichencode (`\u00fc` für „ü“) und treffen dabei manchmal das falsche Zeichen. Das Programm erlaubt deshalb nur Codes für ä, ö, ü, ß und übliche Satzzeichen und begrenzt jede Antwort auf 1000 Token. Stimmen in einem Zitat nur die Umlaute nicht, steht das im Bericht dabei. Bricht eine Antwort trotzdem ab, zählt der Abschnitt als „kein Code“ und steht im Bericht.
 
-**Datenschutz:** Die Ollama-Anbindung spricht nur mit dem eigenen Rechner. Andere Adressen sind gesperrt, bis du `--server-erlaubt` angibst. Das `.gitignore` hält `transkripte/`, `daten/` und `ergebnisse*/` aus dem Repository heraus.
+**Datenschutz:** Die Ollama-Anbindung spricht nur mit dem eigenen Rechner. Andere Adressen sind gesperrt, bis du `--server-erlaubt` angibst. Das `.gitignore` hält alles aus dem Repository heraus, was Interviewtext enthalten kann: Transkripte, Codierblätter, Konsens und Ergebnisse. Ausgenommen sind nur die künstlichen Beispiele.
 
 ## Was geprüft wird
 
@@ -102,7 +102,7 @@ Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und 
 
 ## Was getestet ist und was nicht
 
-- ✔ 118 Tests unter Python 3.11, 3.12 und 3.13. 35 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 118 Tests unter Python 3.11, 3.12 und 3.13. 41 absichtlich eingebaute Programmfehler wurden alle erkannt.
 - ✔ Generalprobe in Studiengröße: 14 künstliche Interviews als PDF mit 707 Abschnitten, von der Umwandlung bis zum Bericht (mit Platzhalter).
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
 - ✔ Umwandlung: Zwölf mit Word-Bibliothek und LibreOffice erzeugte Dateien (mit Kopfzeilen, Zeilennummern, Zeitmarken, Tabellen) ergaben Wort für Wort den Ausgangstext.

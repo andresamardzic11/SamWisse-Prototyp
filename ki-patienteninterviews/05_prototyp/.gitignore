@@ -1,6 +1,18 @@
-# Interviewdaten und Ergebnisse gehören nicht ins Repository
+# Alles, was Interviewtext enthalten kann, bleibt auf dem eigenen Rechner.
+# Ausnahme sind nur die künstlichen Beispiele.
 daten/
 transkripte/
 ergebnisse*/
+abstimmung*/
+*.csv
+*.txt
+*.rtf
 *.pdf
+*.doc
 *.docx
+*.xlsx
+*.jsonl
+ergebnis.json
+bericht.md
+umwandlung_protokoll.md
+!beispiele/KUENSTLICH_*

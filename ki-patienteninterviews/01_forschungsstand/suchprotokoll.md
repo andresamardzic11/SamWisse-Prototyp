@@ -26,7 +26,7 @@ Stand: 26.12.2026. Alle Suchen fanden an diesem Tag statt.
 - 63 Einträge in der Studientabelle: 46 im Volltext geöffnet, 1 Datensatz, 16 nur als Abstract (dort markiert)
 - 11 Hinweise, die nicht geöffnet werden konnten (`nicht_geoeffnet.csv`)
 
-**Was die Datenbanksuche gebracht hat:** keine Studie, die KI und Menschen mit Zahlen an deutschen Patienteninterviews vergleicht. Neu gefunden wurden auf Zenodo der engste deutsche Methodenvergleich (31) und mehrere offene deutsche Interviewdatensätze, mit der breiteren PubMed-Suche eine sächsische Pflegestudie (51) und die bisher größte Übersichtsarbeit (52).
+**Was die Datenbanksuche gebracht hat:** keine Studie, die KI und Menschen mit Zahlen an deutschen Patienteninterviews vergleicht. Neu gefunden wurden auf Zenodo der engste deutsche Methodenvergleich (31) und mehrere offene deutsche Interviewdatensätze, mit der breiteren PubMed-Suche eine sächsische Pflegestudie (51) und die umfangreichste der geöffneten Übersichtsarbeiten (52).
 
 **Lehre daraus:** Meine erste PubMed-Suche verlangte ein Wort wie „Interview“ im Abstract und übersah deshalb diese beiden Arbeiten. Auch die breitere Suche kann noch etwas übersehen.
 

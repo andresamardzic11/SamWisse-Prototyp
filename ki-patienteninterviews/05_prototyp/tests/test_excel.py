@@ -24,8 +24,8 @@ class Excel(unittest.TestCase):
 
     def test_codebuch_im_alten_zeichensatz_behaelt_umlaute(self):
         d = self.o / "buch.csv"
-        d.write_bytes("code;name;definition\r\nK01;Gefühl;Ängste und Größe\r\n".encode("cp1252"))
-        self.assertEqual(lies_codebuch(d)["K01"].definition, "Ängste und Größe")
+        d.write_bytes("code;name;definition\r\nK01;Gefühl;Ängste und „Größe“ – alles\r\n".encode("cp1252"))
+        self.assertEqual(lies_codebuch(d)["K01"].definition, "Ängste und „Größe“ – alles")
 
     def test_unbekannter_code_bleibt_ein_fehler(self):
         d = self.o / "mensch.csv"
