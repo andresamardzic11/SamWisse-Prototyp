@@ -8,7 +8,7 @@
 - Belege: Zitate frei formuliert, Ankerbeispiele mitgeschickt
 - Fassung von Anweisung und Codebuch: `88c46ccdd68f`
 - Interviews: 3, Abschnitte: 27, Codes im Codebuch: 10
-- Vergebene Codes: 28, ungültige Antworten: 0, erfundene Codes: 0
+- Vergebene Codes: 28, Zitate: 28, ungültige Antworten: 0, erfundene Codes: 0
 
 ## Zitatprüfung
 

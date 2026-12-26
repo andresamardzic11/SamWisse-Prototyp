@@ -61,7 +61,9 @@ def schreibe(ordner: str | Path, transkripte: list[Transkript], codebuch: dict[s
     z += [f"- Belege: {'Satznummern' if satznummern else 'Zitate frei formuliert'}, Ankerbeispiele {'mitgeschickt' if lauf.einstellung.beispiele else 'weggelassen'}",
           f"- Fassung von Anweisung und Codebuch: `{lauf.prompt_kennung}`",
           f"- Interviews: {len(transkripte)}, Abschnitte: {len(lauf.einheiten)}, Codes im Codebuch: {len(codebuch)}",
-          f"- Vergebene Codes: {n}, ungültige Antworten: {len(lauf.ungueltig)}, erfundene Codes: {len(lauf.erfundene_codes)}", ""]
+          f"- Vergebene Codes: {lauf.codezahl}, Zitate: {n}, ungültige Antworten: {len(lauf.ungueltig)}, erfundene Codes: {len(lauf.erfundene_codes)}", ""]
+    if n > lauf.codezahl:
+        z += [f"{n - lauf.codezahl}-mal hat das Modell einen Code im selben Abschnitt mit einem weiteren Zitat belegt. Der Code zählt einmal, geprüft wird jedes Zitat.", ""]
     if lauf.ungueltig:
         z += ["Abschnitte mit ungültiger Antwort zählen als „kein Code“: " + ", ".join(f"{a} ({g})" for a, g in lauf.ungueltig[:10]), ""]
 

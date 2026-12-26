@@ -71,6 +71,11 @@ class Codierlauf:
             mengen[c.abschnitt].add(c.code)
         return mengen
 
+    @property
+    def codezahl(self) -> int:
+        """Vergebene Codes. Ein Code zählt je Abschnitt einmal, auch wenn er mit mehreren Zitaten belegt ist."""
+        return sum(len(m) for m in self.als_mengen().values())
+
 
 def codebuch_als_text(codebuch: dict[str, Code], beispiele: bool = True) -> str:
     zeilen = []
@@ -143,11 +148,12 @@ def lies_antwort(roh: str, codebuch: dict[str, Code], satzliste: tuple[str, ...]
         code, zitat, nummer = e["code"].strip(), e.get("zitat"), e.get("satz")
         if satzliste:
             zitat = satzliste[nummer - 1] if isinstance(nummer, int) and 1 <= nummer <= len(satzliste) else ""
+        paar = (code, zitat if isinstance(zitat, str) else "")
         if code not in codebuch:
             erfunden.append(code)
-        elif code not in gesehen:
-            gesehen.add(code)
-            gueltig.append((code, zitat if isinstance(zitat, str) else ""))
+        elif paar not in gesehen:                 # derselbe Code darf mehrere Zitate haben, jedes wird geprüft
+            gesehen.add(paar)
+            gueltig.append(paar)
     return gueltig, erfunden, None
 
 

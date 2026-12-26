@@ -130,7 +130,7 @@ def _codieren(a) -> int:
     if any(t.kuenstlich for t in transkripte):
         print("ACHTUNG: künstliche Beispieltexte, kein Forschungsergebnis.")
     n, z = len(laeufe[0].codierungen), bericht.zitat_zaehlung(laeufe[0])
-    print(f"{len(einheiten)} Abschnitte, {n} Codes vergeben, {n - z['woertlich'] - z['schreibweise']} Zitate nicht wörtlich.")
+    print(f"{len(einheiten)} Abschnitte, {laeufe[0].codezahl} Codes vergeben, {n - z['woertlich'] - z['schreibweise']} von {n} Zitaten nicht wörtlich.")
     if neu:
         dauer = time.perf_counter() - beginn
         print(f"Rechenzeit: {bericht.zahl(dauer / 60, 1)} Minuten, {bericht.zahl(dauer / neu, 1)} Sekunden je Abschnitt.")

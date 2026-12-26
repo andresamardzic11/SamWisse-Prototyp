@@ -49,7 +49,7 @@ Alles Weitere gilt als Erkundung und wird so gekennzeichnet.
 
 - **Hauptmaß:** Cohens Kappa je Code, gemittelt über alle Codes, die in der Codierung der beiden Menschen mindestens fünfmal vorkommen.
 - **Nebenmaße:** Gwets AC1, Krippendorffs Alpha, F1 gegen den Konsens, KI gegen Person 2 allein, Stabilität über drei Durchläufe.
-- **Zitattreue:** Anteil der Zitate, die weder wörtlich sind noch nur in der Schreibweise abweichen. Dazu die Herkunft: verändert, gekürzt, falsche Stelle, aus dem Codebuch, nicht gefunden. Reine Umlautfehler zählen mit, werden aber getrennt ausgewiesen.
+- **Zitattreue:** Anteil der Zitate (jedes zählt, auch mehrere zum selben Code), die weder wörtlich sind noch nur in der Schreibweise abweichen. Dazu die Herkunft: verändert, gekürzt, falsche Stelle, aus dem Codebuch, nicht gefunden. Reine Umlautfehler zählen mit, werden aber getrennt ausgewiesen.
 - **Passung der Belege:** Beide Menschen beurteilen 100 zufällige Belege (je 50 frei zitiert und per Satznummer, Herkunft verdeckt): Stützt die Stelle den Code?
 - **Unsicherheit:** 95-%-Bereiche durch 2.000-faches Neuziehen ganzer Interviews.
 

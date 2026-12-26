@@ -35,7 +35,22 @@ class Antworten(unittest.TestCase):
 
     def test_erfundene_und_doppelte_codes(self):
         roh = '{"codes":[{"code":"K99","zitat":"a"},{"code":"K01","zitat":"b"},{"code":"K01","zitat":"c"},{"code":"K02"}]}'
-        self.assertEqual(lies_antwort(roh, CODEBUCH), ([("K01", "b"), ("K02", "")], ["K99"], None))
+        self.assertEqual(lies_antwort(roh, CODEBUCH), ([("K01", "b"), ("K01", "c"), ("K02", "")], ["K99"], None))
+        self.assertEqual(lies_antwort('{"codes":[{"code":"K01","zitat":"b"},{"code":"K01","zitat":"b"}]}', CODEBUCH)[0], [("K01", "b")])
+
+    def test_mehrere_zitate_je_code_werden_alle_geprueft(self):
+        class Modell:
+            name, ist_ki = "m", False
+
+            def antworte(self, anfrage):
+                return '{"codes":[{"code":"K01","zitat":"Ich hatte Angst."},{"code":"K01","zitat":"Ich war beim Mond."}]}'
+        lauf = codiere([T], CODEBUCH, Modell())
+        self.assertEqual((lauf.codezahl, [c.pruefung.klasse for c in lauf.codierungen]), (1, ["woertlich", "nicht_gefunden"]))
+        with tempfile.TemporaryDirectory() as d:
+            text = schreibe(d, [T], CODEBUCH, [lauf]).read_text(encoding="utf-8")
+        self.assertIn("Vergebene Codes: 1, Zitate: 2", text)
+        self.assertIn("1-mal hat das Modell einen Code im selben Abschnitt mit einem weiteren Zitat belegt", text)
+        self.assertIn("Nicht wörtlich: 1 von 2", text)
 
 
 class Anfragen(unittest.TestCase):
