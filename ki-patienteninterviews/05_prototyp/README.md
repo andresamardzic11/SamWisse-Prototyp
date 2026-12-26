@@ -15,7 +15,7 @@ python -m interviewcodierung demo
 python -m unittest discover -s tests -t .
 ```
 
-Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 121 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
+Der erste Befehl rechnet alles mit einem Platzhalter durch und schreibt Berichte nach `ergebnisse_kuenstlich`. Der zweite startet die 122 Tests. Einen fertigen Beispielbericht findest du in `beispiele/KUENSTLICH_beispielbericht.md`.
 
 ## Mit eigenen Texten arbeiten
 
@@ -96,13 +96,13 @@ Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und 
 
 ## Was geprüft wird
 
-**Zitate:** `wörtlich`, `nur Schreibweise anders`, `gekürzt`, `aus dem Codebuch` (das Modell gibt ein Ankerbeispiel als Interviewzitat aus), `falsche Stelle` (anderer Abschnitt oder Interviewfrage), `verändert`, `nicht gefunden`, `kein Zitat`. Die Suche beachtet Wortgrenzen: „eine Angst“ gilt nicht als wörtlich, wenn im Text „k**eine Angst**“ steht.
+**Zitate:** `wörtlich`, `nur Schreibweise anders`, `gekürzt`, `aus dem Codebuch` (das Modell gibt ein Ankerbeispiel oder eine Definition als Interviewzitat aus), `falsche Stelle` (anderer Abschnitt oder Interviewfrage), `verändert`, `nicht gefunden`, `kein Zitat`. Die Suche beachtet Wortgrenzen: „eine Angst“ gilt nicht als wörtlich, wenn im Text „k**eine Angst**“ steht.
 
 **Übereinstimmung:** Cohens Kappa, Gwets AC1, Krippendorffs Alpha, F1, Prozent. Für den Kappa-Unterschied und den Anteil falscher Zitate gibt es einen 95-%-Bereich. Er entsteht durch Neuziehen ganzer Interviews. Unter zehn Interviews gibt das Programm keine Entscheidung aus.
 
 ## Was getestet ist und was nicht
 
-- ✔ 121 Tests unter Python 3.11, 3.12 und 3.13. 43 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 122 Tests unter Python 3.11, 3.12 und 3.13. 43 absichtlich eingebaute Programmfehler wurden alle erkannt.
 - ✔ Generalprobe in Studiengröße: 14 künstliche Interviews als PDF mit 707 Abschnitten, von der Umwandlung bis zum Bericht (mit Platzhalter).
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
 - ✔ Umwandlung: Zwölf mit Word-Bibliothek und LibreOffice erzeugte Dateien (mit Kopfzeilen, Zeilennummern, Zeitmarken, Tabellen) ergaben Wort für Wort den Ausgangstext.

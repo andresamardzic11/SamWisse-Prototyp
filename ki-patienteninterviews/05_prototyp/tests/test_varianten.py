@@ -30,6 +30,12 @@ class AusDemCodebuch(unittest.TestCase):
         self.assertEqual(pruefe_zitat("Beim Ultraschall halte ich fast immer die Luft an.", A, T, MIT_BEISPIEL).klasse, "aus_codebuch")
         self.assertEqual(pruefe_zitat("Gefühle bei der Untersuchung", A, T, MIT_BEISPIEL).klasse, "aus_codebuch")
 
+    def test_mischung_aus_name_und_beschreibung(self):
+        # So ähnlich im Funktionstest: Das Modell setzt Codename, Definition und "Gehört dazu" zu einem "Zitat" zusammen
+        buch = {"K04": Code("K04", "Bild der Hausarztpraxis", "Wie der Hausarzt wahrgenommen wird", dazu="Erste Anlaufstelle, Überblick, Kümmern")}
+        p = pruefe_zitat("Facharztpraxis (K04): Wie der Hausarzt wahrgenommen wird. Gehört dazu: Erste Anlaufstelle, Überblick, Kümmern", A, T, buch)
+        self.assertEqual((p.klasse, p.fundstelle), ("aus_codebuch", "Codebuch K04"))
+
     def test_steht_es_auch_im_abschnitt_ist_es_woertlich(self):
         t = transkript("I: Und?\nB: Beim Ultraschall halte ich immer die Luft an.")
         self.assertEqual(pruefe_zitat("Beim Ultraschall halte ich immer die Luft an.", t.abschnitte[0], t, MIT_BEISPIEL).klasse, "woertlich")

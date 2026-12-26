@@ -23,7 +23,7 @@ KLASSEN = ("woertlich", "schreibweise", "gekuerzt", "aus_codebuch", "falsche_ste
 GELTEN_ALS_WOERTLICH = ("woertlich", "schreibweise")
 AUSLASSUNG = re.compile(r"[\[(]\s*(?:\.{2,}|…)\s*[\])]|\.{3,}|…")
 AEHNLICH_AB = 0.60      # darunter gilt ein Zitat als nicht gefunden
-CODEBUCH_AB = 0.80      # so ähnlich muss ein leicht verändertes Zitat einem Ankerbeispiel sein
+CODEBUCH_AB = 0.80      # so ähnlich muss ein leicht verändertes Zitat einem Text im Codebuch sein
 UMLAUTE = "nur Umlaute falsch"
 MINDESTWOERTER = 3      # kürzere Zitate finden sich zufällig überall und werden markiert
 
@@ -80,14 +80,14 @@ def _aehnlichkeit(teil: list[str], ganz: list[str]) -> float:
 
 def _aus_codebuch(z: list[str], codebuch: dict[str, Code], aehnlich_im_abschnitt: float) -> str | None:
     """Kennung des Codes, aus dessen Beschreibung das Zitat stammt. Das Modell sieht das Codebuch in jeder Anfrage."""
-    for c in codebuch.values():
-        if any(_finde_folge(z, woerter(t)) is not None for t in (c.beispiel, c.definition, c.dazu, c.nicht_dazu)):
-            return c.code
-    for c in codebuch.values():
-        s = _aehnlichkeit(z, woerter(c.beispiel))
-        if s >= CODEBUCH_AB and s > aehnlich_im_abschnitt:
-            return c.code
-    return None
+    # Modelle mischen auch Name, Definition und "Gehört dazu" zu einem angeblichen Zitat. Deshalb zählt der ganze Eintrag.
+    eintraege = {c.code: (woerter(c.beispiel), woerter(f"{c.code} {c.name} {c.definition} Gehört dazu {c.dazu} Gehört nicht dazu {c.nicht_dazu}"))
+                 for c in codebuch.values()}
+    for code, texte in eintraege.items():
+        if any(_finde_folge(z, t) is not None for t in texte):
+            return code
+    beste, code = max((max(_aehnlichkeit(z, t) for t in texte), code) for code, texte in eintraege.items())
+    return code if beste >= CODEBUCH_AB and beste > aehnlich_im_abschnitt else None
 
 
 _BLIND = str.maketrans("aouäöü", "******")
