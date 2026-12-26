@@ -102,7 +102,7 @@ Der Bericht nennt zu jedem Ollama-Modell Prüfsumme, Größe, Komprimierung und 
 
 ## Was getestet ist und was nicht
 
-- ✔ 122 Tests unter Python 3.11, 3.12 und 3.13. 43 absichtlich eingebaute Programmfehler wurden alle erkannt.
+- ✔ 122 Tests unter Python 3.11, 3.12 und 3.13. 45 absichtlich eingebaute Programmfehler wurden alle erkannt.
 - ✔ Generalprobe in Studiengröße: 14 künstliche Interviews als PDF mit 707 Abschnitten, von der Umwandlung bis zum Bericht (mit Platzhalter).
 - ✔ Kappa, F1, Alpha und AC1 stimmen auf Zufallsdaten mit den Paketen scikit-learn, krippendorff und irrCAC überein.
 - ✔ Umwandlung: Zwölf mit Word-Bibliothek und LibreOffice erzeugte Dateien (mit Kopfzeilen, Zeilennummern, Zeitmarken, Tabellen) ergaben Wort für Wort den Ausgangstext.
