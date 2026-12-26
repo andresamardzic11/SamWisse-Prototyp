@@ -211,7 +211,8 @@
 52;Zhang et al. 2026;PMC13871140;https://pmc.ncbi.nlm.nih.gov/articles/PMC13871140/;107 Studien;Across 107 Included Studies
 52;Zhang et al. 2026;PMC13871140;https://pmc.ncbi.nlm.nih.gov/articles/PMC13871140/;Erfundene Inhalte in 22 Studien;Hallucinations across repeated analyses or configurations were reported in 22 studies (20.6%)
 52;Zhang et al. 2026;PMC13871140;https://pmc.ncbi.nlm.nih.gov/articles/PMC13871140/;Vermutlich unterschätzt;This proportion may underestimate their occurrence because many studies did not explicitly assess or report them.
-53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;25 Interviews auf Spanisch;Interviews were conducted in Spanish by research triads
+53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;25 Interviews;we conducted 25 semi-structured, one-hour virtual interviews with physicians, medical directors, and executive directors
+53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;Auf Spanisch geführt;Interviews were conducted in Spanish by research triads
 53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;Kappa Runde 1;The initial kappa score was 0.46
 53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;Kappa Runde 2;The second iteration produced a kappa score of 0.50
 53;Alvarado et al. 2026;PMC13900393;https://pmc.ncbi.nlm.nih.gov/articles/PMC13900393/;Kappa Runde 3;After three rounds of codebook refinement and model training, we achieved a kappa score of 0.85
@@ -224,6 +225,7 @@
 55;Fuławka et al. 2026;PMC13342909;https://pmc.ncbi.nlm.nih.gov/articles/PMC13342909/;86 Personen, deutsche Berichte;human participants (N=86) completed a behavioral experiment
 55;Fuławka et al. 2026;PMC13342909;https://pmc.ncbi.nlm.nih.gov/articles/PMC13342909/;Deutsche Berichte;ideal choice for analyzing the German-language reports
 55;Fuławka et al. 2026;PMC13342909;https://pmc.ncbi.nlm.nih.gov/articles/PMC13342909/;95 % passend;aligning with their actual choices in 95% of trials
+56;Venerito et al. 2026;PMC13582069;https://pmc.ncbi.nlm.nih.gov/articles/PMC13582069/;Übersetzung mit DeepL;all non-English responses were translated into English using DeepL
 56;Venerito et al. 2026;PMC13582069;https://pmc.ncbi.nlm.nih.gov/articles/PMC13582069/;Lokales 3B-Modell;Open-ended responses were analyzed using a locally deployed Meta Llama 3.2 3B Instruct large language model
 56;Venerito et al. 2026;PMC13582069;https://pmc.ncbi.nlm.nih.gov/articles/PMC13582069/;Kappa Mensch–Mensch;Cohen’s κ = 0.81 (95% CI 0.74–0.87)
 56;Venerito et al. 2026;PMC13582069;https://pmc.ncbi.nlm.nih.gov/articles/PMC13582069/;Kappa KI–Konsens;(κ = 0.78 [95% CI 0.70–0.85])
