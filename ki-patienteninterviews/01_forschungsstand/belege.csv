@@ -1,0 +1,112 @@
+﻿studie;quelle;kennung;link;aussage;zitat_original
+1;Kirsten et al. 2024;2403.06607;https://arxiv.org/abs/2403.06607;Deutsche Daten und Prompts;The interview data is in German, and we conduct all experiments using German data segments and prompts.
+1;Kirsten et al. 2024;2403.06607;https://arxiv.org/abs/2403.06607;47 Interviews zu IT-Sicherheit;separate interview study (n=47) focused on users’ perceptions of digital security and privacy
+1;Kirsten et al. 2024;2403.06607;https://arxiv.org/abs/2403.06607;Mensch–Mensch 0,97/0,83/0,63;0.97 0.83 0.63 inter-human
+1;Kirsten et al. 2024;2403.06607;https://arxiv.org/abs/2403.06607;Kappa GPT-3.5/GPT-4 je Aufgabe;0.74 0.97 0.78 0.94 0.85 0.95 0.60 0.75 0.58 0.74 0.56 0.75 0.43 0.56 0.36 0.55 0.34 0.58
+1;Kirsten et al. 2024;2403.06607;https://arxiv.org/abs/2403.06607;47 erfundene Codes;GPT-3.5 introduced as many as 47 new, incorrect codes for Task B
+1;Kirsten et al. 2024;2403.06607;https://arxiv.org/abs/2403.06607;Zwei Forschende wählten Abschnitte aus;two researchers extracted relevant segments from the interview transcripts for all three coding tasks
+1;Kirsten et al. 2024;2403.06607;https://arxiv.org/abs/2403.06607;Codebuch 18/24/32 Codes (C);"average segment length: 469 words; codebook length: 32 codes"
+2;von der Heyde et al. 2025;2506.14634;https://arxiv.org/abs/2506.14634;5.072 Antworten, Kappa 0,91;5,072 responses) coded independently by two survey researchers (Cohen’s kappa = 0.91
+2;von der Heyde et al. 2025;2506.14634;https://arxiv.org/abs/2506.14634;Kappa ohne Beispiele;zero-shot 0.76 0.47 0.53
+2;von der Heyde et al. 2025;2506.14634;https://arxiv.org/abs/2506.14634;Kappa mit Beispielen;few-shot 0.75 0.68 0.72
+2;von der Heyde et al. 2025;2506.14634;https://arxiv.org/abs/2506.14634;Nur nachtrainiert zufriedenstellend, 0,87;only a fine-tuned LLM achieved satisfactory levels of predictive performance (macro F1 of 0.87)
+2;von der Heyde et al. 2025;2506.14634;https://arxiv.org/abs/2506.14634;Llama 3.2 3B;Llama-3.2-3B-Instruct (Llama henceforth)
+3;Eberhardt et al. 2025;PMC12343941;https://pmc.ncbi.nlm.nih.gov/articles/PMC12343941/;Sitzungen auf Deutsch;All therapy sessions were conducted in German.
+3;Eberhardt et al. 2025;PMC12343941;https://pmc.ncbi.nlm.nih.gov/articles/PMC12343941/;1.131 Sitzungen, 155 Personen;1,131 sessions from 155 patients
+3;Eberhardt et al. 2025;PMC12343941;https://pmc.ncbi.nlm.nih.gov/articles/PMC12343941/;Omega und RMSEA;strong reliability (ω = 0.953), and acceptable fit (CFI = 0.968, SRMR = 0.022), except RMSEA = 0.108
+3;Eberhardt et al. 2025;PMC12343941;https://pmc.ncbi.nlm.nih.gov/articles/PMC12343941/;Lokale Verarbeitung;Both the speech-to-text transcription and LLM analyses were conducted locally within a secure computing environment.
+4;Wassmann et al. 2026;PMC13844754;https://pmc.ncbi.nlm.nih.gov/articles/PMC13844754/;Sitzungen auf Deutsch;All therapy sessions were conducted in German.
+4;Wassmann et al. 2026;PMC13844754;https://pmc.ncbi.nlm.nih.gov/articles/PMC13844754/;741 und 512 Sitzungen;"training sample (741 sessions; 449 patients) and an independent test sample (512 sessions; 332 patients)"
+4;Wassmann et al. 2026;PMC13844754;https://pmc.ncbi.nlm.nih.gov/articles/PMC13844754/;Phi-4 mit 14 Mrd. Parametern;Phi‐4 is a 14‐billion parameter model
+4;Wassmann et al. 2026;PMC13844754;https://pmc.ncbi.nlm.nih.gov/articles/PMC13844754/;F1 0,14–0,70;F1 scores (ranging from 0.14 to 0.70)
+4;Wassmann et al. 2026;PMC13844754;https://pmc.ncbi.nlm.nih.gov/articles/PMC13844754/;r = 0,09–0,57;(r = 0.09–0.57)
+5;Braun et al. 2026;2606.18019;https://arxiv.org/abs/2606.18019;154 deutschsprachige Personen;154 German-speaking subjects
+5;Braun et al. 2026;2606.18019;https://arxiv.org/abs/2606.18019;Fehler 0,60;zero-shot settings (best MAE of 0.60)
+5;Braun et al. 2026;2606.18019;https://arxiv.org/abs/2606.18019;Fehler 0,78;structured feature extraction (best MAE of 0.78)
+5;Braun et al. 2026;2606.18019;https://arxiv.org/abs/2606.18019;Prompts auf Deutsch;All prompts are formulated in German to match the input language
+5;Braun et al. 2026;2606.18019;https://arxiv.org/abs/2606.18019;48-GB-Grafikkarte;single GPU (NVIDIA L40S, 48 GB VRAM)
+6;Tamme et al. 2026;2611.19872;https://arxiv.org/abs/2611.19872;Fünf Themen Englisch, eines Deutsch;"Five are in English; Employee Engagement is coded in German"
+6;Tamme et al. 2026;2611.19872;https://arxiv.org/abs/2611.19872;0,76–0,92 und 0,69;mean within-model reliability ranges from .76 to .92, whereas between-model agreement on the shared codebook is about .69
+6;Tamme et al. 2026;2611.19872;https://arxiv.org/abs/2611.19872;Kein Vergleich mit Menschen;No human reference analysis was conducted
+7;Shanwetter Levit et al. 2026;PMC13886439;https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/;Hebräisch, nicht übersetzt;No translation was performed prior to thematic coding
+7;Shanwetter Levit et al. 2026;PMC13886439;https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/;70 Personen;70 adults diagnosed with cancer (n=33) or diabetes (n=37)
+7;Shanwetter Levit et al. 2026;PMC13886439;https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/;Mensch–KI 0,71 auf 14 Interviews;20% of transcripts (n=14) were double-coded and mapped to comparable categories, yielding substantial agreement (Cohen’s κ = 0.71)
+7;Shanwetter Levit et al. 2026;PMC13886439;https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/;Mensch–Mensch 0,74 auf 11 Interviews;15% subsample (n = 11 transcripts) coded independently by NSL and SK, yielding κ = 0.74 prior to consensus discussion
+7;Shanwetter Levit et al. 2026;PMC13886439;https://pmc.ncbi.nlm.nih.gov/articles/PMC13886439/;Wiederholung über 85 %;thematic agreement across runs exceeded 85%
+8;Shanwetter Levit & Saban 2025;PMC12141523;https://pmc.ncbi.nlm.nih.gov/articles/PMC12141523/;33 Interviews;33 semi-structured interviews
+8;Shanwetter Levit & Saban 2025;PMC12141523;https://pmc.ncbi.nlm.nih.gov/articles/PMC12141523/;Ungenaue Zitate in frühen Durchläufen;the research team observed occasional inaccuracies in quote attribution or paraphrasing
+8;Shanwetter Levit & Saban 2025;PMC12141523;https://pmc.ncbi.nlm.nih.gov/articles/PMC12141523/;Keine erfundenen Zitate im Endergebnis;we did not observe any fabricated content in our final outputs
+8;Shanwetter Levit & Saban 2025;PMC12141523;https://pmc.ncbi.nlm.nih.gov/articles/PMC12141523/;Kein Kappa für KI;traditional inter-rater reliability metrics, such as Cohen’s kappa, are not appli
+9;Kivity et al. 2026;PMC13365890;https://pmc.ncbi.nlm.nih.gov/articles/PMC13365890/;30 Personen;30 individuals living with two or more chronic illnesses
+9;Kivity et al. 2026;PMC13365890;https://pmc.ncbi.nlm.nih.gov/articles/PMC13365890/;Eine Person codierte;the traditional qualitative analysis relied on a single researcher
+10;Levin et al. 2026;PMC13724304;https://pmc.ncbi.nlm.nih.gov/articles/PMC13724304/;68 Interviews auf Hebräisch;All 68 interviews were conducted in Hebrew
+10;Levin et al. 2026;PMC13724304;https://pmc.ncbi.nlm.nih.gov/articles/PMC13724304/;Kein Test der Übereinstimmung;The comparison was not a test of agreement, reliability or validity.
+10;Levin et al. 2026;PMC13724304;https://pmc.ncbi.nlm.nih.gov/articles/PMC13724304/;Zitatauswahl verzerrt, Auslassungen;quotations were drawn disproportionately from early transcripts and in which participant records were omitted or duplicated
+11;Sakaguchi et al. 2025;PMC12062757;https://pmc.ncbi.nlm.nih.gov/articles/PMC12062757/;Interviews auf Japanisch;All interviews were conducted in Japanese
+11;Sakaguchi et al. 2025;PMC12062757;https://pmc.ncbi.nlm.nih.gov/articles/PMC12062757/;Über 80 %;high thematic agreement rates (>80%) with human researchers for descriptive themes
+11;Sakaguchi et al. 2025;PMC12062757;https://pmc.ncbi.nlm.nih.gov/articles/PMC12062757/;Etwa 30 %;agreement rates were approximately 30%
+11;Sakaguchi et al. 2025;PMC12062757;https://pmc.ncbi.nlm.nih.gov/articles/PMC12062757/;Kein Kappa;quantitative agreement metrics such as Cohen kappa were not applicable
+12;Wu X. et al. 2026;PMC13838109;https://pmc.ncbi.nlm.nih.gov/articles/PMC13838109/;18 Interviews, Chinesisch;Verbatim transcripts from Chinese semi-structured interviews
+12;Wu X. et al. 2026;PMC13838109;https://pmc.ncbi.nlm.nih.gov/articles/PMC13838109/;Ähnlichkeit 0,672/0,580;Mean semantic similarities with manual coding were 0.672 and 0.580 at the theme level
+12;Wu X. et al. 2026;PMC13838109;https://pmc.ncbi.nlm.nih.gov/articles/PMC13838109/;56,25 gegen 5,34 Stunden;56.25 h per researcher) than the GPT-5.2 Instant-assisted (5.34 h)
+12;Wu X. et al. 2026;PMC13838109;https://pmc.ncbi.nlm.nih.gov/articles/PMC13838109/;Ähnlichkeit ist keine Codiergenauigkeit;indicating moderate semantic convergence rather than coding accuracy
+12;Wu X. et al. 2026;PMC13838109;https://pmc.ncbi.nlm.nih.gov/articles/PMC13838109/;Kein einheitlicher Vorteil;did not show a uniform advantage for one coding approach
+13;Wu M. et al. 2026;PMC13520373;https://pmc.ncbi.nlm.nih.gov/articles/PMC13520373/;Chinesisch;The original interview transcripts were in Chinese, and the ChatGPT-assisted analysis was also conducted in Chinese
+13;Wu M. et al. 2026;PMC13520373;https://pmc.ncbi.nlm.nih.gov/articles/PMC13520373/;19 Pflegekräfte;A total of 19 nursing personnel
+13;Wu M. et al. 2026;PMC13520373;https://pmc.ncbi.nlm.nih.gov/articles/PMC13520373/;Gedächtnisfunktion an;Chat history and the ChatGPT Memory function were enabled
+14;Amidei et al. 2025;PMC11997525;https://pmc.ncbi.nlm.nih.gov/articles/PMC11997525/;43 Berichte;43 WNs made by people with fibromyalgia
+14;Amidei et al. 2025;PMC11997525;https://pmc.ncbi.nlm.nih.gov/articles/PMC11997525/;Über 0,95;weighted percentage agreement higher than 0.95
+14;Amidei et al. 2025;PMC11997525;https://pmc.ncbi.nlm.nih.gov/articles/PMC11997525/;Leichte Überschätzung;GPT has a slight tendency to overestimate pain severity and disability
+15;Vikan et al. 2025;PMC12949038;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949038/;Ein Interview, 9.262 Wörter, Norwegisch;10-page text file comprising 9262 words, originally written in Norwegian
+15;Vikan et al. 2025;PMC12949038;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949038/;Erfundene Zitate mit Seitenangaben;the LLM created fabricated quotes and even referenced page and line numbers
+15;Vikan et al. 2025;PMC12949038;https://pmc.ncbi.nlm.nih.gov/articles/PMC12949038/;Übersetzt glaubwürdiger;The LLM provided more credible responses after translating the interview text into English
+16;Balt et al. 2025;PMC11879832;https://pmc.ncbi.nlm.nih.gov/articles/PMC11879832/;Daten Niederländisch;the dataset used in this research was Dutch
+16;Balt et al. 2025;PMC11879832;https://pmc.ncbi.nlm.nih.gov/articles/PMC11879832/;38 Interviews;38 semi-structured interviews conducted with individuals bereaved by the suicide of a loved one
+16;Balt et al. 2025;PMC11879832;https://pmc.ncbi.nlm.nih.gov/articles/PMC11879832/;Genauigkeit 0,84 und 0,67;binary classification (accuracy: 0.84) and the sliding window task (accuracy: 0.67)
+16;Balt et al. 2025;PMC11879832;https://pmc.ncbi.nlm.nih.gov/articles/PMC11879832/;Kappa 0,68;substantial agreement with the researcher (Cohens Kappa: 0.68)
+16;Balt et al. 2025;PMC11879832;https://pmc.ncbi.nlm.nih.gov/articles/PMC11879832/;Meist falsch-positiv;most errors were false positives
+17;van den Berkmortel et al. 2026;PMC13472621;https://pmc.ncbi.nlm.nih.gov/articles/PMC13472621/;Alpha 0,703;Krippendorff α of 0.703
+17;van den Berkmortel et al. 2026;PMC13472621;https://pmc.ncbi.nlm.nih.gov/articles/PMC13472621/;Alpha 0,487 und 0,507;(α=0.487) for GPT-5 and (α=0.507) for Gemini
+17;van den Berkmortel et al. 2026;PMC13472621;https://pmc.ncbi.nlm.nih.gov/articles/PMC13472621/;181 und 183 statt 138;181 and 183 codes vs 138
+17;van den Berkmortel et al. 2026;PMC13472621;https://pmc.ncbi.nlm.nih.gov/articles/PMC13472621/;Zuschnitt der Textstellen;may stem more from quotation unitization differences rather than genuine disagreement
+18;De Paoli 2024;2404.08488;https://arxiv.org/abs/2404.08488;6 von 7 ab 0,6;For 6 out of the 7 comparisons the diagonal shows a cosine similarity of 0.6
+18;De Paoli 2024;2404.08488;https://arxiv.org/abs/2404.08488;Prompts Italienisch/Englisch ähnlich;perform in a similar fashion
+19;Hill et al. 2026;PMC13048440;https://pmc.ncbi.nlm.nih.gov/articles/PMC13048440/;Kappa 0,34 beide;"κ = 0.34 (95% CI 0.26–0.40); blinded human coders achieved 92.7% (95% CI 91.6–93.9) agreement with κ = 0.34"
+19;Hill et al. 2026;PMC13048440;https://pmc.ncbi.nlm.nih.gov/articles/PMC13048440/;AC1 0,92 und 0,93;0.92 (95% CI 0.90–0.93) for the blinded human analysis, and 0.93 (95% CI 0.92–0.94) for the LLM-assisted deductive analysis
+19;Hill et al. 2026;PMC13048440;https://pmc.ncbi.nlm.nih.gov/articles/PMC13048440/;1,2 % streng;The strict hallucination rate in inductive analysis was 1.2%
+19;Hill et al. 2026;PMC13048440;https://pmc.ncbi.nlm.nih.gov/articles/PMC13048440/;12,4 % insgesamt;The mean comprehensive error rate was 12.4%
+19;Hill et al. 2026;PMC13048440;https://pmc.ncbi.nlm.nih.gov/articles/PMC13048440/;12.172 Wörter, 7 Personen;included seven patient and public contributors
+20;Mehta et al. 2025;PMC12504727;https://pmc.ncbi.nlm.nih.gov/articles/PMC12504727/;Zitate stützen Thema;AGYW quotes supporting themes 36–67% and male quotes 18–55% of the time
+20;Mehta et al. 2025;PMC12504727;https://pmc.ncbi.nlm.nih.gov/articles/PMC12504727/;Arten veränderter Zitate;Hallucinations ranged from a single word or phrase change to truncation or combinations of text
+20;Mehta et al. 2025;PMC12504727;https://pmc.ncbi.nlm.nih.gov/articles/PMC12504727/;11 Gruppen;6 transcripts from 54 girls and 5 transcripts from 53 men
+21;Bang et al. 2026;PMC13687763;https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/;Englischkenntnisse als Einschlusskriterium;English proficiency
+21;Bang et al. 2026;PMC13687763;https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/;Zitatklassen;68% verbatim, 20% paraphrased, 6% partial and 3% full hallucinations, and 3% truncated excerpts
+21;Bang et al. 2026;PMC13687763;https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/;Passung nicht immer klar;verbatim quotations did not always clearly support their assigned themes
+21;Bang et al. 2026;PMC13687763;https://pmc.ncbi.nlm.nih.gov/articles/PMC13687763/;123 Zitate;123 themes and 123 representative quotations
+22;Turner et al. 2026;PMC13352772;https://pmc.ncbi.nlm.nih.gov/articles/PMC13352772/;61,7 %;the LLM captured 61.7% of human-coded excerpts
+22;Turner et al. 2026;PMC13352772;https://pmc.ncbi.nlm.nih.gov/articles/PMC13352772/;206 übersehene Stellen;The LLM identified 206 correct coded excerpts that human coders missed
+22;Turner et al. 2026;PMC13352772;https://pmc.ncbi.nlm.nih.gov/articles/PMC13352772/;42,6 % Fehlerquote;Total 929 327 206 396 0.426
+22;Turner et al. 2026;PMC13352772;https://pmc.ncbi.nlm.nih.gov/articles/PMC13352772/;Wortlautprüfung;verified, for each passage, that the exact wording appeared in the original transcript
+23;Chin-Purcell et al. 2026;PMC13232442;https://pmc.ncbi.nlm.nih.gov/articles/PMC13232442/;Kappa 0,66 und 71,8 %;(modified pooled Cohen’s Kappa = 0.66), and 71.8% of codes were rated as sound
+23;Chin-Purcell et al. 2026;PMC13232442;https://pmc.ncbi.nlm.nih.gov/articles/PMC13232442/;22 Interviews;22 interview transcripts
+24;Li et al. 2024;PMC11375389;https://pmc.ncbi.nlm.nih.gov/articles/PMC11375389/;Kappa 0,401;moderate agreement between human and GPT-4 coding (κ=0.401)
+24;Li et al. 2024;PMC11375389;https://pmc.ncbi.nlm.nih.gov/articles/PMC11375389/;20 Patienten;20 patients with AABP
+25;Liu et al. 2026;2607.28890;https://arxiv.org/abs/2607.28890;Jaccard 0,30 und 0,52;Human-LLM agreement (mean Jaccard 0.30) falls well below human-human agreement (0.52)
+25;Liu et al. 2026;2607.28890;https://arxiv.org/abs/2607.28890;51,5 zu 48,5 %;(51.5% vs. 48.5%, p = 0.537)
+25;Liu et al. 2026;2607.28890;https://arxiv.org/abs/2607.28890;855 Paare;judged 855 pairwise comparisons of code sets blind to source
+26;Ashwin et al. 2023;2309.17147;https://arxiv.org/abs/2309.17147;Maschinell übersetzte Transkripte;we work with machine translations into English
+26;Ashwin et al. 2023;2309.17147;https://arxiv.org/abs/2309.17147;Fehler nicht zufällig;the errors that LLMs make in annotating interview transcripts are not random with respect to the characteristics of the interview subjects
+27;Wachinger et al. 2024;PMC12202826;https://pmc.ncbi.nlm.nih.gov/articles/PMC12202826/;Zwei nicht vorhandene Zitate;quotes included by ChatGPT did not exist in the original transcript
+27;Wachinger et al. 2024;PMC12202826;https://pmc.ncbi.nlm.nih.gov/articles/PMC12202826/;Interview auf Englisch;conducted a semi-structured interview in English
+28;Wang et al. 2026;PMC13851187;https://pmc.ncbi.nlm.nih.gov/articles/PMC13851187/;Sprachverteilung;predominantly in English (n=12, 75.0%), with 4 (25.0%) studies conducted in other languages, including Hebrew (n=1, 6.3%), Japanese (n=2, 12.5%), and Spanish (n=1, 6.3%)
+28;Wang et al. 2026;PMC13851187;https://pmc.ncbi.nlm.nih.gov/articles/PMC13851187/;Kappa 0,40–0,82;Cohen κ value 0.40-0.82
+28;Wang et al. 2026;PMC13851187;https://pmc.ncbi.nlm.nih.gov/articles/PMC13851187/;Ein lokales Modell;One (6.3%) study deployed the model on a local institutional high-performance computing system
+28;Wang et al. 2026;PMC13851187;https://pmc.ncbi.nlm.nih.gov/articles/PMC13851187/;Suche bis 15.10.2025;January 1, 2023, to October 15, 2025
+29;Gierbolini-Rivera et al. 2026;PMC13536981;https://pmc.ncbi.nlm.nih.gov/articles/PMC13536981/;42 Studien, 80 % und 30 %;agreement often exceeding 80% for descriptive themes but dropping to approximately 30% for culturally nuanced themes
+29;Gierbolini-Rivera et al. 2026;PMC13536981;https://pmc.ncbi.nlm.nih.gov/articles/PMC13536981/;Erfundene Zitate;occasional inaccuracies, including fabricated quotes
+29;Gierbolini-Rivera et al. 2026;PMC13536981;https://pmc.ncbi.nlm.nih.gov/articles/PMC13536981/;Suche bis 11.12.2025;finalizing it on December 11, 2025
+29;Gierbolini-Rivera et al. 2026;PMC13536981;https://pmc.ncbi.nlm.nih.gov/articles/PMC13536981/;Nur englische Artikel;Articles were included only if they were published in English
+30;Kempny et al. 2026;PMC13270661;https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/;75 Studien;This scoping review of 75 studies
+30;Kempny et al. 2026;PMC13270661;https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/;Begrenzte Belege für andere Sprachen;the predominance of proprietary models, the limited evidence for non-English contexts
+30;Kempny et al. 2026;PMC13270661;https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/;Suche bis 27.05.2025;between January 1, 2020, and May 27, 2025
+30;Kempny et al. 2026;PMC13270661;https://pmc.ncbi.nlm.nih.gov/articles/PMC13270661/;Vergleiche offener Modelle fehlen;Studies comparing open-source alternatives (e.g., LLaMA, Mistral) with proprietary models would strengthen the evidence base
