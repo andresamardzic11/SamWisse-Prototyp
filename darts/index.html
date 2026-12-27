@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dart-Zähler</title>
+<meta name="claude:search" content="Dart-Zähler für Steeldarts: Das Handy filmt die Scheibe, erkennt neue Pfeile im Bild und zählt 301, 501 oder 701 automatisch herunter. Man richtet die Kamera aus, wirft und korrigiert Treffer durch Antippen einer Dartscheibe. Geht auch ohne Kamera als Punktezähler. Große schwarze Zahlen auf hellem Grund, darunter Scheibenfarben. Auch: Autoscoring, Dart Scorer, Autodarts-Alternative.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#1b1714;--lift:#2a2420;--line:#4a4038;--cream:#f0e2c2;--ink:#1b1714;--soft:#c9b995;--red:#d2323d;--green:#2c8f56}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--cream);font:16px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;line-height:1;margin:0}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;padding:10px 18px;border:1px solid var(--line);border-radius:6px;background:var(--lift);font-weight:600;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>button{flex:1 1 auto}
+
+#setup{display:grid;grid-template-columns:minmax(0,1fr);min-height:100%}
+#setup .pic{background:var(--cream);padding:max(20px,env(safe-area-inset-top)) 20px 0;overflow:hidden;height:min(42vh,340px);display:flex;justify-content:center}
+#setup .pic svg{width:min(150vw,640px);height:auto;flex:none;align-self:flex-start}
+#setup form{padding:26px max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));max-width:620px;width:100%;margin:0 auto;display:grid;gap:22px;align-content:start}
+#setup h1{font-size:clamp(40px,12vw,56px)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend,.lab{padding:0;font-weight:600;color:var(--soft);margin-bottom:6px}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.pick label{position:relative}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:grid;place-items:center;min-height:52px;border:1px solid var(--line);border-radius:6px;font:700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.pick input:checked+span{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.pick input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+input[type=text]{width:100%;min-height:48px;padding:8px 14px;background:var(--lift);border:1px solid var(--line);border-radius:6px;font-size:17px}
+.check{display:flex;gap:12px;align-items:center;min-height:44px}
+.check input{width:24px;height:24px;accent-color:var(--red);flex:none}
+.note{color:var(--soft);font-size:15px}
+.warn{background:var(--red);color:#fff;padding:12px 14px;border-radius:6px}
+#setup ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+
+#cal{height:100%;display:flex;flex-direction:column}
+#cal .stage{flex:1;position:relative;background:#000;overflow:hidden;touch-action:none}
+#cal canvas{position:absolute;inset:0;width:100%;height:100%}
+#cal .foot{padding:14px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:12px}
+#cal h2{font-size:28px}
+
+#play{height:100%;display:flex;flex-direction:column}
+#score{background:var(--cream);color:var(--ink);padding:max(12px,env(safe-area-inset-top)) 16px 12px;flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
+#score .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:20px;font-weight:600}
+#who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:26px}
+#state{flex:none;padding:5px 14px;border-radius:99px;background:var(--ink);color:var(--cream);font-size:17px}
+#state.go{background:var(--green);color:#fff}#state.pull{background:var(--red);color:#fff}
+#left{font-size:min(46vw,34vh,340px);line-height:.86;text-align:center;letter-spacing:-.02em;padding:.04em 0}
+#left.bust{color:var(--red)}
+#hint{text-align:center;font-size:20px;font-weight:600;min-height:30px}
+#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:stretch}
+#slots button{background:transparent;border:2px solid var(--ink);color:var(--ink);font:700 clamp(24px,8vw,38px)/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:8px 4px;min-height:60px}
+#slots button.empty{border-style:dashed;opacity:.45}
+#slots button.unsure{background:var(--red);border-color:var(--red);color:#fff}
+#sum{display:grid;place-items:center;min-width:1.9em;font-size:clamp(30px,10vw,46px)}
+#view{flex:0 1 38%;min-height:0;position:relative;background:#000;overflow:hidden}
+#view canvas,#view svg{position:absolute;inset:0;width:100%;height:100%}
+#view svg{background:var(--ground);padding:8px}
+#list{display:flex;overflow-x:auto;border-top:1px solid var(--line)}
+#list div{flex:1 0 116px;padding:8px 14px;display:grid;border-right:1px solid var(--line)}
+#list .on{background:var(--lift)}
+#list b{font:700 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+#list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list small{color:var(--soft);font-size:14px}
+#bar{padding:10px 12px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px}
+#bar button{padding:8px 14px}
+@media (orientation:landscape) and (max-height:640px){
+  #play{display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1.15fr) minmax(0,1fr)}
+  #score{grid-row:1/4}#left{font-size:min(23vw,52vh)}#view{grid-column:2}
+  #setup{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}#setup .pic{height:100vh;position:sticky;top:0}#setup .pic svg{width:90vh}
+  #cal{flex-direction:row}#cal .foot{width:260px;align-content:center}
+}
+dialog{border:0;border-radius:10px;padding:16px;background:var(--ground);color:var(--cream);width:min(94vw,520px);max-height:96dvh}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{font-size:30px;margin-bottom:10px}
+dialog svg{width:100%;height:auto;display:block;touch-action:manipulation}
+dialog .row{margin-top:12px}
+dialog .col{display:grid;gap:10px}
+svg [data-n]{cursor:pointer}
+svg [data-n]:hover{filter:brightness(1.25)}
+</style>
+</head>
+<body>
+<main id="setup">
+  <div class="pic" id="pic" aria-hidden="true"></div>
+  <form id="form">
+    <h1>Dart-Zähler</h1>
+    <p id="msg" class="warn" role="alert" hidden></p>
+    <fieldset><legend>Spiel</legend>
+      <div class="pick" id="start">
+        <label><input type="radio" name="start" value="301"><span>301</span></label>
+        <label><input type="radio" name="start" value="501" checked><span>501</span></label>
+        <label><input type="radio" name="start" value="701"><span>701</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="dbl" checked>Mit Doppel beenden</label>
+      <label class="check"><input type="checkbox" id="voice" checked>Punkte ansagen</label>
+    </fieldset>
+    <div><label class="lab" for="names">Spieler, mit Komma getrennt</label><input type="text" id="names" autocomplete="off" value="Spieler 1, Spieler 2"></div>
+    <div class="row"><button class="main" id="go" type="submit">Kamera starten</button><button type="button" id="manual">Ohne Kamera zählen</button></div>
+    <button type="button" id="resume" hidden>Letztes Spiel fortsetzen</button>
+    <div class="note"><p class="lab">So steht das Handy richtig</p>
+      <ol><li>Auf Stativ oder Regal, 60 bis 100 cm von der Scheibe, außerhalb der Wurfbahn.</li><li>Schräg von der Seite, etwa 30 bis 45 Grad. Nicht frontal, sonst verdecken die Flights die Spitzen.</li><li>Die Scheibe füllt das Bild, mit etwas Rand für die Flights. Die 20 ist oben.</li><li>Helles Licht von vorn, danach das Handy nicht mehr bewegen.</li></ol>
+    </div>
+    <p class="note">Das Kamerabild wird nur auf deinem Handy ausgewertet und nirgendwohin gesendet.</p>
+  </form>
+</main>
+
+<section id="cal" hidden>
+  <div class="stage"><canvas id="calc"></canvas></div>
+  <div class="foot"><h2 id="calh">Scheibe wird gesucht</h2><p id="calt" class="note">Zieh alle Pfeile aus der Scheibe und halte das Handy ruhig.</p>
+    <div class="row"><button type="button" id="calback">Zurück</button><button type="button" id="calfind">Neu suchen</button><button type="button" id="calok" class="main" disabled>Passt</button></div></div>
+</section>
+
+<section id="play" hidden>
+  <div id="score">
+    <div class="top"><span id="who"></span><span id="state" role="status">Bereit</span></div>
+    <div id="left" class="num" aria-live="polite">501</div>
+    <p id="hint"></p>
+    <div id="slots"><button type="button" id="s0"></button><button type="button" id="s1"></button><button type="button" id="s2"></button><div id="sum" class="num">0</div></div>
+  </div>
+  <div id="view"><canvas id="cam"></canvas></div>
+  <div id="list"></div>
+  <div id="bar"><button type="button" id="undo">Rückgängig</button><button type="button" id="menu">Menü</button><button type="button" id="next" class="main">Nächster</button></div>
+</section>
+
+<dialog id="fix"><h2 id="fixh">Treffer antippen</h2><div id="fixb"></div><div class="row"><button type="button" id="fix0">Daneben</button><button type="button" id="fixdel">Entfernen</button><button type="button" id="fixx">Abbrechen</button></div></dialog>
+<dialog id="more"><h2>Menü</h2><div class="col">
+  <button type="button" id="mcal">Kamera neu ausrichten</button>
+  <button type="button" id="mvoice">Ansage ausschalten</button>
+  <button type="button" id="msave" hidden>Fehlerbilder speichern</button>
+  <button type="button" id="mend">Spiel beenden</button>
+  <button type="button" id="mx" class="main">Weiterspielen</button></div></dialog>
+<video id="vid" playsinline muted style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0"></video>
+<script src="vision.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
