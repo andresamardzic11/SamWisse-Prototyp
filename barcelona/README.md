@@ -113,6 +113,10 @@ Nach jeder Änderung `python build.py` (etwa zwei Minuten). Sind schon Bilder ge
 
 Nach jeder Änderung an der Kamera `check_path.py` und `check_hits.py` laufen lassen: Sie zeigen genau, wo die Kamera durch ein Haus, eine Lampe, ein Auto oder einen Menschen fliegen würde. `tidy.py` räumt beim Bauen Autos, Räder und Fußgänger weg, die durcheinander hindurchlaufen würden.
 
+## Hochkant für TikTok und Instagram
+
+`bash barcelona/hochkant.sh FERTIG_barcelona.mp4` macht aus dem 4K‑Film eine Fassung in 1080×1920. Der Ausschnitt wandert mit, damit Schweißer, Turmspitze, Lichterbaum, Torre Glòries und Flugzeug im Bild bleiben. Das Schwarz am Anfang fällt weg.
+
 ## Quellen
 
 Diese Angaben gehören beim Veröffentlichen in die **Videobeschreibung** (im Film selbst steht absichtlich nichts):
