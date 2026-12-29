@@ -486,7 +486,7 @@ for f in K:
     o_ = np.array([0, 0, z0]); C_, T_ = C_ + o_, T_ + o_; d = T_ - C_; d /= np.linalg.norm(d); r = np.cross(d, up); r /= np.linalg.norm(r); u_ = np.cross(r, d); r, u_ = r * math.cos(ro) + u_ * math.sin(ro), u_ * math.cos(ro) - r * math.sin(ro); cl.append(C_); cq.append(Matrix(np.stack([r, u_, -d], 1).tolist()).to_quaternion()); lens.append(fo)
 bake(cam, K, np.array(cl), cont(cq)); cd = cam.data; cd.clip_start, cd.clip_end, cd.sensor_width = .05, 900, 36
 for f, v in zip(K, lens): cd.lens = v; cd.keyframe_insert('lens', frame=f)
-for nm, dr, st, ang in (('Sonne', (-.55, -.42, .72), 4.4, .8), ('Gegenlicht', (.75, .35, .12), .9, 8.), ('Von unten', (.25, .6, -.75), 1.3, 10.)):
+for nm, dr, st, ang in (('Sonne', (-.55, -.42, .72), 4.4, .8), ('Gegenlicht', (.75, .35, .12), 1.3, 8.), ('Von unten', (.25, .6, -.75), 1.6, 10.)):
     l = bpy.data.lights.new(nm, 'SUN'); l.energy = st; l.angle = math.radians(ang); o = add(nm, l); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(dr).to_track_quat('Z', 'Y')
     for f in K: l.energy = st * (.86 + .62 * P.flash(P.beat(f) % P.BEATS)); l.keyframe_insert('energy', frame=f)
 os.makedirs(D + '/cache', exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=D + '/cache/fallen.blend', compress=True); print('fertig', len(bpy.data.objects), 'Objekte')
