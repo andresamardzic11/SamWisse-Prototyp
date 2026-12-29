@@ -7,7 +7,7 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 import plan as P
 rng = np.random.default_rng(11); TAU = math.tau; F1, F2 = -1, P.FRAMES + 4
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.fps = P.FPS; sc.frame_start, sc.frame_end = 1, P.FRAMES; coll = sc.collection
-frame_of = lambda b: 1 + b * P.FRAMES / P.BEATS
+frame_of = P.bild; ZB = P.FPS / 24
 
 
 # ---------- Knoten ----------
@@ -42,6 +42,7 @@ def attr(t, name, out='Vector', kind='GEOMETRY'): return X(t, node(t, 'ShaderNod
 def noise(t, vec, scale, detail=4., out='Fac', **k): n = node(t, 'ShaderNodeTexNoise', Scale=scale, Detail=detail, **k); t.links.new(vec.o, n.inputs['Vector']); return X(t, n.outputs[out])
 
 
+WOLKE, MITTEL = .80, .215   # mittlere Helligkeit der Wolken und des Betons fuer indirektes Licht
 def sky(t, z, vec=None):
     """Helligkeit der Leere je Blickrichtung: unten dunkel, oben bedeckter Himmel"""
     v = .075 + .20 * ((z + .55) * 1.1).sat() + .52 * ((z + .02) * 1.5).sat()
@@ -50,7 +51,11 @@ def sky(t, z, vec=None):
     return v
 w = bpy.data.worlds.new('Leere'); sc.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); tc = X(t, t.nodes.new('ShaderNodeTexCoord').outputs['Generated']); sx, sy, sz = xyz(t, tc); sq = node(t, 'ShaderNodeCombineXYZ', X=sx, Y=sy, Z=sz * 2.1); col = node(t, 'ShaderNodeCombineColor'); val = sky(t, sz, X(t, sq.outputs[0]))
 for i in range(3): put(t, val, col.inputs[i])
-bg = node(t, 'ShaderNodeBackground', Strength=.52 + X(t, t.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray']) * .48); t.links.new(col.outputs[0], bg.inputs['Color']); t.links.new(bg.outputs[0], t.nodes.new('ShaderNodeOutputWorld').inputs[0])
+bg = node(t, 'ShaderNodeBackground', Strength=1.); t.links.new(col.outputs[0], bg.inputs['Color'])
+# Wolken nur dort, wo die Kamera sie sieht. Als Lichtquelle reicht der glatte Verlauf, das halbiert die Rechenzeit
+c2 = node(t, 'ShaderNodeCombineColor'); glatt_ = sky(t, sz) * WOLKE; bg2 = node(t, 'ShaderNodeBackground', Strength=.52); wm = t.nodes.new('ShaderNodeMixShader')
+for i in range(3): put(t, glatt_, c2.inputs[i])
+t.links.new(c2.outputs[0], bg2.inputs['Color']); put(t, X(t, t.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray']), wm.inputs[0]); t.links.new(bg2.outputs[0], wm.inputs[1]); t.links.new(bg.outputs[0], wm.inputs[2]); t.links.new(wm.outputs[0], t.nodes.new('ShaderNodeOutputWorld').inputs[0])
 
 
 FOG = 105.
@@ -74,7 +79,8 @@ def m_beton(name='Beton', base=.30):
     vo = node(t, 'ShaderNodeTexVoronoi', Scale=17.); t.links.new(o.o, vo.inputs['Vector']); korn = X(t, vo.outputs['Distance']); rau = base * (.50 + 1.05 * mid) * (.60 + .90 * korn)
     c = glatt * (1 - k) + rau * k; cc = node(t, 'ShaderNodeCombineColor')
     for i, q in enumerate((1.0, .995, .985)): put(t, c * q, cc.inputs[i])
-    hoch = (fine * .16 + mid * .18 - fuge * .35 - loch * .9 - brettk * .08 + brettz * .05 - pore * .4 - haar * .3) * (1 - k) + (korn * .6 + mid * 1.2 + fine * .35) * k; bp = node(t, 'ShaderNodeBump', Strength=.7, Distance=.035, Height=hoch); b = node(t, 'ShaderNodeBsdfPrincipled', Roughness=.58 + .3 * mid - .18 * fleck, Specular_IOR_Level=.35); t.links.new(cc.outputs[0], b.inputs['Base Color']); t.links.new(bp.outputs[0], b.inputs['Normal']); finish(t, b.outputs[0]); return m
+    m2, f2 = noise(t, o, 2.3, 2.), noise(t, o, 21., 2.); hoch = (f2 * .17 + m2 * .18 - fuge * .35 - loch * .9 - brettk * .08) * (1 - k) + (korn * .6 + m2 * 1.2 + f2 * .37) * k; bp = node(t, 'ShaderNodeBump', Strength=.7, Distance=.035, Height=hoch); b = node(t, 'ShaderNodeBsdfPrincipled', Roughness=.58 + .3 * mid - .18 * fleck, Specular_IOR_Level=.35); t.links.new(cc.outputs[0], b.inputs['Base Color']); t.links.new(bp.outputs[0], b.inputs['Normal'])
+    ein = node(t, 'ShaderNodeBsdfDiffuse', Color=grey(MITTEL)); mb = t.nodes.new('ShaderNodeMixShader'); put(t, X(t, t.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray']), mb.inputs[0]); t.links.new(ein.outputs[0], mb.inputs[1]); t.links.new(b.outputs[0], mb.inputs[2]); finish(t, mb.outputs[0]); return m   # Maserung nur fuer Kamerastrahlen
 def m_plain(name, col, rough=.5, metal=0., glow=0., spec=.5, bump=0.):
     m, t = material(name); b = node(t, 'ShaderNodeBsdfPrincipled', Base_Color=(*col, 1), Roughness=rough, Metallic=metal, Specular_IOR_Level=spec, Emission_Color=(*col, 1), Emission_Strength=glow)
     if bump: o = X(t, t.nodes.new('ShaderNodeTexCoord').outputs['Object']); q = node(t, 'ShaderNodeBump', Strength=.5, Distance=.02, Height=noise(t, o, bump, 5.)); t.links.new(q.outputs[0], b.inputs['Normal'])
@@ -168,7 +174,7 @@ def tor(s, art):
     else:                                                       # schwerer Riegel auf einer Seite, auskragend
         for z0, z1 in ((0, 1.9), (1.92, 3.9)): ob(s - 1.1, s + 1.1, hi - .8, hi, z0, z1)
         ob(s - 1.25, s + 1.25, -1.4, hi + .3, 3.92, 4.75); ob(s - 1.25, s + 1.25, -hi - .9, -1.42, 3.92, 4.75)
-for i, b in enumerate(q for q in P.SNARES if 5 < q < 23.6):
+for i, b in enumerate(q for q in P.TORE if 5 < q < 23.6):
     s = P.run(b)
     if frei(s, 1.4): tor(s, (0, 2, 1, 3)[i % 4])
 # Bruestungen, Pfeiler, Bloecke
@@ -202,6 +208,17 @@ for s, x in ((13.2, 1), (24., -1), (35.6, 1), (47., -1), (71.8, -1), (85.2, 1), 
 # Rueckseite: Kassettenrippen
 s = 1.
 while s < P.L - 10: [(lambda q: (q.box(s - .16, s + .16, a_, b_, -P.TH - .5, -P.TH - .01), PIECES.append(q)))(Piece(P.breaks(s, rng.random()) if s < P.L - P.ISLE else P.DROP, 'rippe')) for a_, b_ in ((-P.HW + .1, -1.2), (-1.18, 1.3), (1.32, P.HW - .1))]; s += 2.05
+# Was dem Kameraweg zu nahe steht, wird gar nicht erst gebaut
+KAMWEG = []
+for b_ in np.arange(6.3, 24.5, 1 / 24): v_ = P.CAM(b_); KAMWEG.append((b_, P.run(b_) + v_[0], v_[1], v_[2] + P.hop(b_) * .55))
+KAMWEG = np.array(KAMWEG)
+def im_weg(p):
+    if p.kind not in ('block', 'mauer', 'baum'): return False
+    q = np.array(p.v, float); w = KAMWEG[(KAMWEG[:, 0] < p.t0 + .4) & (abs(KAMWEG[:, 1] - q[:, 0].mean()) < 6), 1:]
+    if not len(w): return False
+    if p.kind == 'baum': return min(np.linalg.norm(q - c, axis=1).min() for c in w) < .45
+    return np.linalg.norm(np.maximum(0, np.maximum(q.min(0) - w, w - q.max(0))), axis=1).min() < .62
+WEG = [p for p in PIECES if im_weg(p)]; print('Im Weg der Kamera', [(p.kind, round(float(np.mean([q[0] for q in p.v])), 1)) for p in WEG]); PIECES = [p for p in PIECES if p not in WEG]
 print('Stuecke', len(PIECES))
 
 
@@ -334,11 +351,11 @@ C = [[], [], [], [], []]; Q = [[], [], [], [], []]
 def chip(p, v, t0, s): C[0].append(p); C[1].append(v); C[2].append(rng.normal(size=3) * 6); C[3].append(t0); C[4].append(s)
 def puff(p, v, t0, s): Q[0].append(p); Q[1].append(v); Q[2].append(rng.uniform(0, 1, 3)); Q[3].append(t0); Q[4].append(s)
 for p, f0, kick in CH:
-    for _ in range(int(rng.integers(5, 12)) if p.kind != 'platte' else int(rng.integers(7, 15))): q = p.V[rng.integers(len(p.V))]; chip(q, kick * .6 + rng.normal(size=3) * 1.5 + p.n * rng.uniform(0, 2.4), f0 + rng.uniform(-1.5, 3), float(rng.choice([.018, .03, .055, .09], p=[.4, .3, .2, .1])))
-    if rng.random() < .62: puff(p.mid + rng.normal(size=3) * .3, kick * .5 + p.n * rng.uniform(-.3, .9), f0 + rng.uniform(0, 2), rng.uniform(.8, 1.7))
+    for _ in range(int(rng.integers(5, 12)) if p.kind != 'platte' else int(rng.integers(7, 15))): q = p.V[rng.integers(len(p.V))]; chip(q, kick * .6 + rng.normal(size=3) * 1.5 + p.n * rng.uniform(0, 2.4), f0 + ZB * rng.uniform(-1.5, 3), float(rng.choice([.018, .03, .055, .09], p=[.4, .3, .2, .1])))
+    if rng.random() < .62: puff(p.mid + rng.normal(size=3) * .3, kick * .5 + p.n * rng.uniform(-.3, .9), f0 + ZB * rng.uniform(0, 2), rng.uniform(.8, 1.7))
 lf = frame_of(P.LAND); z = np.array([0, 0, 1.])
-for i in range(260): a = rng.uniform(0, TAU); d = np.array([math.cos(a), math.sin(a), 0]); chip(P.band(0) + d * rng.uniform(.2, .8), d * rng.uniform(1., 6.) + z * rng.uniform(1.5, 6.5), lf + rng.uniform(0, 1), float(rng.choice([.015, .03, .05, .08], p=[.4, .3, .2, .1])))
-for i in range(26): a = TAU * i / 26 + rng.uniform(-.1, .1); d = np.array([math.cos(a), math.sin(a), 0]); puff(P.band(0) + d * .5 + z * .2, d * rng.uniform(3.2, 5.4) + z * rng.uniform(.1, .9), lf + rng.uniform(0, 1.2), rng.uniform(.7, 1.3))
+for i in range(260): a = rng.uniform(0, TAU); d = np.array([math.cos(a), math.sin(a), 0]); chip(P.band(0) + d * rng.uniform(.2, .8), d * rng.uniform(1., 6.) + z * rng.uniform(1.5, 6.5), lf + ZB * rng.uniform(0, 1), float(rng.choice([.015, .03, .05, .08], p=[.4, .3, .2, .1])))
+for i in range(26): a = TAU * i / 26 + rng.uniform(-.1, .1); d = np.array([math.cos(a), math.sin(a), 0]); puff(P.band(0) + d * .5 + z * .2, d * rng.uniform(3.2, 5.4) + z * rng.uniform(.1, .9), lf + ZB * rng.uniform(0, 1.2), rng.uniform(.7, 1.3))
 for e, q in HITS:
     for _ in range(8): chip(q, rng.normal(size=3) * 1.6 + z * rng.uniform(1, 4), frame_of(e), rng.uniform(.02, .06))
     puff(q, z * .6, frame_of(e), rng.uniform(.6, 1.1))
@@ -346,8 +363,8 @@ s1 = P.run(P.JUMP1)                                             # zweite Landung
 f_, r_, n_ = P.axes(s1 / P.R, s1 / P.R / 2)
 for i in range(90): a = rng.uniform(0, TAU); d = f_ * math.cos(a) + r_ * math.sin(a); chip(P.band(s1) + d * .3, d * rng.uniform(.6, 3.4) + n_ * rng.uniform(.8, 3.6), frame_of(P.JUMP1), rng.uniform(.012, .05))
 for i in range(12): a = TAU * i / 12; d = f_ * math.cos(a) + r_ * math.sin(a); puff(P.band(s1) + d * .3 + n_ * .15, d * rng.uniform(1.8, 3.2) + n_ * .3, frame_of(P.JUMP1), rng.uniform(.5, .9))
-for i in range(120): q = P.band(P.S_END + rng.uniform(-2.7, 2.5), rng.uniform(-3.4, 3.4), rng.choice([0, -P.TH])); chip(q, rng.normal(size=3) * 1.4, frame_of(P.DROP) + rng.uniform(0, 3), rng.uniform(.02, .08))
-for i in range(12): puff(P.band(P.S_END + rng.uniform(-2.7, 2.5), rng.uniform(-3.4, 3.4), -.4), rng.normal(size=3) * .8, frame_of(P.DROP) + rng.uniform(0, 2), rng.uniform(1.0, 1.8))
+for i in range(120): q = P.band(P.S_END + rng.uniform(-2.7, 2.5), rng.uniform(-3.4, 3.4), rng.choice([0, -P.TH])); chip(q, rng.normal(size=3) * 1.4, frame_of(P.DROP) + ZB * rng.uniform(0, 3), rng.uniform(.02, .08))
+for i in range(12): puff(P.band(P.S_END + rng.uniform(-2.7, 2.5), rng.uniform(-3.4, 3.4), -.4), rng.normal(size=3) * .8, frame_of(P.DROP) + ZB * rng.uniform(0, 2), rng.uniform(1.0, 1.8))
 # Truemmer des oberen Bandes: am Anfang rieselt es noch herab, wie am Ende
 o = cloud('Splitter', *C); o.modifiers.new('Splitter', 'NODES').node_group = SPLIT; print('Splitter', len(C[0]), 'Staub', len(Q[0]))
 
