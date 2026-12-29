@@ -1,0 +1,6 @@
+cache/
+ton/
+__pycache__/
+*.wav
+*.flac
+*.mp4
