@@ -285,6 +285,9 @@ def flug(p0, r, zieh):
         v = zieh(1 + (k_ % 60) * .035)
         if frei_flug(p0, v, r, -4.45 if k_ < 60 else -3.8): return v
     return None
+def duck(name, b):
+    """Ein grosses Stueck der letzten Platte zog sonst genau zwischen Kamera und Figur durch. Es weicht nach unten aus (die Szene steht hier kopf, also +z) und kehrt ausserhalb des Bildes auf seine Bahn zurueck"""
+    return np.array([0, 0, 1.7 * P.ramp(b, 27., 27.75) * (1 - P.ramp(b, 28.35, 29.7))]) if name == 'Fall 43' else 0.
 def faller(name, me, p0, v, ax, rate):
     """p0: Lage beim Bruch (Band 1). Sichtbar ab DROP bis zum Loop-Ende und, ein Band hoeher, am Anfang bis nach dem Aufprall"""
     o = add(name, me); hit = None
@@ -294,7 +297,7 @@ def faller(name, me, p0, v, ax, rate):
         if abs(r - P.R) < P.HW - .2 and q[2] < .3: hit = e; break
     end = round(frame_of(hit or 6.8)); K1 = np.arange(F1, end + 1); K2 = np.arange(math.floor(frame_of(P.DROP)), F2 + 1); loc, rot, fr = [], [], []
     for K, z0, sh in ((K1, 0., 0.), (K2, -P.H, P.BEATS)):
-        for f in K: e = P.beat(f) - sh; loc.append(at(e) + np.array([0, 0, z0])); rot.append(tuple(Quaternion(ax, rate * max(0, (e - (P.DROP - P.BEATS)) * .5)))); fr.append(f)
+        for f in K: e = P.beat(f) - sh; loc.append(at(e) + np.array([0, 0, z0]) + duck(name, P.beat(f))); rot.append(tuple(Quaternion(ax, rate * max(0, (e - (P.DROP - P.BEATS)) * .5)))); fr.append(f)
     bake(o, fr, np.array(loc), np.array(rot)); a, b = int(end), int(K2[0])
     for f, h in ((F1 - 1, False), (a, True), (b + 1, False)): o.hide_render = h; o.keyframe_insert('hide_render', frame=f)
     for fc in o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:

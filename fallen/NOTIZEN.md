@@ -24,9 +24,12 @@ Fall 0 bis 4,5 · Landung 4,5 (Kick) · Tore und Lichtstöße auf jeder Snare ab
 - `plan.py`: Takt, Band, Laufweg, Zerfall, Kamera, Haltung der Figur. `build.py`: Szene (rund 13 s). `check.py`: prüft Naht, Bildausschnitt, Sicht und Kameraabstand ohne Rendern. `render.py`: Bilder. `film.sh`: Bilder und Ton zum Film. `schnitt.py`: Zeitplan des gestreckten Films. `drehbuch.py`: Tafel mit zwölf Bildern.
 - Einrichten: `uv venv -p 3.13 /root/bl && uv pip install -p /root/bl/bin/python bpy==5.3.1 numpy scipy pillow`, dann `python build.py`, `python check.py`, `python render.py --out bilder --device CPU --res 640 360 --spp 8`. Mit Grafikkarte `--device AUTO`.
 
+4. Zum Schnitt mit drei Schritten je Sekunde: Die Beine sind ein bisschen langsam. Seitdem laufen die Beine unabhängig vom Vorankommen (`TRITT` in `plan.py`, 1 = vier Schritte je Sekunde wie im ersten Film). Vergleich A (4) und B (3,5) verschickt, ohne Antwort geht es mit A weiter.
+
 ## Stand (29.12.2026)
-- Schneller Schnitt aus den fertigen Bildern (optischer Fluss, `python schnitt.py ALT NEU`) wurde als Tempo-Vorschau verschickt. Beine und Koffer verschmieren dabei, deshalb rechnet `render.py --schnitt` die gestreckten Zeitpunkte exakt aus der Szene (Zwischenbilder über `subframe`, Bewegungsunschärfe passend zum Tempo).
-- Die gute Fassung (1280x720, 10 Strahlen je Bildpunkt) läuft in vier Etappen nach `cache/gut` (`nacht.sh`, Startbilder 1, 3, 2, 4, je rund 45 min).
-- Schneller gerechnet: Wolken und Betonmaserung gelten nur noch für Kamerastrahlen, indirektes Licht nimmt Mittelwerte.
-- `build.py` lässt Mauern, Blöcke und Bäume weg, die dem Kameraweg zu nahe stehen. Nach jeder Änderung an `CAM` neu bauen und `check.py` laufen lassen (`python check.py 0/4 2` prüft einen Teil, jedes zweite Bild).
-- Offen: Rückmeldung zum Schnitt. Full HD mit Render-Paket für die Miet-GPU (Muster: `paket/` in `die-rille`). Hochkant braucht eigene Kamerawerte.
+- Schneller Schnitt aus den fertigen Bildern (optischer Fluss, `python schnitt.py ALT NEU`) war nur Tempo-Vorschau, Beine und Koffer verschmieren dabei. Der Film kommt aus `render.py --schnitt`: gestreckte Zeitpunkte exakt aus der Szene (Zwischenbilder über `subframe`, Bewegungsunschärfe passend zum Tempo).
+- Gute Fassung (1280x720, 10 Strahlen je Bildpunkt) wird nach `cache/gut` gerechnet: erst Fall und Schluss, dann der Lauf (Bilder 47 bis 375, erst die ungeraden).
+- Beim Bruch der letzten Platte verdeckte ein Stück die Figur (auch schon in der ersten Fassung). `duck()` in `build.py` lässt es ausweichen.
+- `check.py` immer mit jedem Bild laufen lassen (`python check.py 0/4 1` bis `3/4 1` parallel, rund 1 min), größere Schritte übersehen kurze Verdeckungen.
+- Schneller gerechnet: Wolken und Betonmaserung gelten nur noch für Kamerastrahlen, indirektes Licht nimmt Mittelwerte. `build.py` lässt Mauern, Blöcke und Bäume weg, die dem Kameraweg zu nahe stehen.
+- Offen: Rückmeldung zu A oder B. Full HD mit Render-Paket für die Miet-GPU (Muster: `paket/` in `die-rille`). Hochkant braucht eigene Kamerawerte.
