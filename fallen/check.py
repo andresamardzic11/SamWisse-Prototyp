@@ -5,7 +5,7 @@ import plan as P
 k, m = map(int, (sys.argv[1] if len(sys.argv) > 1 else '0/1').split('/'))
 if k == 0:
     a, b = np.concatenate(P.camera(0)[:3]), np.concatenate(P.camera(P.BEATS - 1e-9)[:3]); a[[2, 5]] -= P.H; c, d = np.concatenate(P.body(0)[:4]), np.concatenate(P.body(P.BEATS - 1e-9)[:4]); c[2] -= P.H; print('Naht Kamera', np.abs(a - b).max().round(5), 'Figur', np.abs(c - d).max().round(5), flush=True)
-bpy.ops.wm.open_mainfile(filepath=os.path.dirname(os.path.abspath(__file__)) + '/cache/fallen.blend'); s = bpy.context.scene; FIG = {'Jacke', 'Hosenbeine', 'Schuhe', 'Haende', 'Kapuze', 'Leere im Gesicht', 'Koffer', 'Staub', 'Splitter', 'Staubbild'}; zu, nah = [], []
+bpy.ops.wm.open_mainfile(filepath=os.path.dirname(os.path.abspath(__file__)) + '/cache/fallen.blend'); s = bpy.context.scene; FIG = {'Jacke', 'Hosenbeine', 'Schuhe', 'Haende', 'Kapuze', 'Kordeln', 'Leere im Gesicht', 'Koffer', 'Staub', 'Splitter', 'Staubbild'}; zu, nah = [], []
 obs = [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in FIG and not o.name.startswith('Splitter')]; rad = {o.name: max((Vector(c).length for c in o.bound_box), default=0) for o in obs}
 for f in range(1 + k, P.FRAMES + 1, m):
     s.frame_set(f); b = P.beat(f); C = Vector(P.camera(b)[0]); p, _, _, n, _ = P.body(b); mi = (9, '')
