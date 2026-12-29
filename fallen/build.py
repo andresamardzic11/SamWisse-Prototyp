@@ -246,7 +246,7 @@ def tumble(n, axis, rate): return [Quaternion(axis, rate * t) for t in n]
 GR = 9.81; DT = 1 / P.FPS; CH = []; nkey = 0
 for i, p in enumerate(PIECES):
     me = mesh_from(f'Stueck {i}', p.V - p.mid, p.f, p.k, p.mt, p.v); o = add(f'Stueck {i}', me); o.location = p.mid; f0 = frame_of(p.t0); fr, rt, n = P.axes(p.sm / P.R, p.sm / P.R / 2); p.n = n
-    if p.t0 >= P.DROP: show(o, F1, round(frame_of(P.DROP))); continue
+    if p.t0 >= P.DROP: show(o, F1, round(frame_of(P.DROP)) + 1); continue   # bis die fallenden Stuecke uebernehmen
     sg = 1 if p.kind in ('tor', 'block', 'mauer', 'baum') else -1; kick = n * sg * rng.uniform(.4, 1.9) + rt * rng.normal(0, .8) - fr * rng.uniform(-.6, 1.2); kick[2] += rng.uniform(0, .8) if p.kind == 'platte' else rng.uniform(0, 1.6); ax = rng.normal(size=3); ax /= np.linalg.norm(ax); rate = rng.uniform(.5, 2.2) * (1 if p.kind == 'platte' else 1.4) / max(.6, p.size * .5)
     K = np.arange(math.floor(f0), min(F2, f0 + 3.4 * P.FPS) + 1); tt = np.maximum(0, (K - f0) * DT); loc = p.mid + kick * tt[:, None] + np.array([0, 0, -GR / 2]) * (tt ** 2)[:, None]; bake(o, K, loc, np.array([tuple(q) for q in tumble(tt, ax, rate)])); nkey += len(K); show(o, F1, int(K[-1]))
     if p.kind != 'strich': CH.append((p, f0, kick))

@@ -10,7 +10,7 @@ for kind in ('OPTIX', 'CUDA') if a.device == 'AUTO' else ():
     if g: break
 if not g and a.device == 'AUTO': sys.exit('Keine Grafikkarte gefunden. Mit --device CPU geht es auch ohne, nur langsam.')
 for d in p.devices: d.use = d in g
-c.device = 'GPU' if g else 'CPU'; r.resolution_x, r.resolution_y = a.res; r.resolution_percentage = 100; c.samples = a.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_use_gpu = bool(g); c.max_bounces = 3; c.diffuse_bounces = 2; c.glossy_bounces = 1; c.transparent_max_bounces = 20; c.sample_clamp_indirect = 3; c.caustics_reflective = c.caustics_refractive = False
+c.device = 'GPU' if g else 'CPU'; r.resolution_x, r.resolution_y = a.res; r.resolution_percentage = 100; c.samples = a.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_use_gpu = bool(g); c.max_bounces = 3; c.diffuse_bounces = 2; c.glossy_bounces = 1; c.transparent_max_bounces = 64; c.sample_clamp_indirect = 3; c.caustics_reflective = c.caustics_refractive = False
 if a.threads: r.threads_mode = 'FIXED'; r.threads = a.threads
 r.use_motion_blur = True; r.motion_blur_shutter = .42; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; v = s.view_settings; v.view_transform = 'AgX'; v.look = 'AgX - High Contrast'; v.exposure = .32
 k, m = map(int, a.shard.split('/')); fr = ([int(x) for x in a.frames.split(',')] if a.frames else list(range(a.start, (a.end or s.frame_end) + 1, a.step)))[k::m]
