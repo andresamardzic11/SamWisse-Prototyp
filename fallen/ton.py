@@ -1,4 +1,4 @@
-"""Schneidet die 16 Takte (32,000 s) aus dem Song und schliesst die Naht mit einer 12-ms-Blende.
+"""Schneidet die 10 Takte (20,000 s) aus dem Song und schliesst die Naht mit einer 12-ms-Blende.
 python ton.py song.wav ton/fallen_loop.wav [Start in s]   (Standard 0,007: erster Einsatz im TikTok-Clip)"""
 import sys, wave
 import numpy as np
