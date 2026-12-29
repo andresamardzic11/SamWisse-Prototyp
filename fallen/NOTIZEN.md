@@ -28,8 +28,8 @@ Fall 0 bis 4,5 · Landung 4,5 (Kick) · Tore und Lichtstöße auf jeder Snare ab
 
 ## Stand (29.12.2026)
 - Schneller Schnitt aus den fertigen Bildern (optischer Fluss, `python schnitt.py ALT NEU`) war nur Tempo-Vorschau, Beine und Koffer verschmieren dabei. Der Film kommt aus `render.py --schnitt`: gestreckte Zeitpunkte exakt aus der Szene (Zwischenbilder über `subframe`, Bewegungsunschärfe passend zum Tempo).
-- Gute Fassung (1280x720, 10 Strahlen je Bildpunkt) wird nach `cache/gut` gerechnet: erst Fall und Schluss, dann der Lauf (Bilder 47 bis 375, erst die ungeraden).
+- Am 29.12.2026 auf Wunsch abgebrochen: Die gute Fassung des gestreckten Films ist nicht fertig gerechnet. Zum Weitermachen `build.py`, dann `nacht.sh` mit 1, 3, 2, 4 (zusammen rund drei Stunden). Fertig ist nur der erste Film (16 s).
 - Beim Bruch der letzten Platte verdeckte ein Stück die Figur (auch schon in der ersten Fassung). `duck()` in `build.py` lässt es ausweichen.
 - `check.py` immer mit jedem Bild laufen lassen (`python check.py 0/4 1` bis `3/4 1` parallel, rund 1 min), größere Schritte übersehen kurze Verdeckungen.
 - Schneller gerechnet: Wolken und Betonmaserung gelten nur noch für Kamerastrahlen, indirektes Licht nimmt Mittelwerte. `build.py` lässt Mauern, Blöcke und Bäume weg, die dem Kameraweg zu nahe stehen.
-- Offen: Rückmeldung zu A oder B. Full HD mit Render-Paket für die Miet-GPU (Muster: `paket/` in `die-rille`). Hochkant braucht eigene Kamerawerte.
+- Offen: Full HD mit Render-Paket für die Miet-GPU (Muster: `paket/` in `die-rille`). Hochkant braucht eigene Kamerawerte.
