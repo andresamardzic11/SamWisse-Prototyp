@@ -16,9 +16,12 @@ Regeln: Die Figur stellt keinen der Künstler dar, keine Markenlogos, kein Songt
 Fall 0 bis 4,5 · Landung 4,5 (Kick) · Tore auf den Snares · Lücke reißt ab 13,5 auf (Snare) · Sprung 15 bis 16,5 (beide Kick) · Stillstand 24,5 (Kick) · letzte Platte bricht 27 (Kick) · Fall bis 32. Die Platten brechen in Achteln, das Licht stößt auf jeder Snare.
 
 ## Dateien
-- `plan.py`: Takt, Band, Laufweg, Zerfall, Kamera, Haltung der Figur. `build.py`: Szene (rund 6 s). `check.py`: prüft Naht, Bildausschnitt, Sicht und Kameraabstand ohne Rendern. `render.py`: Bilder. `film.sh`: Bilder und Ton zum Film. `drehbuch.py`: Tafel mit zwölf Bildern.
+- `plan.py`: Takt, Band, Laufweg, Zerfall, Kamera, Haltung der Figur. `build.py`: Szene (rund 13 s). `check.py`: prüft Naht, Bildausschnitt, Sicht und Kameraabstand ohne Rendern. `render.py`: Bilder. `film.sh`: Bilder und Ton zum Film. `drehbuch.py`: Tafel mit zwölf Bildern.
 - Einrichten: `uv venv -p 3.13 /root/bl && uv pip install -p /root/bl/bin/python bpy==5.3.1 numpy scipy pillow`, dann `python build.py`, `python check.py`, `python render.py --out bilder --device CPU --res 640 360 --spp 8`. Mit Grafikkarte `--device AUTO`.
 
-## Stand
-- Szene, Bewegung und Vorschau fertig. Loop-Naht rechnerisch auf unter 0,1 mm genau.
-- Offen: Rückmeldung zum Drehbuch, danach Feinschliff und Render-Paket für die Miet-GPU (Muster: `paket/` in `die-rille`).
+## Stand (29.12.2026)
+- Ganzer Loop gerechnet: 384 Bilder, 1280x720, 16 Strahlen je Bildpunkt, nur auf dem Prozessor (4 Kerne, rund 5,5 Stunden). Bilder und Filme liegen in `cache/` und damit nicht im Repository.
+- `nacht.sh` rechnet in vier Etappen (Startbild 1, 3, 2, 4), so ist der Film früh als Ganzes prüfbar. `film.sh` wiederholt Bild und Ton vor dem Kodieren, sonst entsteht an jeder Naht eine Tonlücke.
+- Geprüft: alle Bilder in der Übersicht, Naht (Unterschied wie zwischen gewöhnlichen Nachbarbildern), Bild gegen Ton (Lichtstoß 0,750 s, Snare 0,748 s je Sekunde).
+- Behoben: letzte Platte war beim Bruch ein Bild lang weg. Staub wurde schwarz, wenn sich mehr als 20 Schichten überdeckten (`transparent_max_bounces` jetzt 64). Im Sprung verdeckte der Arm den Kopf.
+- Offen: Rückmeldung zum Drehbuch, danach Feinschliff. Für Full HD ein Render-Paket für die Miet-GPU (Muster: `paket/` in `die-rille`). Hochkant braucht eigene Kamerawerte.

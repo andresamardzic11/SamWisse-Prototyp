@@ -2,7 +2,7 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont
 import plan as P
-TAFEL = [(1, 'Der Fall'), (53, 'Kurz vor dem Aufprall'), (61, 'Landung auf dem Bass'), (94, 'Durch das erste Tor'), (126, 'Hinter ihm bricht alles weg'), (176, 'Vor ihm reißt eine Lücke auf'), (188, 'Der Sprung'), (226, 'Die Straße kippt kopfüber'), (268, 'Der Zerfall holt auf'), (318, 'Die letzte Platte'), (344, 'Auch sie bricht'), (374, 'Darunter das nächste Band')]
+TAFEL = [(1, 'Der Fall'), (53, 'Kurz vor dem Aufprall'), (61, 'Landung auf dem Bass'), (94, 'Durch das erste Tor'), (126, 'Dahinter bricht alles weg'), (176, 'Davor reißt eine Lücke auf'), (190, 'Der Sprung'), (226, 'Die Straße kippt kopfüber'), (268, 'Der Zerfall holt auf'), (318, 'Die letzte Platte'), (344, 'Auch sie bricht'), (374, 'Darunter das nächste Band')]
 if __name__ == '__main__':
     S, out = sys.argv[1:3]; W, H, PAD, CAP = 720, 405, 16, 92; f = lambda n, s: ImageFont.truetype(f'/usr/share/fonts/opentype/inter/{n}.otf', s); fb, fr = f('Inter-Bold', 30), f('Inter-Regular', 34); im = Image.new('RGB', (2 * W + 3 * PAD, 6 * (H + CAP) + PAD), (18, 18, 18)); d = ImageDraw.Draw(im)
     for i, (n, c) in enumerate(TAFEL):

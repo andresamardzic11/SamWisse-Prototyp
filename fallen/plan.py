@@ -105,7 +105,7 @@ def pose(b):
              oaL=np.array([-6 + 52 * sw, 30, 0]), uaL=np.array([84 + 16 * sw, 0, 0]), oaR=np.array([-14 - 22 * sw, 26, 0]), uaR=np.array([18 - 10 * sw, 0, 0]))
     def to(w, **t):
         for k, v in t.items(): q[k] = q[k] * (1 - w) + np.array(v, float) * w
-    j = ramp(b, JUMP0 - .05, JUMP0 + .35) * (1 - ramp(b, JUMP1 - .35, JUMP1 + .1)); to(j, osR=(78, 2, 0), usR=(-40, 0, 0), fR=(-8, 0, 0), osL=(-46, -2, 0), usL=(-26, 0, 0), fL=(-34, 0, 0), oaL=(74, -24, 0), uaL=(38, 0, 0), oaR=(-58, -10, 0), uaR=(16, 0, 0), brust=(-16, 0, 6), kopf=(14, 0, 0))
+    j = ramp(b, JUMP0 - .05, JUMP0 + .35) * (1 - ramp(b, JUMP1 - .35, JUMP1 + .1)); to(j, osR=(78, 2, 0), usR=(-40, 0, 0), fR=(-8, 0, 0), osL=(-46, -2, 0), usL=(-26, 0, 0), fL=(-34, 0, 0), oaL=(34, 4, 0), uaL=(34, 0, 0), oaR=(-58, -10, 0), uaR=(16, 0, 0), brust=(-16, 0, 6), kopf=(14, 0, 0))
     st = ramp(b, 23.7, 24.7); br = math.sin(b * math.pi) * 2.5; to(st, huefte=(-8, 0, 12), brust=(-20 + br, 0, 6), kopf=(6 + 16 * ramp(b, 25.4, 26), 0, -26 * ramp(b, 24.9, 25.5) + 44 * ramp(b, 25.8, 26.6)), osR=(26, 10, 0), usR=(-34, 0, 0), fR=(14, 0, 0), osL=(-4, -10, 0), usL=(-22, 0, 0), fL=(18, 0, 0), oaL=(10, 6, 0), uaL=(34, 0, 0), oaR=(-4, 24, 0), uaR=(8, 0, 0))
     u = 1. if e < LAND - .7 else 1 - ramp(e, LAND - .7, LAND); u = u if e < LAND else 0.; u *= ramp(e, DROP - BEATS, DROP - BEATS + 1.2) if e < 0 else 1.
     if u: w1, w2 = math.sin(e * 2.1), math.sin(e * 2.7 + 1.2); to(u, huefte=(6, 0, 6 * w1), brust=(16, 5 * w2, 8 * w1), kopf=(-22, 0, 10 * w2), osR=(46 + 16 * w1, 12, 0), usR=(-66 - 18 * w2, 0, 0), fR=(-24, 0, 0), osL=(-6 - 16 * w1, -14, 0), usL=(-38 + 20 * w2, 0, 0), fL=(-26, 0, 0), oaL=(38 + 14 * w2, -62, 0), uaL=(34 + 10 * w1, 0, 0), oaR=(52 + 10 * w1, -48, 0), uaR=(22, 0, 0))
