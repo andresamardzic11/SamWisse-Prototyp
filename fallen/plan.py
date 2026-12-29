@@ -1,8 +1,9 @@
 """Der Taktplan von "Fallen". Alles haengt an Schlaegen b (0 bis 32), nicht an Sekunden.
 Die Figur faellt auf ein Moebiusband aus Beton, rennt eine Runde, waehrend es hinter ihr zerfaellt, und faellt kopfueber auf das naechste Band.
 Der Loop schliesst sich, weil jedes Band H Meter unter dem vorigen haengt: Bild 385 ist Bild 1, nur ein Band tiefer."""
-import math
+import math, os
 import numpy as np
+import schnitt
 BPM, BARS, FPS = 120.0, 8, 24; BEATS = BARS * 4; FRAMES = round(BEATS * 60 / BPM * FPS); BILDER, SEK = 24, 20.0   # die Szene laeuft 16 s; schnitt.py streckt den Lauf, der Film dauert SEK
 R, HW, TH = 17.0, 3.5, .9; L = 2 * math.pi * R; H = 92.0      # Radius, halbe Breite, Dicke, Umfang, Abstand der Baender
 LAND, JUMP0, JUMP1, STOP, DROP = 4.5, 15.0, 16.5, 24.5, 27.0  # alle auf einem Kick
@@ -94,6 +95,8 @@ def camera(b):
 
 
 # ---------- Figur ----------
+TRITT = float(os.environ.get('TRITT', 1.))   # Doppelschritte je Songschlag: 1 = vier Schritte je Sekunde wie im ersten Film. Unabhaengig davon, wie schnell die Strasse vorbeizieht
+def phase(b): return TRITT * (float(schnitt.song(b)) - LAND)   # ganzzahlig = rechter Fuss setzt auf
 class Cyc:
     def __init__(s, keys): k = sorted(keys); x = np.array([q[0] for q in k]); y = np.array([q[1:] for q in k], float); s.x = np.concatenate([x - 1, x, x + 1]); s.y = np.concatenate([y] * 3)
     def __call__(s, p):
@@ -101,7 +104,7 @@ class Cyc:
 LEG = Cyc([(0, 32, -18, 4), (.14, 6, -34, 12), (.32, -26, -14, -28), (.46, -18, -72, -30), (.62, 26, -118, -10), (.78, 66, -98, 6), (.90, 54, -44, 10)])   # Huefte, Knie, Fuss
 def pose(b):
     """Winkel (Grad um die Querachse, dazu Spreizung und Drehung) fuer alle Gelenke"""
-    e, _ = split(b); p = b - .5; lA, lB = LEG(p), LEG(p + .5); sw = math.sin(2 * math.pi * (p + .08))
+    e, _ = split(b); p = phase(b); lA, lB = LEG(p), LEG(p + .5); sw = math.sin(2 * math.pi * (p + .08))
     q = dict(huefte=np.array([-7, 0, 9 * sw]), brust=np.array([-10, 0, -20 * sw]), kopf=np.array([10, 0, 9 * sw]), osR=np.array([lA[0], 2, 0]), usR=np.array([lA[1], 0, 0]), fR=np.array([lA[2], 0, 0]), osL=np.array([lB[0], -2, 0]), usL=np.array([lB[1], 0, 0]), fL=np.array([lB[2], 0, 0]),
              oaL=np.array([-6 + 52 * sw, 30, 0]), uaL=np.array([84 + 16 * sw, 0, 0]), oaR=np.array([-14 - 22 * sw, 26, 0]), uaR=np.array([18 - 10 * sw, 0, 0]))
     def to(w, **t):
@@ -115,7 +118,7 @@ def body(b):
     """Standpunkt, Achsen (vorn, rechts, oben) der Figur, Hocke 0..1. Im Fall ein halber Salto vorwaerts"""
     e, z0 = split(b); P0 = foot(e) + np.array([0, 0, z0]); _, c, st, u = pose(b)
     if e >= LAND:
-        f, r, n = frame(e); fl = 1 - st if not JUMP0 < b < JUMP1 else 0.; lift = (.05 + .05 * math.cos(4 * math.pi * (b - .5 - .42))) * fl * ramp(b, LAND + .5, LAND + 1.2); return P0 + n * lift, f, r, n, c
+        f, r, n = frame(e); fl = 1 - st if not JUMP0 < b < JUMP1 else 0.; lift = (.05 + .05 * math.cos(4 * math.pi * (phase(b) - .42))) * fl * ramp(b, LAND + .5, LAND + 1.2); return P0 + n * lift, f, r, n, c
     a = math.pi * (1 - ramp(e, DROP - BEATS + .3, 3.7)); y, z = np.array([0, 1., 0]), np.array([0, 0, 1.]); f0, _, n0 = axes(S_END / R, S_END / R / 2)   # Start kopfueber: oben = -z
     n = z * math.cos(a) + y * math.sin(a) * 1.; f = np.array([0, math.cos(a), -math.sin(a)]); k = ramp(e, DROP - BEATS, DROP - BEATS + 1.6)
     # am Anfang zeigt "vorn" weiter in Laufrichtung: Drehung um die Hochachse einblenden

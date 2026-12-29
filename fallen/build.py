@@ -473,7 +473,7 @@ def fk(q):
         if pa: G_[n] = G_[pa] @ r; T_[n] = T_[pa] + G_[pa] @ (h - HEAD[pa])
         else: G_[n], T_[n] = r, h
     return G_, T_
-KB = {n: [] for n in REST}; loc, rot, kl, kr, K = [], [], [], [], list(range(F1, F2 + 1)); last = {}
+KB = {n: [] for n in REST}; loc, rot, kl, kr, K = [], [], [], [], [F1 + i / 4 for i in range((F2 - F1) * 4 + 1)]; last = {}   # vier Haltungen je Szenenbild, weil der gestreckte Film dazwischen liegt
 for f in K:
     b = P.beat(f); q, c, st, u = P.pose(b % P.BEATS if not 0 <= b < P.BEATS else b); G_, T_ = fk(q); low = min((T_[n] + G_[n] @ (np.array(pt) - HEAD[n]))[2] for n, x in (('fR', 1), ('fL', -1)) for pt in ((x * .105, -.085, .008), (x * .105, .17, .008))); e = P.split(b)[0] if b < P.BEATS else b - P.BEATS; air = max(u, 1. if P.JUMP0 < b < P.JUMP1 else 0.) if b < P.BEATS else u; hz = -low * (1 - u) + u * (-.02)
     if b >= P.BEATS: P0, fo, ri, up, _ = P.body(b - P.BEATS); P0 = P0 + np.array([0, 0, -P.H])
@@ -481,7 +481,7 @@ for f in K:
     else: P0, fo, ri, up, _ = P.body(b)
     M = np.stack([ri, fo, up], 1); o_ = P0 + up * hz * FIG; loc.append(o_); rot.append(Matrix(M.tolist()).to_quaternion())
     for n in REST: r = REST[n].T @ local(n, q[n]) @ REST[n]; KB[n].append(Matrix(r.tolist()).to_quaternion())
-    hand = T_['uaR'] + G_['uaR'] @ (TAIL['uaR'] - HEAD['uaR']) * .93; sw = math.sin(2 * math.pi * (b - .5 + .30)); hang = Rm((1, 0, 0), 13 * sw * (1 - u) * (1 - st) + u * (62 + 22 * math.sin(e * 1.9))) @ Rm((0, 1, 0), -7 - u * 26); kl.append(o_ + M @ ((hand + np.array([.035 * (1 - u), 0, 0])) * FIG)); kr.append(Matrix((M @ hang).tolist()).to_quaternion())
+    hand = T_['uaR'] + G_['uaR'] @ (TAIL['uaR'] - HEAD['uaR']) * .93; sw = math.sin(2 * math.pi * (P.phase(b) + .30)); hang = Rm((1, 0, 0), 13 * sw * (1 - u) * (1 - st) + u * (62 + 22 * math.sin(e * 1.9))) @ Rm((0, 1, 0), -7 - u * 26); kl.append(o_ + M @ ((hand + np.array([.035 * (1 - u), 0, 0])) * FIG)); kr.append(Matrix((M @ hang).tolist()).to_quaternion())
 def cont(Q):
     for a, b in zip(Q, Q[1:]):
         if a.dot(b) < 0: b.negate()
@@ -494,7 +494,7 @@ for n, Q in KB.items():
 
 
 # ---------- Kamera, Licht ----------
-cl, cq, lens = [], [], []
+cl, cq, lens, K = [], [], [], list(range(F1, F2 + 1))
 for f in K:
     b = P.beat(f); z0 = 0.
     if b >= P.BEATS: b -= P.BEATS; z0 = -P.H
@@ -506,4 +506,4 @@ for f, v in zip(K, lens): cd.lens = v; cd.keyframe_insert('lens', frame=f)
 for nm, dr, st, ang in (('Sonne', (-.55, -.42, .72), 4.4, .8), ('Gegenlicht', (.75, .35, .12), 1.3, 8.), ('Von unten', (.25, .6, -.75), 1.6, 10.)):
     l = bpy.data.lights.new(nm, 'SUN'); l.energy = st; l.angle = math.radians(ang); o = add(nm, l); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(dr).to_track_quat('Z', 'Y')
     for f in K: l.energy = st * (.86 + .62 * P.flash(P.beat(f) % P.BEATS)); l.keyframe_insert('energy', frame=f)
-os.makedirs(D + '/cache', exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=D + '/cache/fallen.blend', compress=True); print('fertig', len(bpy.data.objects), 'Objekte')
+os.makedirs(D + '/cache', exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=D + '/cache/' + os.environ.get('SZENE', 'fallen') + '.blend', compress=True); print('fertig', len(bpy.data.objects), 'Objekte')
