@@ -56,6 +56,14 @@ def main() -> None:
     v.add_argument("--run", required=True)
     v.add_argument("--title", default=None)
 
+    e = sub.add_parser("export", help="Export ins pitch-replay-Format (Viewer, Statistiken, MP4)")
+    e.add_argument("--run", required=True)
+    e.add_argument("--out", default=None, help="Zielordner (Standard: <run>/pitch_replay)")
+    e.add_argument("--home-attacks", default="auto", choices=["auto", "left", "right", "none"],
+                   help="Spielrichtung von Team A (auto: rechts, nur für Clips bis zur Halbzeit)")
+    e.add_argument("--home-name", default="Team A")
+    e.add_argument("--away-name", default="Team B")
+
     args = ap.parse_args()
     if args.cmd == "detect":
         from . import detect_track
@@ -78,6 +86,11 @@ def main() -> None:
         from . import viewer
 
         viewer.run(args.run, title=args.title)
+    elif args.cmd == "export":
+        from . import export_pitch_replay
+
+        export_pitch_replay.run(args.run, args.out, home_attacks=args.home_attacks,
+                                home_name=args.home_name, away_name=args.away_name)
 
 
 if __name__ == "__main__":

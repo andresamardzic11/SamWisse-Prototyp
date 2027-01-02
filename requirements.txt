@@ -8,3 +8,4 @@ pandas
 scipy
 scikit-learn
 tqdm
+pyarrow           # Parquet für den pitch-replay-Export

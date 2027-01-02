@@ -81,6 +81,34 @@ in Metern. Ursprung ist die Ecke oben links (Torlinie links, Seitenlinie weit we
 x läuft entlang der Länge, y entlang der Breite. Team **A** ist das Team, das zu Spielbeginn
 links verteidigt. `teams.json` enthält Trikotfarben und die Zuordnung pro Track.
 
+### Analyse-Viewer: pitch-replay
+
+Für Statistiken und einen ausgebauten Viewer lassen sich die Ergebnisse ins Format von
+[pitch-replay](https://github.com/Sujar-Henry/pitch-replay) (MIT) exportieren:
+
+```powershell
+python -m taktik export --run runs\clip1          # -> runs\clip1\pitch_replay\
+```
+
+pitch-replay in einer **eigenen** Umgebung installieren (es pinnt `supervision<0.31`,
+wir brauchen das neuere `trackers`), z. B. im Nachbarordner:
+
+```powershell
+git clone https://github.com/Sujar-Henry/pitch-replay.git ..\pitch-replay
+py -3.12 -m venv ..\pitch-replay\.venv
+..\pitch-replay\.venv\Scripts\pip install -e "..\pitch-replay"
+..\pitch-replay\.venv\Scripts\pitch-replay view  runs\clip1\pitch_replay --trails --control --lines --labels speed
+..\pitch-replay\.venv\Scripts\pitch-replay stats runs\clip1\pitch_replay
+..\pitch-replay\.venv\Scripts\pitch-replay render runs\clip1\pitch_replay -o runs\clip1\board.mp4 --trails --shape --control --lines --labels speed
+```
+
+Damit gibt es: Laufwege, Heatmaps (Taste H), Raumkontrolle (C), Abwehrlinien (D), Teamform (S),
+Tempo/Distanz/Sprints je Track und MP4-Export. Für `render --side-by-side` (Video | Tafel)
+braucht pitch-replay zusätzlich `[extract]` (PyTorch + RF-DETR, ca. 3 GB).
+Hinweise: Die Statistiken gelten je Track, nicht je Spieler (ID-Wechsel). Ballbesitz und
+Pässe brauchen den Ball (kommt noch). Die Spielrichtung gilt für den ganzen Export,
+deshalb Halbzeiten getrennt exportieren.
+
 ## 4. Wichtige Optionen (`detect`)
 
 | Option | Standard | Hinweis |
@@ -118,7 +146,7 @@ links verteidigt. `teams.json` enthält Trikotfarben und die Zuordnung pro Track
 check_system.py      System-Check (nur Standardbibliothek)
 setup_env.ps1/.sh    virtuelle Umgebung einrichten
 taktik/
-  __main__.py        Kommandozeile (detect | calibrate | analyze | viewer)
+  __main__.py        Kommandozeile (detect | calibrate | analyze | viewer | export)
   video.py           Video lesen, Frame-Sampling
   detect_track.py    YOLO mit Kacheln + ByteTrack (Paket `trackers`)
   colors.py          Trikotfarbe je Box
@@ -128,6 +156,7 @@ taktik/
   analyze.py         Projektion, Teamtrennung, Glättung, Kontrollbilder
   render.py          2D-Tafel mit OpenCV (PNG)
   viewer.py          HTML-Taktiktafel
+  export_pitch_replay.py  Export ins pitch-replay-Format (Parquet)
 ```
 
 ## Nächste Schritte
