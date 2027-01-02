@@ -63,6 +63,8 @@ def main() -> None:
                    help="Spielrichtung von Team A (auto: rechts, nur für Clips bis zur Halbzeit)")
     e.add_argument("--home-name", default="Team A")
     e.add_argument("--away-name", default="Team B")
+    e.add_argument("--no-video", action="store_true",
+                   help="kein source.mp4 schreiben (dann kein --side-by-side möglich)")
 
     args = ap.parse_args()
     if args.cmd == "detect":
@@ -90,7 +92,8 @@ def main() -> None:
         from . import export_pitch_replay
 
         export_pitch_replay.run(args.run, args.out, home_attacks=args.home_attacks,
-                                home_name=args.home_name, away_name=args.away_name)
+                                home_name=args.home_name, away_name=args.away_name,
+                                source_video=not args.no_video)
 
 
 if __name__ == "__main__":

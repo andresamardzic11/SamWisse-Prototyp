@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 
+from .cleanup import stitch_tracks
 from .mapper import load_mapper
 from .pitch import Pitch
 from .render import Board
@@ -300,6 +301,9 @@ def run(run_dir: str, preview: bool = True, snapshot_time: float | None = None) 
     df = project(raw, mappers, pitch)
     df = dedupe_views(df)
     df, info = assign_teams(df, pitch, meta["fps"])
+    n_before = df.track_id.nunique()
+    df, joins = stitch_tracks(df, meta["fps"])
+    print(f"Tracks zusammengefügt: {joins} Verbindungen, {n_before} -> {df.track_id.nunique()} Track-IDs")
     df = smooth(df)
     df["time_s"] = df.time_s.round(2)
     cols = ["frame", "time_s", "track_id", "team", "role", "x", "y"]

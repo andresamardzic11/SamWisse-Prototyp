@@ -8,6 +8,8 @@ Ausgabe (Format-Version 1, siehe docs/tracking-format.md dort):
     frames.parquet  frame, t, track_id, role, x, y, observed, confidence
     view.parquet    sichtbarer Feldbereich je Frame (Veo: feste Kamera -> ganzes Feld)
     boxes.parquet   Bild-Boxen je Track (für das Nebeneinander-Video)
+    source.mp4      Videoausschnitt mit genau der Tracking-Bildrate (pitch-replay verlangt
+                    für `render --side-by-side` gleiche fps wie die Tracking-Daten)
 
 Unterschiede der Koordinaten:
     taktik:        Ursprung Ecke oben links, x 0..L, y 0..B (y=0 ferne Seitenlinie)
@@ -57,8 +59,27 @@ def build_frames(tracks: pd.DataFrame, length: float, width: float, start: float
     return out.reset_index(drop=True)
 
 
+def write_source_proxy(meta: dict, path: Path, max_width: int = 1920) -> float:
+    """Schreibt die analysierten Frames (z. B. 5 fps) als eigenes Video. Rückgabe: Skalierung."""
+    import cv2
+
+    from .video import iter_frames
+
+    scale = min(1.0, max_width / meta["width"])
+    size = (int(meta["width"] * scale) // 2 * 2, int(meta["height"] * scale) // 2 * 2)
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), meta["fps"], size)
+    n = 0
+    for _, _, _, frame in iter_frames(meta["video"], meta["fps"], meta.get("start", 0.0),
+                                      meta.get("duration")):
+        writer.write(cv2.resize(frame, size, interpolation=cv2.INTER_AREA) if scale < 1 else frame)
+        n += 1
+    writer.release()
+    print(f"  source.mp4: {n} Bilder mit {meta['fps']:g} fps, {size[0]}x{size[1]}")
+    return size[0] / meta["width"]
+
+
 def run(run_dir: str, out_dir: str | None = None, home_attacks: str = "auto",
-        home_name: str = "Team A", away_name: str = "Team B") -> Path:
+        home_name: str = "Team A", away_name: str = "Team B", source_video: bool = True) -> Path:
     run_p = Path(run_dir)
     out = Path(out_dir) if out_dir else run_p / "pitch_replay"
     out.mkdir(parents=True, exist_ok=True)
@@ -84,6 +105,12 @@ def run(run_dir: str, out_dir: str | None = None, home_attacks: str = "auto",
     elif home_attacks == "none":
         home_attacks = None
 
+    # Video mit Tracking-Bildrate für die Nebeneinander-Ansicht
+    box_scale, src_path = 1.0, meta.get("video")
+    if source_video and src_path and Path(src_path).exists():
+        box_scale = write_source_proxy(meta, out / "source.mp4")
+        src_path = str((out / "source.mp4").resolve())
+
     colours = {k: teams.get("team_colors", {}).get(k, DEFAULT_COLOURS[k]) for k in ("A", "B")}
     match = {
         "format_version": 1,
@@ -96,8 +123,8 @@ def run(run_dir: str, out_dir: str | None = None, home_attacks: str = "auto",
         "pitch_width": W,
         "segments": [],
         "home_attacks": home_attacks,
-        "source_video": meta.get("video"),
-        "video_start_s": start,
+        "source_video": src_path,
+        "video_start_s": 0.0 if src_path and src_path.endswith("source.mp4") else start,
     }
     (out / "match.json").write_text(json.dumps(match, indent=2, ensure_ascii=False), encoding="utf-8")
     frames.to_parquet(out / "frames.parquet", index=False)
@@ -111,6 +138,7 @@ def run(run_dir: str, out_dir: str | None = None, home_attacks: str = "auto",
     if dets is not None:
         keep = frames[["frame", "track_id"]]
         boxes = dets.merge(keep, on=["frame", "track_id"])[["frame", "track_id", "x1", "y1", "x2", "y2"]]
+        boxes[["x1", "y1", "x2", "y2"]] *= box_scale
         boxes = boxes.drop_duplicates(["frame", "track_id"]).astype(
             {"frame": "int32", "track_id": "int32", "x1": "float32", "y1": "float32",
              "x2": "float32", "y2": "float32"})

@@ -104,8 +104,10 @@ py -3.12 -m venv ..\pitch-replay\.venv
 
 Damit gibt es: Laufwege, Heatmaps (Taste H), Raumkontrolle (C), Abwehrlinien (D), Teamform (S),
 Tempo/Distanz/Sprints je Track und MP4-Export. Für `render --side-by-side` (Video | Tafel)
-braucht pitch-replay zusätzlich `[extract]` (PyTorch + RF-DETR, ca. 3 GB).
-Hinweise: Die Statistiken gelten je Track, nicht je Spieler (ID-Wechsel). Ballbesitz und
+verlangt pitch-replay zusätzlich `[extract]` (PyTorch + RF-DETR, ca. 3 GB) und ein Video mit
+derselben Bildrate wie die Tracking-Daten – dafür schreibt der Export `source.mp4` (5 fps).
+`analyze` fügt abgerissene Tracks zusammen (Idee aus pitch-replay): im Testclip 44 -> 29 IDs,
+11 je Team. Hinweise: Die Statistiken gelten trotzdem je Track, nicht garantiert je Spieler. Ballbesitz und
 Pässe brauchen den Ball (kommt noch). Die Spielrichtung gilt für den ganzen Export,
 deshalb Halbzeiten getrennt exportieren.
 
@@ -156,7 +158,8 @@ taktik/
   analyze.py         Projektion, Teamtrennung, Glättung, Kontrollbilder
   render.py          2D-Tafel mit OpenCV (PNG)
   viewer.py          HTML-Taktiktafel
-  export_pitch_replay.py  Export ins pitch-replay-Format (Parquet)
+  cleanup.py         Track-Stücke zusammenfügen (nach pitch-replay, MIT)
+  export_pitch_replay.py  Export ins pitch-replay-Format (Parquet + source.mp4)
 ```
 
 ## Nächste Schritte
