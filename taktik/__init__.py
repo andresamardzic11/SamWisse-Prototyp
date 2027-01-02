@@ -1,0 +1,1 @@
+"""Taktiktafel aus Veo-Panoramavideos."""
